@@ -1,0 +1,35 @@
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+
+# Pastas privadas de skills e ambientes locais
+.agents/
+.venv/
+
+# Bancos, catálogos e volumes locais
+*.db
+*.db-wal
+*.db-shm
+*.duckdb
+*.duckdb.wal
+data/
+volumes/
+
+# Logs e artefatos de execução
+logs/
+*.log
+dbt/logs/
+dbt/target/
+dbt/dbt_packages/
+dbt/.user.yml
+
+# Python e sistema
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
