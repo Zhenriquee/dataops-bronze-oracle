@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+.agents
+.venv
+__pycache__/
+*.py[cod]
+*.db
+*.db-wal
+*.db-shm
+*.duckdb
+*.log
+logs/
+dbt/target/
+dbt/logs/
