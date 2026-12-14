@@ -1,0 +1,74 @@
+dataops_oracle:
+  target: dbcau
+  outputs:
+    dev:
+      type: oracle
+      user: "{{ env_var('ORACLE_DBCAU_USER') }}"
+      pass: "{{ env_var('ORACLE_DBCAU_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_DBCAU_HOST') }}"
+      port: "{{ env_var('ORACLE_DBCAU_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_DBCAU_SERVICE') }}"
+      service: "{{ env_var('ORACLE_DBCAU_SERVICE') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+      protocol: tcp
+      threads: 4
+
+    dbcau:
+      type: oracle
+      user: "{{ env_var('ORACLE_DBCAU_USER') }}"
+      pass: "{{ env_var('ORACLE_DBCAU_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_DBCAU_HOST') }}"
+      port: "{{ env_var('ORACLE_DBCAU_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_DBCAU_SERVICE') }}"
+      service: "{{ env_var('ORACLE_DBCAU_SERVICE') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+      protocol: tcp
+      threads: 4
+
+    prd:
+      type: oracle
+      user: "{{ env_var('ORACLE_PRD_USER') }}"
+      pass: "{{ env_var('ORACLE_PRD_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_PRD_HOST') }}"
+      port: "{{ env_var('ORACLE_PRD_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_PRD_SERVICE') }}"
+      service: "{{ env_var('ORACLE_PRD_SERVICE') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+      protocol: tcp
+      threads: 4
+
+    mvprd:
+      type: oracle
+      user: "{{ env_var('ORACLE_MVPRD_USER') }}"
+      pass: "{{ env_var('ORACLE_MVPRD_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_MVPRD_HOST') }}"
+      port: "{{ env_var('ORACLE_MVPRD_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_MVPRD_SERVICE') }}"
+      service: "{{ env_var('ORACLE_MVPRD_SERVICE') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+      protocol: tcp
+      threads: 4
+
+    infomed:
+      type: oracle
+      user: "{{ env_var('ORACLE_INFOMED_USER') }}"
+      pass: "{{ env_var('ORACLE_INFOMED_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_INFOMED_HOST') }}"
+      port: "{{ env_var('ORACLE_INFOMED_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_INFOMED_SERVICE') }}"
+      service: "{{ env_var('ORACLE_INFOMED_SERVICE') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+      protocol: tcp
+      threads: 4
+
+    piramide:
+      type: oracle
+      user: "{{ env_var('ORACLE_PIRAMIDE_USER') }}"
+      pass: "{{ env_var('ORACLE_PIRAMIDE_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_PIRAMIDE_HOST') }}"
+      port: "{{ env_var('ORACLE_PIRAMIDE_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_PIRAMIDE_SERVICE') }}"
+      service: "{{ env_var('ORACLE_PIRAMIDE_SERVICE') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+      protocol: tcp
+      threads: 4
