@@ -1,0 +1,161 @@
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: dataops-bronze-airflow:2.10.4
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    DBT_PROFILES_DIR: /opt/airflow/dbt
+    DBT_ORACLE_SCHEMA: ${DBT_ORACLE_SCHEMA:-BRONZE}
+    ORACLE_DBCAU_HOST: ${ORACLE_DBCAU_HOST}
+    ORACLE_DBCAU_PORT: ${ORACLE_DBCAU_PORT:-1521}
+    ORACLE_DBCAU_SERVICE: ${ORACLE_DBCAU_SERVICE}
+    ORACLE_DBCAU_USER: ${ORACLE_DBCAU_USER}
+    ORACLE_DBCAU_PASSWORD: ${ORACLE_DBCAU_PASSWORD}
+    ORACLE_PRD_HOST: ${ORACLE_PRD_HOST}
+    ORACLE_PRD_PORT: ${ORACLE_PRD_PORT:-1521}
+    ORACLE_PRD_SERVICE: ${ORACLE_PRD_SERVICE}
+    ORACLE_PRD_USER: ${ORACLE_PRD_USER}
+    ORACLE_PRD_PASSWORD: ${ORACLE_PRD_PASSWORD}
+    ORACLE_MVPRD_HOST: ${ORACLE_MVPRD_HOST}
+    ORACLE_MVPRD_PORT: ${ORACLE_MVPRD_PORT:-1521}
+    ORACLE_MVPRD_SERVICE: ${ORACLE_MVPRD_SERVICE}
+    ORACLE_MVPRD_USER: ${ORACLE_MVPRD_USER}
+    ORACLE_MVPRD_PASSWORD: ${ORACLE_MVPRD_PASSWORD}
+    ORACLE_INFOMED_HOST: ${ORACLE_INFOMED_HOST}
+    ORACLE_INFOMED_PORT: ${ORACLE_INFOMED_PORT:-1521}
+    ORACLE_INFOMED_SERVICE: ${ORACLE_INFOMED_SERVICE}
+    ORACLE_INFOMED_USER: ${ORACLE_INFOMED_USER}
+    ORACLE_INFOMED_PASSWORD: ${ORACLE_INFOMED_PASSWORD}
+    ORACLE_PIRAMIDE_HOST: ${ORACLE_PIRAMIDE_HOST}
+    ORACLE_PIRAMIDE_PORT: ${ORACLE_PIRAMIDE_PORT:-1521}
+    ORACLE_PIRAMIDE_SERVICE: ${ORACLE_PIRAMIDE_SERVICE}
+    ORACLE_PIRAMIDE_USER: ${ORACLE_PIRAMIDE_USER}
+    ORACLE_PIRAMIDE_PASSWORD: ${ORACLE_PIRAMIDE_PASSWORD}
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./dbt:/opt/airflow/dbt
+    - airflow_logs:/opt/airflow/logs
+  networks:
+    - dataops_bronze_net
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    container_name: bronze_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - dataops_bronze_net
+
+  oracle-sim:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: bronze_oracle_sim
+    profiles: ["dev-oracle"]
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_SIM_SYS_PASSWORD}
+      ORACLE_SIM_READONLY_USER: ${ORACLE_SIM_READONLY_USER:-APP_READONLY}
+      ORACLE_SIM_READONLY_PASSWORD: ${ORACLE_SIM_READONLY_PASSWORD}
+      ORACLE_SIM_BRONZE_USER: ${ORACLE_SIM_BRONZE_USER:-BRONZE}
+      ORACLE_SIM_BRONZE_PASSWORD: ${ORACLE_SIM_BRONZE_PASSWORD}
+    ports:
+      - "127.0.0.1:${ORACLE_SIM_PORT:-1521}:1521"
+    volumes:
+      - oracle_sim_data:/opt/oracle/oradata
+      - ./docker/oracle/init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - dataops_bronze_net
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: bronze_airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate &&
+        airflow users create \
+          --username "${AIRFLOW_ADMIN_USER}" \
+          --password "${AIRFLOW_ADMIN_PASSWORD}" \
+          --firstname Admin \
+          --lastname DataOps \
+          --role Admin \
+          --email "${AIRFLOW_ADMIN_EMAIL}" || true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: bronze_airflow_webserver
+    restart: unless-stopped
+    command: webserver
+    ports:
+      - "127.0.0.1:${AIRFLOW_WEBSERVER_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: bronze_airflow_scheduler
+    restart: unless-stopped
+    command: scheduler
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres_data:
+  oracle_sim_data:
+  airflow_logs:
+
+networks:
+  dataops_bronze_net:
+    name: dataops_bronze_net
+    driver: bridge
