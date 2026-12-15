@@ -11,6 +11,8 @@ from typing import Any
 import oracledb
 import yaml
 
+from include.oracle_client import configure_oracle_driver
+
 DAGS_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = DAGS_ROOT / "config" / "extractions.yaml"
 
@@ -109,6 +111,8 @@ def extract_oracle_to_dbcau(item: dict[str, Any]) -> dict[str, Any]:
 
     total_rows = 0
     batches = 0
+
+    configure_oracle_driver()
 
     with oracledb.connect(**src_params) as src_conn, oracledb.connect(**dst_params) as dst_conn:
         with src_conn.cursor() as src_cur, dst_conn.cursor() as dst_cur:
