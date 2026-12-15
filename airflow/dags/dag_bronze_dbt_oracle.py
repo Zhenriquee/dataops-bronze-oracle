@@ -11,9 +11,8 @@ from airflow.operators.bash import BashOperator
 DEFAULT_ARGS = {
     "owner": "dataops",
     "depends_on_past": False,
-    "retries": 2,
+    "retries": 1,
     "retry_delay": timedelta(minutes=2),
-    "retry_exponential_backoff": True,
     "execution_timeout": timedelta(minutes=30),
 }
 
