@@ -106,7 +106,7 @@ def extract_oracle_to_dbcau(item: dict[str, Any]) -> dict[str, Any]:
     colunas = ", ".join(c.strip().upper() for c in item["colunas"])
     select_sql = validate_readonly_sql(f"SELECT {colunas} FROM {schema_origem}.{tabela_origem}")
 
-    src_params = get_oracle_params(origem, account="LAKE_BRONZE")
+    src_params = get_oracle_params(origem, account="AIRFLOW_ERP_RO")
     dst_params = get_oracle_params("DBCAU", account="LAKE_BRONZE")
 
     total_rows = 0
