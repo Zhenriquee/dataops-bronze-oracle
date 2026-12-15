@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: bronze_mvprd
     description: "Tabelas da camada Bronze no Datalake (DBCAU) extraídas de MVPRD via Airflow."
-    schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'BRONZE') }}"
+    schema: "{{ env_var('DBT_ORACLE_SCHEMA', 'LAKE_BRONZE') }}"
     tables:
       - name: dbaps_especialidade
         description: "Cópia fiel (append-only) de MVPRD.DBAPS.ESPECIALIDADE no schema Bronze do DBCAU."
