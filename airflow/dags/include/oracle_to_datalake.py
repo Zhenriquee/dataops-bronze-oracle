@@ -38,17 +38,18 @@ def validate_readonly_sql(sql_text: str) -> str:
     return cleaned
 
 
-def get_oracle_params(prefix: str) -> dict[str, Any]:
-    """Lê credenciais do Oracle via variáveis de ambiente ORACLE_<PREFIX>_*."""
+def get_oracle_params(prefix: str, account: str = "LAKE_BRONZE") -> dict[str, Any]:
+    """Lê endereço ORACLE_<PREFIX>_* e credenciais segregadas LAKE_<CAMADA>_*."""
     p = prefix.strip().upper()
+    acc = account.strip().upper()
     host = os.getenv(f"ORACLE_{p}_HOST")
     port = int(os.getenv(f"ORACLE_{p}_PORT", "1521"))
     service = os.getenv(f"ORACLE_{p}_SERVICE")
-    user = os.getenv(f"ORACLE_{p}_USER")
-    password = os.getenv(f"ORACLE_{p}_PASSWORD")
+    user = os.getenv(f"{acc}_USER")
+    password = os.getenv(f"{acc}_PASSWORD")
 
     if not all([host, service, user, password]):
-        raise ValueError(f"Variáveis ORACLE_{p}_* incompletas no ambiente.")
+        raise ValueError(f"Variáveis ORACLE_{p}_* ou {acc}_* incompletas no ambiente.")
 
     return {
         "user": user,
@@ -97,14 +98,14 @@ def extract_oracle_to_dbcau(item: dict[str, Any]) -> dict[str, Any]:
     schema_origem = item["schema_origem"].strip().upper()
     tabela_origem = item["tabela_origem"].strip().upper()
     tabela_bronze = item["tabela_bronze"].strip().upper()
-    schema_destino = os.getenv("DBT_ORACLE_SCHEMA", "BRONZE").strip().upper()
+    schema_destino = os.getenv("DBT_ORACLE_SCHEMA", "LAKE_BRONZE").strip().upper()
     chunk_size = int(item.get("chunk_size", 10000))
 
     colunas = ", ".join(c.strip().upper() for c in item["colunas"])
     select_sql = validate_readonly_sql(f"SELECT {colunas} FROM {schema_origem}.{tabela_origem}")
 
-    src_params = get_oracle_params(origem)
-    dst_params = get_oracle_params("DBCAU")
+    src_params = get_oracle_params(origem, account="LAKE_BRONZE")
+    dst_params = get_oracle_params("DBCAU", account="LAKE_BRONZE")
 
     total_rows = 0
     batches = 0
