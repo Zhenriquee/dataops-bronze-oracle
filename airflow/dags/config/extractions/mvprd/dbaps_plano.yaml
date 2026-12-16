@@ -1,0 +1,37 @@
+id: "mvprd_dbaps_plano"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_plano"
+description: "Extração dimensional MVPRD.DBAPS.PLANO -> DBCAU (LAKE_BRONZE.dbaps_plano)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+incluir_row_hash: true
+tags: ["bronze", "mvprd", "dimensional", "plano"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "PLANO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_plano"
+  source_dbt: "bronze_mvprd"
+
+chave_primaria:
+  - "CD_PLANO"
+
+colunas:
+  - "CD_PLANO"
+  - "CD_TIP_ACOMODACAO"
+  - "CD_TIP_PLANO"
+  - "CD_CATEGORIA"
+  - "DS_PLANO"
+  - "SN_ATIVO"
+  - "TP_NATUREZA_JURIDICA"
+  - "TP_ABRANGENCIA_GEOGRAFICA"
+  - "CD_MULTI_EMPRESA"
+  - "SN_ODONTOLOGICO"
+  - "DT_INCLUSAO"
+  - "DT_INICIO_VIGENCIA"
