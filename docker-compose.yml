@@ -14,6 +14,8 @@ x-airflow-common: &airflow-common
     AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     DBT_PROFILES_DIR: /opt/airflow/dbt
+    DBT_LOG_PATH: ${DBT_LOG_PATH:-/tmp/dbt_logs}
+    DBT_TARGET_PATH: ${DBT_TARGET_PATH:-/tmp/dbt_target}
     DBT_ORACLE_SCHEMA: ${DBT_ORACLE_SCHEMA:-LAKE_BRONZE}
     ORACLE_DRIVER_MODE: ${ORACLE_DRIVER_MODE:-thick}
     ORACLE_CLIENT_LIB_DIR: ${ORACLE_CLIENT_LIB_DIR:-/opt/oracle/instantclient_19}
