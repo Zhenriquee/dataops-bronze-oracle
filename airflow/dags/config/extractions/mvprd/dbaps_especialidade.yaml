@@ -1,0 +1,39 @@
+id: "mvprd_dbaps_especialidade"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_especialidade"
+description: "Extração dimensional MVPRD.DBAPS.ESPECIALIDADE -> DBCAU (LAKE_BRONZE.dbaps_especialidade)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+incluir_row_hash: true
+tags: ["bronze", "mvprd", "dimensional", "especialidade"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "ESPECIALIDADE"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_especialidade"
+  source_dbt: "bronze_mvprd"
+
+chave_primaria:
+  - "CD_ESPECIALIDADE"
+
+colunas:
+  - "CD_ESPECIALIDADE"
+  - "DS_ESPECIALIDADE"
+  - "SN_DIVULGA"
+  - "TP_SEXO"
+  - "NR_IDADE_MINIMA"
+  - "NR_IDADE_MAXIMA"
+  - "NR_CBOS"
+  - "NR_ORDEM_SIP"
+  - "CD_PTU_ESPECIALIDADE"
+  - "DT_ALTERACAO"
+  - "CD_USUARIO_INCLUSAO"
+  - "DT_USUARIO_INCLUSAO"
+  - "DT_INATIVACAO"
+  - "NR_CBOS_MONIT_TISS"
