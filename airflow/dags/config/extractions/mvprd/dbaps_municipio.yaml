@@ -1,0 +1,30 @@
+id: "mvprd_dbaps_municipio"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_municipio"
+description: "Extração dimensional MVPRD.DBAPS.MUNICIPIO -> DBCAU (LAKE_BRONZE.dbaps_municipio)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+tags: ["bronze", "mvprd", "dimensional", "municipio"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "MUNICIPIO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_municipio"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_MUNICIPIO"
+
+colunas:
+  - "CD_MUNICIPIO"
+  - "CD_UF"
+  - "DS_MUNICIPIO"
+  - "NM_REGIAO_SAUDE"
+  - "CD_ZONA"
+  - "NR_IBGE"
