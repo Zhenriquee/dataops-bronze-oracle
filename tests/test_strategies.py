@@ -94,7 +94,11 @@ class TestStrategies(unittest.TestCase):
         self.assertEqual(res["rows_affected"], 2)
         src_cur.execute.assert_any_call("SET TRANSACTION READ ONLY")
         inserted_payload = dst_cur.executemany.call_args[0][1]
-        self.assertEqual(inserted_payload, [(1, "Plano A2", "MVPRD"), (2, "Plano B", "MVPRD")])
+        self.assertEqual(inserted_payload, [(1, "Plano A"), (2, "Plano B"), (1, "Plano A2")])
+        executed_sqls = [call.args[0] for call in dst_cur.execute.call_args_list]
+        self.assertTrue(any("CREATE UNIQUE INDEX LAKE_BRONZE.IX_DBAPS_PLANO_PK" in s for s in executed_sqls))
+        self.assertTrue(any("ROW_NUMBER() OVER (PARTITION BY CD_ID" in s for s in executed_sqls))
+        self.assertTrue(any("DROP TABLE LAKE_BRONZE.STG_DBAPS_PLANO PURGE" in s for s in executed_sqls))
 
     def test_fato_strategy_applies_lookback_chunking_and_streaming(self):
         src_conn, src_cur, dst_conn, dst_cur = _make_mock_connections(
@@ -167,7 +171,6 @@ class TestStrategies(unittest.TestCase):
         DimensionalStrategy().extract(src_conn, dst_conn, cfg, "LAKE_BRONZE", "batch_02")
         dst_cur.setinputsizes.assert_called_once_with(
             oracledb.DB_TYPE_NUMBER,
-            oracledb.DB_TYPE_VARCHAR,
             oracledb.DB_TYPE_VARCHAR,
         )
 
