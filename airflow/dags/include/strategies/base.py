@@ -51,12 +51,29 @@ def oracle_ddl_type(desc: Any) -> str:
     return f"VARCHAR2({size})"
 
 
-def build_input_sizes(description: Any) -> list[Any]:
+def build_input_sizes(description: Any, include_sistema: bool = True) -> list[Any]:
     """Retorna tipos Oracle para cursor.setinputsizes, evitando DPY-3013 com lotes contendo NULL."""
     sizes = [getattr(d, "type", None) for d in description]
     if not sizes or any(t is None for t in sizes):
         return []
-    return [*sizes, oracledb.DB_TYPE_VARCHAR]
+    return [*sizes, oracledb.DB_TYPE_VARCHAR] if include_sistema else sizes
+
+
+def _ensure_pk_index(dest_cur: Any, schema: str, table: str, pk_cols: list[str]) -> None:
+    """Garante índice na PK da tabela destino para evitar Full Table Scan no MERGE."""
+    idx_name = f"IX_{table[:22]}_PK"
+    pk_list = ", ".join(c.strip().upper() for c in pk_cols)
+    for unique_kw in ("UNIQUE ", ""):
+        try:
+            dest_cur.execute(f"CREATE {unique_kw}INDEX {schema}.{idx_name} ON {schema}.{table} ({pk_list})")
+            return
+        except oracledb.DatabaseError as exc:
+            (err_obj,) = exc.args
+            if err_obj.code in (955, 1408):  # já existe ou colunas já indexadas
+                return
+            if err_obj.code == 1452 and unique_kw:  # duplicados pré-existentes: tenta índice não-único
+                continue
+            raise
 
 
 def ensure_bronze_table(
@@ -64,39 +81,42 @@ def ensure_bronze_table(
     schema: str,
     table: str,
     description: Any,
+    pk_cols: list[str] | None = None,
 ) -> list[str]:
-    """Cria a tabela na Bronze ou evolui schema adicionando colunas novas via ALTER TABLE."""
+    """Cria a tabela na Bronze, evolui schema via ALTER TABLE e garante índice na PK."""
     source_cols = [(d.name.upper(), oracle_ddl_type(d)) for d in description]
     cols_ddl = [f"{name} {dtype}" for name, dtype in source_cols]
     cols_ddl.append("CARREGADO_EM TIMESTAMP NOT NULL")
     cols_ddl.append("SISTEMA_ORIGEM VARCHAR2(20) NOT NULL")
 
     ddl = f"CREATE TABLE {schema}.{table} ({', '.join(cols_ddl)})"
+    added_cols: list[str] = []
     try:
         dest_cur.execute(ddl)
-        return []
     except oracledb.DatabaseError as exc:
         (err_obj,) = exc.args
         if err_obj.code != 955:  # ORA-00955: tabela já existe
             raise
 
-    dest_cur.execute(
-        "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE OWNER = :1 AND TABLE_NAME = :2",
-        [schema.upper(), table.upper()],
-    )
-    existing_cols = {row[0].upper() for row in dest_cur.fetchall()}
+        dest_cur.execute(
+            "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE OWNER = :1 AND TABLE_NAME = :2",
+            [schema.upper(), table.upper()],
+        )
+        existing_cols = {row[0].upper() for row in dest_cur.fetchall()}
 
-    expected_cols = [*source_cols, ("CARREGADO_EM", "TIMESTAMP"), ("SISTEMA_ORIGEM", "VARCHAR2(20)")]
-    added_cols: list[str] = []
-    for col_name, col_type in expected_cols:
-        if col_name not in existing_cols:
-            try:
-                dest_cur.execute(f"ALTER TABLE {schema}.{table} ADD ({col_name} {col_type})")
-                added_cols.append(col_name)
-            except oracledb.DatabaseError as add_exc:
-                (add_err,) = add_exc.args
-                if add_err.code != 1430:  # ORA-01430: coluna já existe
-                    raise
+        expected_cols = [*source_cols, ("CARREGADO_EM", "TIMESTAMP"), ("SISTEMA_ORIGEM", "VARCHAR2(20)")]
+        for col_name, col_type in expected_cols:
+            if col_name not in existing_cols:
+                try:
+                    dest_cur.execute(f"ALTER TABLE {schema}.{table} ADD ({col_name} {col_type})")
+                    added_cols.append(col_name)
+                except oracledb.DatabaseError as add_exc:
+                    (add_err,) = add_exc.args
+                    if add_err.code != 1430:  # ORA-01430: coluna já existe
+                        raise
+
+    if pk_cols:
+        _ensure_pk_index(dest_cur, schema, table, pk_cols)
 
     return added_cols
 
@@ -130,15 +150,25 @@ def build_oracle_merge_sql(
     col_names: list[str],
     pk_cols: list[str],
     lob_cols: set[str] | None = None,
+    source_table: str | None = None,
 ) -> str:
     """Gera MERGE INTO idempotente com atualização apenas quando há alteração de valor."""
     lobs = {c.upper() for c in (lob_cols or set())}
     pk_set = {pk.upper() for pk in pk_cols}
     non_pk_cols = [c for c in col_names if c.upper() not in pk_set]
 
-    select_binds = [f":{i + 1} AS {col}" for i, col in enumerate(col_names)]
-    select_binds.append(f":{len(col_names) + 1} AS SISTEMA_ORIGEM")
-    using_clause = f"SELECT {', '.join(select_binds)} FROM DUAL"
+    if source_table:
+        col_list = ", ".join(col_names)
+        pk_list = ", ".join(pk_cols)
+        using_clause = (
+            f"SELECT {col_list}, :sistema_origem AS SISTEMA_ORIGEM FROM ("
+            f"SELECT s.*, ROW_NUMBER() OVER (PARTITION BY {pk_list} ORDER BY ROWID DESC) AS rn_dedup "
+            f"FROM {schema}.{source_table} s) WHERE rn_dedup = 1"
+        )
+    else:
+        select_binds = [f":{i + 1} AS {col}" for i, col in enumerate(col_names)]
+        select_binds.append(f":{len(col_names) + 1} AS SISTEMA_ORIGEM")
+        using_clause = f"SELECT {', '.join(select_binds)} FROM DUAL"
 
     on_clause = " AND ".join(f"dst.{pk} = src.{pk}" for pk in pk_cols)
 
