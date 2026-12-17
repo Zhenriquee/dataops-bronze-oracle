@@ -149,6 +149,28 @@ class TestStrategies(unittest.TestCase):
             "ALTER TABLE LAKE_BRONZE.DBAPS_PLANO ADD (DS_PLANO VARCHAR2(50))"
         )
 
+    def test_dimensional_strategy_sets_input_sizes_when_types_present(self):
+        src_conn, src_cur, dst_conn, dst_cur = _make_mock_connections(
+            [[[(1, "Plano A")], []]]
+        )
+        src_cur.description[0].type = oracledb.DB_TYPE_NUMBER
+        src_cur.description[1].type = oracledb.DB_TYPE_VARCHAR
+        cfg = {
+            "id": "mvprd_dbaps_plano",
+            "tipo_carga": "dimensional",
+            "batch_size": 100,
+            "primary_key": ["CD_ID"],
+            "origem": {"sistema": "MVPRD", "schema": "DBAPS", "tabela": "PLANO"},
+            "destino": {"tabela": "dbaps_plano"},
+            "colunas": ["CD_ID", "DS_NOME"],
+        }
+        DimensionalStrategy().extract(src_conn, dst_conn, cfg, "LAKE_BRONZE", "batch_02")
+        dst_cur.setinputsizes.assert_called_once_with(
+            oracledb.DB_TYPE_NUMBER,
+            oracledb.DB_TYPE_VARCHAR,
+            oracledb.DB_TYPE_VARCHAR,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
