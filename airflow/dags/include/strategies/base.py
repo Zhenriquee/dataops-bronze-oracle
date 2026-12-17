@@ -56,19 +56,41 @@ def ensure_bronze_table(
     schema: str,
     table: str,
     description: Any,
-) -> None:
-    """Cria a tabela destino na Bronze apenas com colunas originais + CARREGADO_EM e SISTEMA_ORIGEM."""
-    cols_ddl = [f"{d.name.upper()} {oracle_ddl_type(d)}" for d in description]
+) -> list[str]:
+    """Cria a tabela na Bronze ou evolui schema adicionando colunas novas via ALTER TABLE."""
+    source_cols = [(d.name.upper(), oracle_ddl_type(d)) for d in description]
+    cols_ddl = [f"{name} {dtype}" for name, dtype in source_cols]
     cols_ddl.append("CARREGADO_EM TIMESTAMP NOT NULL")
     cols_ddl.append("SISTEMA_ORIGEM VARCHAR2(20) NOT NULL")
 
     ddl = f"CREATE TABLE {schema}.{table} ({', '.join(cols_ddl)})"
     try:
         dest_cur.execute(ddl)
+        return []
     except oracledb.DatabaseError as exc:
         (err_obj,) = exc.args
         if err_obj.code != 955:  # ORA-00955: tabela já existe
             raise
+
+    dest_cur.execute(
+        "SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE OWNER = :1 AND TABLE_NAME = :2",
+        [schema.upper(), table.upper()],
+    )
+    existing_cols = {row[0].upper() for row in dest_cur.fetchall()}
+
+    expected_cols = [*source_cols, ("CARREGADO_EM", "TIMESTAMP"), ("SISTEMA_ORIGEM", "VARCHAR2(20)")]
+    added_cols: list[str] = []
+    for col_name, col_type in expected_cols:
+        if col_name not in existing_cols:
+            try:
+                dest_cur.execute(f"ALTER TABLE {schema}.{table} ADD ({col_name} {col_type})")
+                added_cols.append(col_name)
+            except oracledb.DatabaseError as add_exc:
+                (add_err,) = add_exc.args
+                if add_err.code != 1430:  # ORA-01430: coluna já existe
+                    raise
+
+    return added_cols
 
 
 def deduplicate_rows_by_pk(
