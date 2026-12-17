@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import gc
-import hashlib
 import re
 from abc import ABC, abstractmethod
 from datetime import datetime
@@ -28,12 +27,6 @@ def validate_readonly_sql(sql_text: str) -> str:
     return cleaned
 
 
-def compute_row_hash(row: tuple[Any, ...]) -> str:
-    """Gera hash SHA-256 determinístico para rastreabilidade da linha extraída."""
-    normalized = "|".join("" if val is None else str(val) for val in row)
-    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
-
-
 def oracle_ddl_type(desc: Any) -> str:
     """Mapeia tipo da coluna do cursor oracledb para DDL Oracle na Bronze."""
     col_type = getattr(desc, "type", None)
@@ -51,6 +44,8 @@ def oracle_ddl_type(desc: Any) -> str:
         return "TIMESTAMP"
     if col_type in (oracledb.DB_TYPE_CLOB, oracledb.DB_TYPE_NCLOB):
         return "CLOB"
+    if col_type == oracledb.DB_TYPE_BLOB:
+        return "BLOB"
     size = getattr(desc, "internal_size", None) or getattr(desc, "display_size", None) or 4000
     size = max(1, min(int(size), 4000))
     return f"VARCHAR2({size})"
@@ -61,36 +56,93 @@ def ensure_bronze_table(
     schema: str,
     table: str,
     description: Any,
-    include_row_hash: bool = False,
 ) -> None:
-    """Cria a tabela destino na Bronze se não existir e garante colunas de controle."""
+    """Cria a tabela destino na Bronze apenas com colunas originais + CARREGADO_EM e SISTEMA_ORIGEM."""
     cols_ddl = [f"{d.name.upper()} {oracle_ddl_type(d)}" for d in description]
     cols_ddl.append("CARREGADO_EM TIMESTAMP NOT NULL")
     cols_ddl.append("SISTEMA_ORIGEM VARCHAR2(20) NOT NULL")
-    cols_ddl.append("BATCH_ID VARCHAR2(128) NOT NULL")
-    if include_row_hash:
-        cols_ddl.append("ROW_HASH VARCHAR2(64)")
 
     ddl = f"CREATE TABLE {schema}.{table} ({', '.join(cols_ddl)})"
     try:
         dest_cur.execute(ddl)
-        return
     except oracledb.DatabaseError as exc:
         (err_obj,) = exc.args
         if err_obj.code != 955:  # ORA-00955: tabela já existe
             raise
 
-    extra_cols = [("BATCH_ID", "VARCHAR2(128) DEFAULT 'LEGACY'")]
-    if include_row_hash:
-        extra_cols.append(("ROW_HASH", "VARCHAR2(64)"))
 
-    for col_name, col_type in extra_cols:
-        try:
-            dest_cur.execute(f"ALTER TABLE {schema}.{table} ADD ({col_name} {col_type})")
-        except oracledb.DatabaseError as exc:
-            (err_obj,) = exc.args
-            if err_obj.code != 1430:  # ORA-01430: coluna já existe
-                raise
+def deduplicate_rows_by_pk(
+    rows: list[tuple[Any, ...]],
+    col_names: list[str],
+    pk_cols: list[str],
+    seen_pks: set[tuple[Any, ...]] | None = None,
+) -> list[tuple[Any, ...]]:
+    """Remove chaves duplicadas no lote (e entre lotes) evitando ORA-30926 no MERGE."""
+    col_index = {name.upper(): idx for idx, name in enumerate(col_names)}
+    pk_indices = [col_index[pk.upper()] for pk in pk_cols]
+
+    deduped_map: dict[tuple[Any, ...], tuple[Any, ...]] = {}
+    for row in rows:
+        pk_key = tuple(row[idx] for idx in pk_indices)
+        if seen_pks is not None and pk_key in seen_pks:
+            continue
+        deduped_map[pk_key] = row
+
+    if seen_pks is not None:
+        seen_pks.update(deduped_map.keys())
+
+    return list(deduped_map.values())
+
+
+def build_oracle_merge_sql(
+    schema: str,
+    table: str,
+    col_names: list[str],
+    pk_cols: list[str],
+    lob_cols: set[str] | None = None,
+) -> str:
+    """Gera MERGE INTO idempotente com atualização apenas quando há alteração de valor."""
+    lobs = {c.upper() for c in (lob_cols or set())}
+    pk_set = {pk.upper() for pk in pk_cols}
+    non_pk_cols = [c for c in col_names if c.upper() not in pk_set]
+
+    select_binds = [f":{i + 1} AS {col}" for i, col in enumerate(col_names)]
+    select_binds.append(f":{len(col_names) + 1} AS SISTEMA_ORIGEM")
+    using_clause = f"SELECT {', '.join(select_binds)} FROM DUAL"
+
+    on_clause = " AND ".join(f"dst.{pk} = src.{pk}" for pk in pk_cols)
+
+    insert_cols = ", ".join([*col_names, "CARREGADO_EM", "SISTEMA_ORIGEM"])
+    insert_vals = ", ".join([*[f"src.{c}" for c in col_names], "SYSTIMESTAMP", "src.SISTEMA_ORIGEM"])
+
+    if not non_pk_cols:
+        return (
+            f"MERGE INTO {schema}.{table} dst "
+            f"USING ({using_clause}) src ON ({on_clause}) "
+            f"WHEN NOT MATCHED THEN INSERT ({insert_cols}) VALUES ({insert_vals})"
+        )
+
+    set_clauses = [f"dst.{c} = src.{c}" for c in non_pk_cols]
+    set_clauses.extend(["dst.CARREGADO_EM = SYSTIMESTAMP", "dst.SISTEMA_ORIGEM = src.SISTEMA_ORIGEM"])
+
+    diff_conditions: list[str] = []
+    for col in non_pk_cols:
+        if col.upper() in lobs:
+            diff_conditions.append(
+                f"((dst.{col} IS NULL AND src.{col} IS NOT NULL) "
+                f"OR (dst.{col} IS NOT NULL AND src.{col} IS NULL) "
+                f"OR (dst.{col} IS NOT NULL AND src.{col} IS NOT NULL AND DBMS_LOB.COMPARE(dst.{col}, src.{col}) != 0))"
+            )
+        else:
+            diff_conditions.append(f"DECODE(dst.{col}, src.{col}, 1, 0) = 0")
+
+    return (
+        f"MERGE INTO {schema}.{table} dst "
+        f"USING ({using_clause}) src ON ({on_clause}) "
+        f"WHEN MATCHED THEN UPDATE SET {', '.join(set_clauses)} "
+        f"WHERE ({' OR '.join(diff_conditions)}) "
+        f"WHEN NOT MATCHED THEN INSERT ({insert_cols}) VALUES ({insert_vals})"
+    )
 
 
 class ExtractionStrategy(ABC):
@@ -118,9 +170,7 @@ class ExtractionStrategy(ABC):
         sistema_origem: str,
         schema_destino: str,
         tabela_destino: str,
-        batch_id: str,
         batch_size: int,
-        include_row_hash: bool,
     ) -> tuple[int, int]:
         """Executa SELECT READ ONLY em lotes (fetchmany) e insere append-only (executemany)."""
         validated_sql = validate_readonly_sql(select_sql)
@@ -132,30 +182,16 @@ class ExtractionStrategy(ABC):
             src_cur.arraysize = batch_size
             src_cur.execute(validated_sql, bind_params)
 
-            ensure_bronze_table(
-                dst_cur,
-                schema_destino,
-                tabela_destino,
-                src_cur.description,
-                include_row_hash=include_row_hash,
-            )
+            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
 
             col_names = [d.name.upper() for d in src_cur.description]
             placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
             idx_sys = len(col_names) + 1
-            idx_batch = len(col_names) + 2
-
-            extra_cols_sql = "CARREGADO_EM, SISTEMA_ORIGEM, BATCH_ID"
-            extra_vals_sql = f"SYSTIMESTAMP, :{idx_sys}, :{idx_batch}"
-            if include_row_hash:
-                idx_hash = len(col_names) + 3
-                extra_cols_sql += ", ROW_HASH"
-                extra_vals_sql += f", :{idx_hash}"
 
             insert_sql = (
                 f"INSERT INTO {schema_destino}.{tabela_destino} "
-                f"({', '.join(col_names)}, {extra_cols_sql}) "
-                f"VALUES ({placeholders}, {extra_vals_sql})"
+                f"({', '.join(col_names)}, CARREGADO_EM, SISTEMA_ORIGEM) "
+                f"VALUES ({placeholders}, SYSTIMESTAMP, :{idx_sys})"
             )
 
             while True:
@@ -163,11 +199,7 @@ class ExtractionStrategy(ABC):
                 if not rows:
                     break
 
-                if include_row_hash:
-                    payload = [(*row, sistema_origem, batch_id, compute_row_hash(row)) for row in rows]
-                else:
-                    payload = [(*row, sistema_origem, batch_id) for row in rows]
-
+                payload = [(*row, sistema_origem) for row in rows]
                 dst_cur.executemany(insert_sql, payload)
                 dst_conn.commit()
 
