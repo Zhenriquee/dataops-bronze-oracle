@@ -51,6 +51,14 @@ def oracle_ddl_type(desc: Any) -> str:
     return f"VARCHAR2({size})"
 
 
+def build_input_sizes(description: Any) -> list[Any]:
+    """Retorna tipos Oracle para cursor.setinputsizes, evitando DPY-3013 com lotes contendo NULL."""
+    sizes = [getattr(d, "type", None) for d in description]
+    if not sizes or any(t is None for t in sizes):
+        return []
+    return [*sizes, oracledb.DB_TYPE_VARCHAR]
+
+
 def ensure_bronze_table(
     dest_cur: Any,
     schema: str,
@@ -207,6 +215,7 @@ class ExtractionStrategy(ABC):
             ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
 
             col_names = [d.name.upper() for d in src_cur.description]
+            input_sizes = build_input_sizes(src_cur.description)
             placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
             idx_sys = len(col_names) + 1
 
@@ -222,6 +231,8 @@ class ExtractionStrategy(ABC):
                     break
 
                 payload = [(*row, sistema_origem) for row in rows]
+                if input_sizes:
+                    dst_cur.setinputsizes(*input_sizes)
                 dst_cur.executemany(insert_sql, payload)
                 dst_conn.commit()
 
