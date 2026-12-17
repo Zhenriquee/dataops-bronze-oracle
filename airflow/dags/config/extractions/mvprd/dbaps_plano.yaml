@@ -5,7 +5,6 @@ description: "Extração dimensional MVPRD.DBAPS.PLANO -> DBCAU (LAKE_BRONZE.dba
 schedule: "@daily"
 tipo_carga: "dimensional"
 batch_size: 10000
-incluir_row_hash: true
 tags: ["bronze", "mvprd", "dimensional", "plano"]
 
 origem:
@@ -19,7 +18,7 @@ destino:
   tabela: "dbaps_plano"
   source_dbt: "bronze_mvprd"
 
-chave_primaria:
+primary_key:
   - "CD_PLANO"
 
 colunas:
