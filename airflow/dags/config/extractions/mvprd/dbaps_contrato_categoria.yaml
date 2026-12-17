@@ -1,0 +1,27 @@
+id: "mvprd_dbaps_contrato_categoria"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_contrato_categoria"
+description: "Extração dimensional MVPRD.DBAPS.CONTRATO_CATEGORIA -> DBCAU (LAKE_BRONZE.dbaps_contrato_categoria)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+tags: ["bronze", "mvprd", "dimensional", "contrato_categoria"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "CONTRATO_CATEGORIA"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_contrato_categoria"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_CONTRATO_CATEGORIA"
+
+colunas:
+  - "CD_CONTRATO_CATEGORIA"
+  - "DS_CONTRATO_CATEGORIA"
+  - "CD_MULTI_EMPRESA"
