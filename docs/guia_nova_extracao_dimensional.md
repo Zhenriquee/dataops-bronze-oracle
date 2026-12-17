@@ -14,7 +14,7 @@ python .agents/skills/especialista-catalogo-banco/scripts/consultar_catalogo.py 
 
 Anote:
 * `OWNER` e `NOME_DA_TABELA` exatos;
-* Chave primária (`PK`);
+* Chave primária (`PK` / índice único) para o `primary_key`;
 * Colunas a extrair (sem `SELECT *`).
 
 ---
@@ -31,7 +31,6 @@ description: "Extração dimensional MVPRD.DBAPS.CONTRATO -> DBCAU (LAKE_BRONZE.
 schedule: "@daily"
 tipo_carga: "dimensional"
 batch_size: 10000
-incluir_row_hash: true
 tags: ["bronze", "mvprd", "dimensional", "contrato"]
 
 origem:
@@ -45,7 +44,7 @@ destino:
   tabela: "dbaps_contrato"
   source_dbt: "bronze_mvprd"
 
-chave_primaria:
+primary_key:
   - "CD_CONTRATO"
 
 colunas:
@@ -53,6 +52,10 @@ colunas:
   - "DS_CONTRATO"
   # ... demais colunas confirmadas no catálogo
 ```
+
+A estratégia `dimensional` executa **Upsert idempotente (`MERGE INTO`)** usando `primary_key`:
+* Insere registros novos com `carregado_em = SYSTIMESTAMP` e `sistema_origem`.
+* Atualiza somente registros em que alguma coluna mudou (comparação `NULL`-safe via `DECODE` / `DBMS_LOB.COMPARE`), preservando o `carregado_em` original dos registros inalterados.
 
 ---
 
@@ -63,27 +66,32 @@ O arquivo único `airflow/dags/bronze_dags.py` lê automaticamente todos os YAML
 
 ---
 
-## 4. Declarar a Tabela e Testes no `sources.yml` do dbt
+## 4. Criar o Arquivo YAML Individual do Source no dbt
 
-Adicione a nova tabela em `dbt/models/bronze/_mvprd__sources.yml` (ou arquivo de source do respectivo sistema):
+Crie **1 arquivo `.yml` por tabela** em `dbt/models/bronze/_<sistema>__<schema>_<tabela>.yml` (ex.: `dbt/models/bronze/_mvprd__dbaps_contrato.yml`), mantendo o mesmo `name: bronze_mvprd` para merge nativo no dbt:
 
 ```yaml
+version: 2
+
+sources:
+  - name: bronze_mvprd
+    description: "Tabelas da camada Bronze no Datalake (DBCAU) extraídas de MVPRD via Airflow."
+    schema: "{{ env_var('LAKE_BRONZE_USER', 'LAKE_BRONZE') }}"
+    tables:
       - name: dbaps_contrato
-        description: "Cópia fiel (append-only) de MVPRD.DBAPS.CONTRATO no DBCAU."
+        description: "Cópia fiel (upsert idempotente por PK) de MVPRD.DBAPS.CONTRATO no DBCAU."
         loaded_at_field: carregado_em
         freshness:
           warn_after: { count: 24, period: hour }
         columns:
           - name: CD_CONTRATO
             tests:
+              - unique
               - not_null
           - name: carregado_em
             tests:
               - not_null
           - name: sistema_origem
-            tests:
-              - not_null
-          - name: batch_id
             tests:
               - not_null
 ```
@@ -97,23 +105,24 @@ Adicione a nova tabela em `dbt/models/bronze/_mvprd__sources.yml` (ou arquivo de
    docker compose exec airflow-scheduler airflow dags list-import-errors
    docker compose exec airflow-scheduler airflow tasks list bronze_mvprd_dbaps_contrato --tree
    ```
-2. **Parse e testes no dbt:**
+2. **Parse, freshness e testes no dbt:**
    ```bash
-   docker compose exec -w /opt/airflow/dbt airflow-webserver dbt parse --quiet
+   docker compose exec -w /opt/airflow/dbt airflow-webserver dbt parse --target dbcau --quiet
+   docker compose exec -w /opt/airflow/dbt airflow-webserver dbt source freshness --select source:bronze_mvprd.dbaps_contrato --target dbcau
    docker compose exec -w /opt/airflow/dbt airflow-webserver dbt test --select source:bronze_mvprd.dbaps_contrato --target dbcau
    ```
-3. **Execução na UI/CLI do Airflow:** dispare a DAG `bronze_mvprd_dbaps_contrato` e confirme a criação de `LAKE_BRONZE.DBAPS_CONTRATO` com `CARREGADO_EM`, `SISTEMA_ORIGEM`, `BATCH_ID` e `ROW_HASH`.
+3. **Execução na UI/CLI do Airflow:** dispare a DAG `bronze_mvprd_dbaps_contrato` e confirme a criação de `LAKE_BRONZE.DBAPS_CONTRATO` apenas com as colunas originais + `CARREGADO_EM` e `SISTEMA_ORIGEM`.
 
 ---
 
 ## 6. Versionamento no Git (`especialista-git-github`)
 
-Execute **1 commit individual por arquivo** (YAML criado e `sources.yml` atualizado), sempre na ordem lógica e sem incluir `.env` ou `.agents/`:
+Execute **1 commit individual por arquivo** (manifesto YAML e arquivo `.yml` do dbt), sempre sem incluir `.env` ou `.agents/`:
 
 ```bash
 git add -- airflow/dags/config/extractions/mvprd/dbaps_contrato.yaml
 git commit -m "feat(extractions): adiciona manifesto dimensional dbaps_contrato"
 
-git add -- dbt/models/bronze/_mvprd__sources.yml
-git commit -m "feat(bronze): declara source dbaps_contrato com testes not_null"
+git add -- dbt/models/bronze/_mvprd__dbaps_contrato.yml
+git commit -m "feat(bronze): declara source dbaps_contrato com testes unique e not_null"
 ```
