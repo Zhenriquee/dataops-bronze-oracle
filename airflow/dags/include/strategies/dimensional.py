@@ -1,15 +1,24 @@
-"""Estratégia Dimensional: extração completa controlada com histórico append-only."""
+"""Estratégia Dimensional: Upsert idempotente (MERGE INTO) com detecção de alteração."""
 
 from __future__ import annotations
 
+import gc
 from datetime import datetime
 from typing import Any
 
-from include.strategies.base import ExtractionStrategy
+import oracledb
+
+from include.strategies.base import (
+    ExtractionStrategy,
+    build_oracle_merge_sql,
+    deduplicate_rows_by_pk,
+    ensure_bronze_table,
+    validate_readonly_sql,
+)
 
 
 class DimensionalStrategy(ExtractionStrategy):
-    """Extrai cadastros/referências em lotes preservando foto histórica na Bronze."""
+    """Extrai cadastros/referências e aplica MERGE INTO atualizando apenas linhas alteradas."""
 
     def extract(
         self,
@@ -21,6 +30,10 @@ class DimensionalStrategy(ExtractionStrategy):
         data_interval_start: datetime | None = None,
         data_interval_end: datetime | None = None,
     ) -> dict[str, Any]:
+        pk_cols = [c.strip().upper() for c in (config.get("primary_key") or config.get("chave_primaria") or [])]
+        if not pk_cols:
+            raise ValueError(f"Extração dimensional '{config['id']}' requer 'primary_key'.")
+
         origem = config["origem"]
         destino = config["destino"]
 
@@ -30,29 +43,58 @@ class DimensionalStrategy(ExtractionStrategy):
         tabela_destino = destino["tabela"].strip().upper()
 
         colunas = ", ".join(c.strip().upper() for c in config["colunas"])
-        select_sql = f"SELECT {colunas} FROM {schema_origem}.{tabela_origem}"
-
+        select_sql = validate_readonly_sql(f"SELECT {colunas} FROM {schema_origem}.{tabela_origem}")
         batch_size = int(config.get("batch_size", 10000))
-        include_row_hash = bool(config.get("incluir_row_hash", True))
 
-        total_rows, batches = self.execute_stream_insert(
-            src_conn=src_conn,
-            dst_conn=dst_conn,
-            select_sql=select_sql,
-            bind_params={},
-            sistema_origem=sistema,
-            schema_destino=schema_destino,
-            tabela_destino=tabela_destino,
-            batch_id=batch_id,
-            batch_size=batch_size,
-            include_row_hash=include_row_hash,
-        )
+        rows_read = 0
+        rows_affected = 0
+        batches = 0
+        seen_pks: set[tuple[Any, ...]] = set()
+
+        with src_conn.cursor() as src_cur, dst_conn.cursor() as dst_cur:
+            src_cur.execute("SET TRANSACTION READ ONLY")
+            src_cur.arraysize = batch_size
+            src_cur.execute(select_sql)
+
+            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
+
+            col_names = [d.name.upper() for d in src_cur.description]
+            lob_cols = {
+                d.name.upper()
+                for d in src_cur.description
+                if getattr(d, "type", None) in (oracledb.DB_TYPE_CLOB, oracledb.DB_TYPE_NCLOB, oracledb.DB_TYPE_BLOB)
+            }
+            merge_sql = build_oracle_merge_sql(
+                schema=schema_destino,
+                table=tabela_destino,
+                col_names=col_names,
+                pk_cols=pk_cols,
+                lob_cols=lob_cols,
+            )
+
+            while True:
+                rows = src_cur.fetchmany(batch_size)
+                if not rows:
+                    break
+
+                rows_read += len(rows)
+                deduped = deduplicate_rows_by_pk(rows, col_names, pk_cols, seen_pks=seen_pks)
+                if deduped:
+                    payload = [(*row, sistema) for row in deduped]
+                    dst_cur.executemany(merge_sql, payload)
+                    rows_affected += max(int(dst_cur.rowcount or 0), 0)
+                    dst_conn.commit()
+                    del payload
+
+                batches += 1
+                del rows, deduped
+                gc.collect()
 
         return {
             "id": config["id"],
             "tipo_carga": "dimensional",
             "destino": f"{schema_destino}.{tabela_destino}",
-            "batch_id": batch_id,
-            "rows": total_rows,
+            "rows_read": rows_read,
+            "rows_affected": rows_affected,
             "batches": batches,
         }
