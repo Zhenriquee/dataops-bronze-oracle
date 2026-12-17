@@ -10,6 +10,7 @@ import oracledb
 
 from include.strategies.base import (
     ExtractionStrategy,
+    build_input_sizes,
     build_oracle_merge_sql,
     deduplicate_rows_by_pk,
     ensure_bronze_table,
@@ -59,6 +60,7 @@ class DimensionalStrategy(ExtractionStrategy):
             ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
 
             col_names = [d.name.upper() for d in src_cur.description]
+            input_sizes = build_input_sizes(src_cur.description)
             lob_cols = {
                 d.name.upper()
                 for d in src_cur.description
@@ -81,6 +83,8 @@ class DimensionalStrategy(ExtractionStrategy):
                 deduped = deduplicate_rows_by_pk(rows, col_names, pk_cols, seen_pks=seen_pks)
                 if deduped:
                     payload = [(*row, sistema) for row in deduped]
+                    if input_sizes:
+                        dst_cur.setinputsizes(*input_sizes)
                     dst_cur.executemany(merge_sql, payload)
                     rows_affected += max(int(dst_cur.rowcount or 0), 0)
                     dst_conn.commit()
