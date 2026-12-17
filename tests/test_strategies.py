@@ -13,9 +13,11 @@ if not DAGS_DIR.exists():
     DAGS_DIR = Path("/opt/airflow/dags")
 sys.path.insert(0, str(DAGS_DIR))
 
+import oracledb  # noqa: E402
 from include.strategies.base import (  # noqa: E402
     build_oracle_merge_sql,
     deduplicate_rows_by_pk,
+    ensure_bronze_table,
     validate_readonly_sql,
 )
 from include.strategies.dimensional import DimensionalStrategy  # noqa: E402
@@ -41,6 +43,7 @@ def _make_mock_connections(chunks_per_execute: list[list[list[tuple]]]):
 
     dst_cur = MagicMock()
     dst_cur.rowcount = 2
+    dst_cur.fetchall.return_value = [("CD_ID",), ("DS_NOME",), ("CARREGADO_EM",), ("SISTEMA_ORIGEM",)]
     dst_conn = MagicMock()
     dst_conn.cursor.return_value.__enter__.return_value = dst_cur
     return src_conn, src_cur, dst_conn, dst_cur
@@ -125,6 +128,26 @@ class TestStrategies(unittest.TestCase):
         self.assertEqual(res["rows"], 3)
         self.assertEqual(res["batches"], 2)
         self.assertEqual(dst_cur.executemany.call_count, 2)
+
+    def test_ensure_bronze_table_adds_missing_columns_on_existing_table(self):
+        err_obj = MagicMock()
+        err_obj.code = 955
+        ora_955 = oracledb.DatabaseError(err_obj)
+
+        dest_cur = MagicMock()
+        dest_cur.execute.side_effect = [ora_955, None, None]
+        dest_cur.fetchall.return_value = [
+            ("CD_PLANO",),
+            ("CARREGADO_EM",),
+            ("SISTEMA_ORIGEM",),
+        ]
+        desc = [_FakeColDesc("CD_PLANO"), _FakeColDesc("DS_PLANO")]
+
+        added = ensure_bronze_table(dest_cur, "LAKE_BRONZE", "DBAPS_PLANO", desc)
+        self.assertEqual(added, ["DS_PLANO"])
+        dest_cur.execute.assert_any_call(
+            "ALTER TABLE LAKE_BRONZE.DBAPS_PLANO ADD (DS_PLANO VARCHAR2(50))"
+        )
 
 
 if __name__ == "__main__":
