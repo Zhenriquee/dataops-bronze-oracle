@@ -64,7 +64,6 @@ class FatoStrategy(ExtractionStrategy):
         lookback_horas = int(config.get("lookback_horas", 0))
         chunk_days = int(config.get("janela_chunk_dias", 1))
         batch_size = int(config.get("batch_size", 10000))
-        include_row_hash = bool(config.get("incluir_row_hash", False))
 
         dt_start_naive = data_interval_start.replace(tzinfo=None)
         dt_end_naive = data_interval_end.replace(tzinfo=None)
@@ -92,9 +91,7 @@ class FatoStrategy(ExtractionStrategy):
                 sistema_origem=sistema,
                 schema_destino=schema_destino,
                 tabela_destino=tabela_destino,
-                batch_id=batch_id,
                 batch_size=batch_size,
-                include_row_hash=include_row_hash,
             )
             total_rows += rows_chunk
             total_batches += batches_chunk
