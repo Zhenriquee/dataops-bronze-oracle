@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: bronze_mvprd
+    description: "Tabelas da camada Bronze no Datalake (DBCAU) extraídas de MVPRD via Airflow."
+    schema: "{{ env_var('LAKE_BRONZE_USER', 'LAKE_BRONZE') }}"
+    tables:
+      - name: dbaps_desligamento
+        description: "Cópia fiel (upsert idempotente por PK composta) de MVPRD.DBAPS.DESLIGAMENTO no DBCAU."
+        loaded_at_field: carregado_em
+        freshness:
+          warn_after: { count: 24, period: hour }
+        columns:
+          - name: CD_MATRICULA
+            tests:
+              - not_null
+          - name: DT_DESLIGAMENTO
+            tests:
+              - not_null
+          - name: carregado_em
+            tests:
+              - not_null
+          - name: sistema_origem
+            tests:
+              - not_null
