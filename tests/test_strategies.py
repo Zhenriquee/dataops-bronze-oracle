@@ -1,4 +1,4 @@
-"""Testes unitários das estratégias de extração Bronze (Dimensional, Fato e trava READ ONLY)."""
+"""Testes unitários das estratégias de extração Bronze (Dimensional MERGE, Fato e trava READ ONLY)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,11 @@ if not DAGS_DIR.exists():
     DAGS_DIR = Path("/opt/airflow/dags")
 sys.path.insert(0, str(DAGS_DIR))
 
-from include.strategies.base import compute_row_hash, validate_readonly_sql  # noqa: E402
+from include.strategies.base import (  # noqa: E402
+    build_oracle_merge_sql,
+    deduplicate_rows_by_pk,
+    validate_readonly_sql,
+)
 from include.strategies.dimensional import DimensionalStrategy  # noqa: E402
 from include.strategies.fato import FatoStrategy, build_time_windows  # noqa: E402
 
@@ -36,6 +40,7 @@ def _make_mock_connections(chunks_per_execute: list[list[list[tuple]]]):
     src_conn.cursor.return_value.__enter__.return_value = src_cur
 
     dst_cur = MagicMock()
+    dst_cur.rowcount = 2
     dst_conn = MagicMock()
     dst_conn.cursor.return_value.__enter__.return_value = dst_cur
     return src_conn, src_cur, dst_conn, dst_cur
@@ -49,36 +54,46 @@ class TestStrategies(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_readonly_sql("INSERT INTO DBAPS.PLANO VALUES (1)")
 
-    def test_build_time_windows_chunks_correctly(self):
-        start = datetime(2026, 12, 1)
-        end = datetime(2026, 12, 4)
-        windows = build_time_windows(start, end, chunk_days=1)
-        self.assertEqual(len(windows), 3)
-        self.assertEqual(windows[0], (datetime(2026, 12, 1), datetime(2026, 12, 2)))
-        self.assertEqual(windows[-1], (datetime(2026, 12, 3), datetime(2026, 12, 4)))
+    def test_deduplicate_rows_by_pk(self):
+        rows = [(1, "A"), (2, "B"), (1, "A_NOVO")]
+        deduped = deduplicate_rows_by_pk(rows, ["CD_ID", "DS_NOME"], ["CD_ID"])
+        self.assertEqual(deduped, [(1, "A_NOVO"), (2, "B")])
 
-    def test_dimensional_strategy_uses_readonly_and_row_hash(self):
+    def test_build_oracle_merge_sql_uses_decode_and_lob_compare(self):
+        sql = build_oracle_merge_sql(
+            "LAKE_BRONZE",
+            "DBAPS_PLANO",
+            ["CD_PLANO", "DS_PLANO", "TXT_OBS"],
+            ["CD_PLANO"],
+            lob_cols={"TXT_OBS"},
+        )
+        self.assertIn("MERGE INTO LAKE_BRONZE.DBAPS_PLANO dst", sql)
+        self.assertIn("DECODE(dst.DS_PLANO, src.DS_PLANO, 1, 0) = 0", sql)
+        self.assertIn("DBMS_LOB.COMPARE(dst.TXT_OBS, src.TXT_OBS) != 0", sql)
+        self.assertNotIn("BATCH_ID", sql)
+        self.assertNotIn("ROW_HASH", sql)
+
+    def test_dimensional_strategy_uses_readonly_and_merge(self):
         src_conn, src_cur, dst_conn, dst_cur = _make_mock_connections(
-            [[[(1, "Plano A"), (2, "Plano B")], []]]
+            [[[(1, "Plano A"), (2, "Plano B"), (1, "Plano A2")], []]]
         )
         cfg = {
             "id": "mvprd_dbaps_plano",
             "tipo_carga": "dimensional",
             "batch_size": 100,
-            "incluir_row_hash": True,
+            "primary_key": ["CD_ID"],
             "origem": {"sistema": "MVPRD", "schema": "DBAPS", "tabela": "PLANO"},
             "destino": {"tabela": "dbaps_plano"},
             "colunas": ["CD_ID", "DS_NOME"],
         }
         res = DimensionalStrategy().extract(src_conn, dst_conn, cfg, "LAKE_BRONZE", "batch_01")
-        self.assertEqual(res["rows"], 2)
-        self.assertEqual(res["batches"], 1)
+        self.assertEqual(res["rows_read"], 3)
+        self.assertEqual(res["rows_affected"], 2)
         src_cur.execute.assert_any_call("SET TRANSACTION READ ONLY")
         inserted_payload = dst_cur.executemany.call_args[0][1]
-        self.assertEqual(inserted_payload[0][-1], compute_row_hash((1, "Plano A")))
+        self.assertEqual(inserted_payload, [(1, "Plano A2", "MVPRD"), (2, "Plano B", "MVPRD")])
 
     def test_fato_strategy_applies_lookback_chunking_and_streaming(self):
-        # Intervalo 2026-12-10..11 com lookback_dias=2 => 2026-12-08..11 => 3 janelas de 1 dia
         src_conn, src_cur, dst_conn, dst_cur = _make_mock_connections(
             [
                 [[(10, "A")], []],
@@ -93,7 +108,6 @@ class TestStrategies(unittest.TestCase):
             "lookback_dias": 2,
             "janela_chunk_dias": 1,
             "batch_size": 500,
-            "incluir_row_hash": False,
             "origem": {"sistema": "MVPRD", "schema": "DBAPS", "tabela": "GUIA"},
             "destino": {"tabela": "dbaps_guia"},
             "colunas": ["CD_ID", "DS_NOME"],
