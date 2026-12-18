@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_mvprd__desligamento
+    description: "Staging Silver de DBAPS.DESLIGAMENTO (exclui PII espúria de 1 linha e colunas nulas, preserva cd_mot_desligamento=0 e hora original em dt_desligamento_ts)."
+    columns:
+      - name: cd_matricula
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: dt_desligamento_ts
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: dt_obito
+        tags: ['lgpd_sensivel']
+      - name: ds_motivo
+        tags: ['lgpd_sensivel']
+      - name: fl_reativacao_invalida
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: fl_obito_maior_desligamento
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
