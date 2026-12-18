@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: int_beneficiario_coerencia
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Checagens de coerência entre USUARIO, CONTRATO, PLANO e DESLIGAMENTO."
     columns:
       - name: cd_matricula

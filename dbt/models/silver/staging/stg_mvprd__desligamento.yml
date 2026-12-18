@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: stg_mvprd__desligamento
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Staging Silver de DBAPS.DESLIGAMENTO (exclui PII espúria de 1 linha e colunas nulas, preserva cd_mot_desligamento=0 e hora original em dt_desligamento_ts)."
     columns:
       - name: cd_matricula

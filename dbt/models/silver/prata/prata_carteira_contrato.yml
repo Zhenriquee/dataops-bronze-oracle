@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: prata_carteira_contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de carteiras de contrato."
     columns:
       - name: cd_carteira_contrato

@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: prata_usuario
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de beneficiários (sem senhas/salts, com municípios oficiais, motivo de desligamento consolidado e flags de coerência)."
     columns:
       - name: cd_matricula

@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: stg_mvprd__municipio
+    config:
+      tags: ['dominio_referencias_geograficas']
     description: "Staging Silver de DBAPS.MUNICIPIO (exclui CD_ZONA 100% nula, valida DV IBGE com 9 exceções oficiais)."
     columns:
       - name: cd_municipio

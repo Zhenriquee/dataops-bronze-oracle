@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: prata_especialidade
+    config:
+      tags: ['dominio_rede_especialidades']
     description: "Tabela Prata de especialidades médicas."
     columns:
       - name: cd_especialidade

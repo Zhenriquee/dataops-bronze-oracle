@@ -1,0 +1,18 @@
+dominio: "rede_especialidades"
+ativo: true
+owner: "dataops"
+descricao: "Camada Prata do domínio de rede credenciada e especialidades médicas (ESPECIALIDADE)."
+tags: ["silver", "prata", "mvprd", "dominio_rede_especialidades"]
+pool: "dbcau_prata_pool"
+dbt_target: "dbcau_prata"
+dbt_threads: 2
+dbt_selector: "tag:dominio_rede_especialidades"
+sources_bronze:
+  - "source:bronze_mvprd.dbaps_especialidade"
+datasets_gatilho:
+  - "bronze://mvprd/dbaps_especialidade"
+datasets_referencia: []
+dependencias_dominio: []
+agendamento_fallback: null
+execution_timeout_minutos: 20
+outlet_silver: "silver://rede_especialidades"

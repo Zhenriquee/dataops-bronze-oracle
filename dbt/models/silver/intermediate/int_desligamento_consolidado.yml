@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: int_desligamento_consolidado
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Consolidação determinística de desligamentos por matrícula/dia com detecção de sobreposição e múltiplos desligamentos abertos."
     columns:
       - name: cd_matricula

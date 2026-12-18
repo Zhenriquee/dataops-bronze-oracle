@@ -1,0 +1,18 @@
+dominio: "referencias_geograficas"
+ativo: true
+owner: "dataops"
+descricao: "Camada Prata do domínio de referências geográficas (MUNICIPIO e de-para oficial)."
+tags: ["silver", "prata", "mvprd", "dominio_referencias_geograficas"]
+pool: "dbcau_prata_pool"
+dbt_target: "dbcau_prata"
+dbt_threads: 2
+dbt_selector: "tag:dominio_referencias_geograficas"
+sources_bronze:
+  - "source:bronze_mvprd.dbaps_municipio"
+datasets_gatilho:
+  - "bronze://mvprd/dbaps_municipio"
+datasets_referencia: []
+dependencias_dominio: []
+agendamento_fallback: null
+execution_timeout_minutos: 20
+outlet_silver: "silver://referencias_geograficas"

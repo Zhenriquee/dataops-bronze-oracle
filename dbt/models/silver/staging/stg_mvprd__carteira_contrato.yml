@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: stg_mvprd__carteira_contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Staging Silver de DBAPS.CARTEIRA_CONTRATO (tipagem explícita e limpeza de texto)."
     columns:
       - name: cd_carteira_contrato

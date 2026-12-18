@@ -1,0 +1,28 @@
+dominio: "beneficiarios_contratos"
+ativo: true
+owner: "dataops"
+descricao: "Camada Prata do domínio de beneficiários, contratos, carteiras e desligamentos."
+tags: ["silver", "prata", "mvprd", "dominio_beneficiarios_contratos", "lgpd_pii"]
+pool: "dbcau_prata_pool"
+dbt_target: "dbcau_prata"
+dbt_threads: 4
+dbt_selector: "tag:dominio_beneficiarios_contratos"
+sources_bronze:
+  - "source:bronze_mvprd.dbaps_carteira_contrato"
+  - "source:bronze_mvprd.dbaps_contrato"
+  - "source:bronze_mvprd.dbaps_usuario"
+  - "source:bronze_mvprd.dbaps_desligamento"
+datasets_gatilho:
+  - "bronze://mvprd/dbaps_carteira_contrato"
+  - "bronze://mvprd/dbaps_contrato"
+  - "bronze://mvprd/dbaps_usuario"
+  - "bronze://mvprd/dbaps_desligamento"
+datasets_referencia:
+  - "silver://referencias_geograficas"
+  - "silver://produtos_planos"
+dependencias_dominio:
+  - "referencias_geograficas"
+  - "produtos_planos"
+agendamento_fallback: null
+execution_timeout_minutos: 45
+outlet_silver: "silver://beneficiarios_contratos"

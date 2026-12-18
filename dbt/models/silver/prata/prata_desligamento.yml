@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: prata_desligamento
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de desligamentos consolidados (preserva cd_mot_desligamento=0 e dt_desligamento_ts original)."
     columns:
       - name: cd_matricula

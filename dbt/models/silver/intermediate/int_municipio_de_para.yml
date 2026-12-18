@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: int_municipio_de_para
+    config:
+      tags: ['dominio_referencias_geograficas']
     description: "Tabela de-para de municípios unificando 67 grupos duplicados por (nome_normalizado, cd_uf), priorizando nr_ibge preenchido e código oficial de 6 dígitos."
     columns:
       - name: cd_municipio_origem

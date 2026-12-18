@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: stg_mvprd__contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Staging Silver de DBAPS.CONTRATO (exclui NR_CPF_CGC_BACKUP e nulas, limpa NBSP em telefones, valida CPF/CNPJ, CEP, datas e aplica decodes)."
     columns:
       - name: cd_contrato

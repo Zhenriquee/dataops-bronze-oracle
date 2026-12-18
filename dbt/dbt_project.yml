@@ -13,6 +13,7 @@ clean-targets:
 models:
   dataops_bronze:
     silver:
+      +tags: ['camada_prata']
       staging:
         +materialized: view
       intermediate:

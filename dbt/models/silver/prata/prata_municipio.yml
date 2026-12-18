@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: prata_municipio
+    config:
+      tags: ['dominio_referencias_geograficas']
     description: "Tabela Prata de municípios oficiais deduplicados."
     columns:
       - name: cd_municipio

@@ -12,6 +12,8 @@ from airflow.decorators import dag, task
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import get_current_context
 
+from include.datasets import bronze_dataset
+
 
 @dataclass(frozen=True)
 class BronzeDagSpec:
@@ -24,6 +26,7 @@ class BronzeDagSpec:
     owner: str = "dataops"
     tags: list[str] = field(default_factory=lambda: ["bronze", "oracle"])
     source_dbt: str = "bronze_mvprd"
+    sistema: str = "mvprd"
     tabela_destino: str = ""
     retries: int = 1
     retry_delay_minutes: int = 2
@@ -58,6 +61,7 @@ class BronzeDagFactory:
             owner=data.get("owner", "dataops"),
             tags=data.get("tags", ["bronze", origem["sistema"].lower(), tipo_carga]),
             source_dbt=destino.get("source_dbt", "bronze_mvprd"),
+            sistema=origem["sistema"].strip().lower(),
             tabela_destino=tabela_dest,
             retries=int(data.get("retries", 1)),
             retry_delay_minutes=int(data.get("retry_delay_minutes", 2)),
@@ -104,6 +108,7 @@ class BronzeDagFactory:
                     f"dbt source freshness --select source:{spec.source_dbt}.{spec.tabela_destino} --target dbcau && "
                     f"dbt test --select source:{spec.source_dbt}.{spec.tabela_destino} --target dbcau --threads 4"
                 ),
+                outlets=[bronze_dataset(spec.sistema, spec.tabela_destino)],
             )
 
             extrair_para_dbcau() >> validar_dbt_source

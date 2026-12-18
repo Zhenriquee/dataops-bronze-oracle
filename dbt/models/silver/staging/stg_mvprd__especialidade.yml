@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: stg_mvprd__especialidade
+    config:
+      tags: ['dominio_rede_especialidades']
     description: "Staging Silver de DBAPS.ESPECIALIDADE (exclui NR_ORDEM_SIP e DT_INATIVACAO 100% nulas, trata sentinela 999 e consolida CBO)."
     columns:
       - name: cd_especialidade

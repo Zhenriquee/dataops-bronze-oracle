@@ -2,6 +2,8 @@ version: 2
 
 models:
   - name: stg_mvprd__usuario
+    config:
+      tags: ['dominio_beneficiarios_contratos']
     description: "Staging Silver de DBAPS.USUARIO (bloqueia todas as colunas de senha/salt, padroniza CPF/CNS/CEP/datas e aplica decodes e flags)."
     columns:
       - name: cd_matricula
