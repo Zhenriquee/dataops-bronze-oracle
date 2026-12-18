@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: dim_beneficiario
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Dimensão de beneficiários (SCD Tipo 1, LGPD-safe para BI amplo: sem CPF/RG/CNS/contatos, com sk_beneficiario = hash de codigo_beneficiario e faixas etárias ANS)."
+    columns:
+      - name: sk_beneficiario
+        description: "Chave substituta determinística (hash MD5 de codigo_beneficiario / CD_MATRICULA, ou -1 para sentinela). Derivado de: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_beneficiario
+        description: "Matrícula única do beneficiário no sistema MV. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+      - name: codigo_contrato
+        description: "Código do contrato atual do beneficiário (SCD Tipo 1). Origem: mvprd.DBAPS.USUARIO.CD_CONTRATO."
+      - name: codigo_plano
+        description: "Código do plano atual do beneficiário (SCD Tipo 1). Origem: mvprd.DBAPS.USUARIO.CD_PLANO."
+      - name: codigo_municipio_residencia_oficial
+        description: "Código oficial do município de residência após de-para geográfico. Derivado de: mvprd.DBAPS.USUARIO.CD_CIDADE, MUNICIPIO.CD_MUNICIPIO."
+      - name: status_ativo
+        description: "Status atual do beneficiário no cadastro USUARIO (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_ATIVO."
+      - name: indicador_titular
+        description: "Indica se o beneficiário é titular (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_TITULAR."
+      - name: tipo_beneficiario
+        description: "Classificação do vínculo (Titular, Dependente ou Agregado). Origem: mvprd.DBAPS.USUARIO.TP_USUARIO."
+      - name: descricao_sexo
+        description: "Sexo do beneficiário (Masculino, Feminino, Indeterminado). Origem: mvprd.DBAPS.USUARIO.TP_SEXO."
+      - name: descricao_estado_civil
+        description: "Estado civil do beneficiário decodificado. Origem: mvprd.DBAPS.USUARIO.TP_ESTADO_CIVIL."
+      - name: indicador_vip
+        description: "Indica marcação VIP (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_VIP."
+      - name: indicador_universitario
+        description: "Indica condição de dependente universitário (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_UNIVERSITARIO."
+      - name: data_nascimento
+        description: "Data de nascimento tratada (sentinelas anuladas). Origem: mvprd.DBAPS.USUARIO.DT_NASCIMENTO."
+        tags: ['lgpd_pii']
+      - name: faixa_etaria
+        description: "Faixa etária regulatória ANS (00-18 até 59+ anos). Derivado de: mvprd.DBAPS.USUARIO.DT_NASCIMENTO."
+      - name: data_cadastro
+        description: "Data de adesão/inclusão cadastral do beneficiário. Origem: mvprd.DBAPS.USUARIO.DT_CADASTRO."
+      - name: codigo_motivo_desligamento_oficial
+        description: "Código do motivo de desligamento consolidado (USUARIO + DESLIGAMENTO). Derivado de: mvprd.DBAPS.USUARIO.CD_MOT_DESLIGAMENTO, DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: flag_inclusao_futura
+        description: "Indica data de cadastro posterior à data atual (1). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico negativo da origem ou sentinela (1). Derivado de: mvprd.DBAPS.USUARIO.CD_MATRICULA, USUARIO.CD_PLANO, USUARIO.CD_CONTRATO, USUARIO.CD_PESSOA."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
