@@ -50,6 +50,7 @@ def run_dbt_command(
     subcommand: list[str],
     target: str,
     selector: str | None = None,
+    exclude: str | None = None,
     threads: int | None = None,
     dbt_vars: dict[str, Any] | None = None,
     dbt_project_dir: str = "/opt/airflow/dbt",
@@ -68,6 +69,8 @@ def run_dbt_command(
     cmd = ["dbt", *subcommand, "--target", target]
     if selector:
         cmd.extend(["--select", *selector.split()])
+    if exclude:
+        cmd.extend(["--exclude", *exclude.split()])
     if threads:
         cmd.extend(["--threads", str(threads)])
     if dbt_vars:
@@ -96,6 +99,14 @@ def run_dbt_command(
                 summary_line = m.group(1)
 
         if combined:
+            if exit_code != 0:
+                error_lines = [
+                    ln
+                    for ln in combined.splitlines()
+                    if ("ERROR" in ln or "Failure in test" in ln or "Database Error" in ln)
+                ]
+                for line in error_lines[:30]:
+                    logger.error("[dbt-erro] %s", line)
             for line in combined.splitlines()[-40:]:
                 logger.info("[dbt] %s", line)
 
