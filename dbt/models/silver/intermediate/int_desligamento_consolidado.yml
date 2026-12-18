@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_desligamento_consolidado
+    description: "Consolidação determinística de desligamentos por matrícula/dia com detecção de sobreposição e múltiplos desligamentos abertos."
+    columns:
+      - name: cd_matricula
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: fl_desligamento_sobreposto
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: fl_multiplos_abertos
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
