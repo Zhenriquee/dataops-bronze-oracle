@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_mvprd__municipio
+    description: "Staging Silver de DBAPS.MUNICIPIO (exclui CD_ZONA 100% nula, valida DV IBGE com 9 exceções oficiais)."
+    columns:
+      - name: cd_municipio
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: fl_ibge_valido
+        tests:
+          - accepted_values:
+              values: [1]
+              quote: false
+              config:
+                severity: warn
+                where: "nr_ibge is not null"
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
