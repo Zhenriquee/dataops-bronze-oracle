@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import unittest
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 DAGS_DIR = Path(__file__).resolve().parent.parent / "airflow" / "dags"
 if not DAGS_DIR.exists():
@@ -139,7 +140,7 @@ class TestStrategies(unittest.TestCase):
         ora_955 = oracledb.DatabaseError(err_obj)
 
         dest_cur = MagicMock()
-        dest_cur.execute.side_effect = [ora_955, None, None]
+        dest_cur.execute.side_effect = [ora_955, None, None, None]
         dest_cur.fetchall.return_value = [
             ("CD_PLANO",),
             ("CARREGADO_EM",),
@@ -173,6 +174,13 @@ class TestStrategies(unittest.TestCase):
             oracledb.DB_TYPE_NUMBER,
             oracledb.DB_TYPE_VARCHAR,
         )
+
+    def test_ensure_bronze_table_grants_select_to_lake_prata(self):
+        dest_cur = MagicMock()
+        desc = [_FakeColDesc("CD_PLANO")]
+        with patch.dict(os.environ, {"LAKE_PRATA_USER": "LAKE_PRATA"}):
+            ensure_bronze_table(dest_cur, "LAKE_BRONZE", "DBAPS_PLANO", desc)
+        dest_cur.execute.assert_any_call("GRANT SELECT ON LAKE_BRONZE.DBAPS_PLANO TO LAKE_PRATA")
 
 
 if __name__ == "__main__":
