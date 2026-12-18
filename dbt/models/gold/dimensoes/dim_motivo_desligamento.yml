@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dim_motivo_desligamento
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Dimensão mínima de motivos de desligamento derivada de DBAPS.DESLIGAMENTO preservando código 0 (MUDANÇA DE PLANO) até ingestão de DBAPS.MOT_DESLIG."
+    columns:
+      - name: sk_motivo_desligamento
+        description: "Chave substituta determinística do motivo de desligamento (-1 para sentinela). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_motivo_desligamento
+        description: "Código do motivo de desligamento (preserva código 0). Origem: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: descricao_motivo_desligamento
+        description: "Descrição oficial conhecida (MUDANÇA DE PLANO para código 0; placeholder transparente até ingestão de DBAPS.MOT_DESLIG). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: indicador_mudanca_plano
+        description: "Indica se o código do motivo é 0 correspondente a Mudança de Plano (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
