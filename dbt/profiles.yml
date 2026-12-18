@@ -37,6 +37,18 @@ dataops_oracle:
       protocol: tcp
       threads: 4
 
+    dbcau_prata:
+      type: oracle
+      user: "{{ env_var('LAKE_PRATA_USER') }}"
+      pass: "{{ env_var('LAKE_PRATA_PASSWORD') }}"
+      host: "{{ env_var('ORACLE_DBCAU_HOST') }}"
+      port: "{{ env_var('ORACLE_DBCAU_PORT', '1521') | int }}"
+      database: "{{ env_var('ORACLE_DBCAU_SERVICE') }}"
+      service: "{{ env_var('ORACLE_DBCAU_SERVICE') }}"
+      schema: "{{ env_var('LAKE_PRATA_USER', 'LAKE_PRATA') }}"
+      protocol: tcp
+      threads: 4
+
     ouro:
       type: oracle
       user: "{{ env_var('LAKE_OURO_USER') }}"
