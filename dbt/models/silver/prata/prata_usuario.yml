@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: prata_usuario
+    description: "Tabela Prata de beneficiários (sem senhas/salts, com municípios oficiais, motivo de desligamento consolidado e flags de coerência)."
+    columns:
+      - name: cd_matricula
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nm_segurado
+        tags: ['lgpd_pii']
+      - name: nr_cpf
+        tags: ['lgpd_pii']
+      - name: nr_cns
+        tags: ['lgpd_pii']
+      - name: dt_nascimento
+        tags: ['lgpd_pii']
+      - name: ds_email
+        tags: ['lgpd_pii']
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
