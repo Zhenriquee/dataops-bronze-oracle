@@ -10,9 +10,13 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  ano_inicio_movimentacao: 2025
+
 models:
   dataops_bronze:
     silver:
+      +schema: "{{ env_var('LAKE_PRATA_USER', 'LAKE_PRATA') }}"
       +tags: ['camada_prata']
       +persist_docs:
         relation: true
@@ -23,3 +27,15 @@ models:
         +materialized: view
       prata:
         +materialized: table
+    gold:
+      +schema: "{{ env_var('LAKE_OURO_USER', 'LAKE_OURO') }}"
+      +tags: ['camada_ouro']
+      +persist_docs:
+        relation: true
+        columns: true
+      dimensoes:
+        +materialized: table
+      intermediate:
+        +materialized: view
+      fatos:
+        +materialized: incremental
