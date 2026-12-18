@@ -152,6 +152,7 @@ class SilverDagFactory:
                     subcommand=["test"],
                     target=spec.dbt_target,
                     selector=spec.dbt_selector,
+                    exclude="tag:camada_ouro",
                     threads=spec.dbt_threads,
                 )
 
