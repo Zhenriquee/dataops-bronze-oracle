@@ -1,0 +1,26 @@
+id: "${banco}_${schema}_${tabela}"
+enabled: false
+dag_id: "bronze_${banco}_${schema}_${tabela}"
+description: "Extração dimensional ${BANCO}.${SCHEMA}.${TABELA} -> DBCAU (LAKE_BRONZE.${schema}_${tabela})."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+pool: "erp_${banco}_ro_pool"
+tags: ["camada:bronze", "sistema:${banco}", "tipo:dimensional", "${tabela}"]
+
+origem:
+  sistema: "${BANCO}"
+  schema: "${SCHEMA}"
+  tabela: "${TABELA}"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "${schema}_${tabela}"
+  source_dbt: "bronze_${banco}"
+
+primary_key:
+  - "COLUNA_PK"
+
+colunas:
+  - "COLUNA_PK"
