@@ -1,0 +1,16 @@
+pools:
+  - name: "erp_mvprd_ro_pool"
+    slots: 2
+    description: "Limita conexões simultâneas READ-ONLY no Oracle de produção MVPRD"
+  - name: "dbcau_bronze_pool"
+    slots: 3
+    description: "Controla cargas e validações simultâneas na camada LAKE_BRONZE do DBCAU"
+  - name: "dbcau_prata_pool"
+    slots: 2
+    description: "Pool dedicado para DAGs da camada Prata no DBCAU"
+  - name: "dbcau_ouro_pool"
+    slots: 2
+    description: "Pool dedicado para DAGs da camada Ouro no DBCAU"
+  - name: "oracle_sim_pool"
+    slots: 2
+    description: "Pool Oracle simulado local"
