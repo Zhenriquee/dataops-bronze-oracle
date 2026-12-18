@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: dim_especialidade
+    config:
+      tags: ['dominio_rede_especialidades']
+    description: "Dimensão conformada de especialidades médicas (isolada, pronta para futuras fatos assistenciais/guias; não ligada à fato_movimentacao)."
+    columns:
+      - name: sk_especialidade
+        description: "Chave substituta determinística da especialidade (-1 para sentinela). Derivado de: mvprd.DBAPS.ESPECIALIDADE.CD_ESPECIALIDADE."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_especialidade
+        description: "Código único da especialidade médica no sistema MV. Origem: mvprd.DBAPS.ESPECIALIDADE.CD_ESPECIALIDADE."
+      - name: nome_especialidade
+        description: "Nome da especialidade médica padronizado. Origem: mvprd.DBAPS.ESPECIALIDADE.DS_ESPECIALIDADE."
+      - name: indicador_divulgacao
+        description: "Indica se a especialidade é divulgada (Sim/Não). Origem: mvprd.DBAPS.ESPECIALIDADE.SN_DIVULGA."
+      - name: descricao_sexo_permitido
+        description: "Sexo permitido para atendimento na especialidade. Origem: mvprd.DBAPS.ESPECIALIDADE.TP_SEXO."
+      - name: idade_minima
+        description: "Idade mínima permitida em anos. Origem: mvprd.DBAPS.ESPECIALIDADE.NR_IDADE_MINIMA."
+      - name: idade_maxima
+        description: "Idade máxima permitida em anos (sentinela 999 anulada). Origem: mvprd.DBAPS.ESPECIALIDADE.NR_IDADE_MAXIMA."
+      - name: flag_sem_limite_idade
+        description: "Indica se a idade máxima original era sentinela 999 sem limite superior (1). Derivado de: mvprd.DBAPS.ESPECIALIDADE.NR_IDADE_MAXIMA."
+      - name: numero_cbos_consolidado
+        description: "Código CBOS consolidado entre NR_CBOS e NR_CBOS_MONIT_TISS. Derivado de: mvprd.DBAPS.ESPECIALIDADE.NR_CBOS, ESPECIALIDADE.NR_CBOS_MONIT_TISS."
+      - name: flag_cbos_divergente
+        description: "Indica divergência entre os dois campos CBOS da origem (1). Derivado de: mvprd.DBAPS.ESPECIALIDADE.NR_CBOS, ESPECIALIDADE.NR_CBOS_MONIT_TISS."
+      - name: codigo_ptu_especialidade
+        description: "Código de especialidade no padrão PTU. Origem: mvprd.DBAPS.ESPECIALIDADE.CD_PTU_ESPECIALIDADE."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico negativo da origem ou sentinela (1). Derivado de: mvprd.DBAPS.ESPECIALIDADE.CD_ESPECIALIDADE."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
