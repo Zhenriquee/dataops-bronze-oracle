@@ -6,7 +6,7 @@ tags: ["silver", "prata", "mvprd", "dominio_referencias_geograficas"]
 pool: "dbcau_prata_pool"
 dbt_target: "dbcau_prata"
 dbt_threads: 2
-dbt_selector: "tag:dominio_referencias_geograficas"
+dbt_selector: "path:models/silver,tag:dominio_referencias_geograficas"
 sources_bronze:
   - "source:bronze_mvprd.dbaps_municipio"
 datasets_gatilho:
