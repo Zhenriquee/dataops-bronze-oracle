@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: int_beneficiario_coerencia
+    description: "Checagens de coerência entre USUARIO, CONTRATO, PLANO e DESLIGAMENTO."
+    columns:
+      - name: cd_matricula
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: fl_usuario_contrato_orfao
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: fl_dependente_ativo_titular_inativo
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: fl_usuario_plano_diferente_contrato
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
