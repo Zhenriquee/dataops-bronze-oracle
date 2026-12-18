@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_competencia
+    config:
+      tags: ['dominio_movimentacao']
+    description: "Dimensão calendário mensal (competência) gerada em SQL Oracle puro para análise temporal da carteira."
+    columns:
+      - name: sk_competencia
+        description: "Chave substituta da competência no formato YYYYMM. Derivado de: geração calendário SQL Oracle (ano_inicio_movimentacao)."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: data_competencia
+        description: "Primeiro dia do mês de referência da competência. Derivado de: geração calendário SQL Oracle (ano_inicio_movimentacao)."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: ano_mes
+        description: "Rótulo da competência no formato YYYY-MM para exibição em BI. Derivado de: geração calendário SQL Oracle."
+      - name: ano
+        description: "Ano numérico da competência. Derivado de: geração calendário SQL Oracle."
+      - name: mes
+        description: "Mês numérico da competência (1 a 12). Derivado de: geração calendário SQL Oracle."
+      - name: nome_mes
+        description: "Nome do mês em português. Derivado de: geração calendário SQL Oracle."
+      - name: trimestre
+        description: "Trimestre do ano (1 a 4). Derivado de: geração calendário SQL Oracle."
+      - name: primeiro_dia_mes
+        description: "Data do primeiro dia do mês da competência. Derivado de: geração calendário SQL Oracle."
+      - name: ultimo_dia_mes
+        description: "Data do último dia do mês da competência. Derivado de: geração calendário SQL Oracle."
+      - name: indicador_competencia_fechada
+        description: "Indica se o mês já foi encerrado antes da data atual (1) ou ainda está em aberto/futuro (0). Derivado de: geração calendário SQL Oracle."
+      - name: indicador_competencia_atual
+        description: "Indica se a competência corresponde ao mês corrente (1) ou não (0). Derivado de: geração calendário SQL Oracle."
