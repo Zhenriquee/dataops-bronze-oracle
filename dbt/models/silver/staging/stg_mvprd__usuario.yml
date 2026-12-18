@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: stg_mvprd__usuario
+    description: "Staging Silver de DBAPS.USUARIO (bloqueia todas as colunas de senha/salt, padroniza CPF/CNS/CEP/datas e aplica decodes e flags)."
+    columns:
+      - name: cd_matricula
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nm_segurado
+        tags: ['lgpd_pii']
+      - name: nm_mae
+        tags: ['lgpd_pii']
+      - name: nm_pai
+        tags: ['lgpd_pii']
+      - name: nm_conjuge
+        tags: ['lgpd_pii']
+      - name: nm_social
+        tags: ['lgpd_pii']
+      - name: nm_beneficiario_carteira
+        tags: ['lgpd_pii']
+      - name: nr_cpf
+        tags: ['lgpd_pii']
+      - name: nr_rg
+        tags: ['lgpd_pii']
+      - name: nr_cns
+        tags: ['lgpd_pii']
+      - name: cd_pis_pasep
+        tags: ['lgpd_pii']
+      - name: nr_dn
+        tags: ['lgpd_pii']
+      - name: dt_nascimento
+        tags: ['lgpd_pii']
+      - name: ds_endereco
+        tags: ['lgpd_pii']
+      - name: nr_telefone
+        tags: ['lgpd_pii']
+      - name: nr_celular
+        tags: ['lgpd_pii']
+      - name: ds_email
+        tags: ['lgpd_pii']
+      - name: fl_cpf_valido
+        tests:
+          - accepted_values:
+              values: [1]
+              quote: false
+              config:
+                severity: warn
+                where: "nr_cpf is not null"
+      - name: fl_inclusao_futura
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: tp_sexo
+        tests:
+          - accepted_values:
+              values: ['M', 'F']
+              config:
+                severity: warn
+                where: "tp_sexo is not null"
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
