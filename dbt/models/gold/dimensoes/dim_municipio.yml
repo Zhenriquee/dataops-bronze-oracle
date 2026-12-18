@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dim_municipio
+    config:
+      tags: ['dominio_referencias_geograficas']
+    description: "Dimensão conformada de municípios oficiais com registro sentinela -1 para FKs nulas ou não resolvidas."
+    columns:
+      - name: sk_municipio
+        description: "Chave substituta determinística (hash MD5 de codigo_municipio, ou -1 para sentinela). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_municipio
+        description: "Código oficial do município após deduplicação na camada Prata. Origem: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+      - name: sigla_uf
+        description: "Sigla da Unidade Federativa (UF). Origem: mvprd.DBAPS.MUNICIPIO.CD_UF."
+      - name: nome_municipio
+        description: "Nome oficial do município padronizado em maiúsculas sem acentuação. Origem: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_regiao_saude
+        description: "Nome da Região de Saúde conforme RN nº 259 da ANS. Origem: mvprd.DBAPS.MUNICIPIO.NM_REGIAO_SAUDE."
+      - name: numero_ibge
+        description: "Código IBGE de 7 dígitos com zero à esquerda preservado. Origem: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_ibge_valido
+        description: "Indica se o código IBGE possui DV válido (1) considerando as 9 exceções oficiais. Derivado de: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_codigo_local
+        description: "Indica se o registro utiliza código local na faixa 3545xxx (1). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+      - name: flag_duplicata_unificada
+        description: "Indica se o município possuía registros duplicados unificados no de-para (1). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO, MUNICIPIO.DS_MUNICIPIO."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
