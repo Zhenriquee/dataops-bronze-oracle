@@ -1,0 +1,28 @@
+id: "mvprd_dbaps_carteira_contrato"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_carteira_contrato"
+description: "Extração dimensional MVPRD.DBAPS.CARTEIRA_CONTRATO -> DBCAU (LAKE_BRONZE.dbaps_carteira_contrato)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+tags: ["bronze", "mvprd", "dimensional", "carteira_contrato"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "CARTEIRA_CONTRATO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_carteira_contrato"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_CARTEIRA_CONTRATO"
+
+colunas:
+  - "CD_CARTEIRA_CONTRATO"
+  - "DS_CARTEIRA_CONTRATO"
+  - "CD_USUARIO"
+  - "CD_MULTI_EMPRESA"
