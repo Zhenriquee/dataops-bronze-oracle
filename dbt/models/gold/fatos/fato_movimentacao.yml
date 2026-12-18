@@ -1,0 +1,149 @@
+version: 2
+
+models:
+  - name: fato_movimentacao
+    config:
+      tags: ['dominio_movimentacao']
+    description: "Fato snapshot mensal por matrícula (data_competencia, sk_beneficiario) com posição de carteira, entradas, desligamentos e reativações."
+    columns:
+      - name: data_competencia
+        description: "Primeiro dia do mês da competência analisada. Derivado de: dim_competencia.data_competencia."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_competencia')
+              field: data_competencia
+              config:
+                severity: error
+      - name: sk_competencia
+        description: "Chave substituta da dimensão competência (YYYYMM). Derivado de: dim_competencia.sk_competencia."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_competencia')
+              field: sk_competencia
+              config:
+                severity: error
+      - name: sk_beneficiario
+        description: "Chave substituta do beneficiário (hash de codigo_beneficiario, ou -1). Derivado de: dim_beneficiario.sk_beneficiario."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_beneficiario')
+              field: sk_beneficiario
+              config:
+                severity: error
+      - name: sk_contrato
+        description: "Chave substituta do contrato (-1 quando nulo/órfão). Derivado de: dim_contrato.sk_contrato."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_contrato')
+              field: sk_contrato
+              config:
+                severity: error
+      - name: sk_plano
+        description: "Chave substituta do plano (-1 quando nulo/órfão). Derivado de: dim_plano.sk_plano."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_plano')
+              field: sk_plano
+              config:
+                severity: error
+      - name: sk_municipio
+        description: "Chave substituta do município oficial (-1 quando não resolvido). Derivado de: dim_municipio.sk_municipio."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_municipio')
+              field: sk_municipio
+              config:
+                severity: error
+      - name: sk_carteira_contrato
+        description: "Chave substituta da carteira comercial (-1 quando não informada). Derivado de: dim_carteira_contrato.sk_carteira_contrato."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_carteira_contrato')
+              field: sk_carteira_contrato
+              config:
+                severity: error
+      - name: sk_motivo_desligamento
+        description: "Chave substituta do motivo de desligamento (-1 quando ciclo ativo sem desligamento). Derivado de: dim_motivo_desligamento.sk_motivo_desligamento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+          - relationships:
+              to: ref('dim_motivo_desligamento')
+              field: sk_motivo_desligamento
+              config:
+                severity: error
+      - name: codigo_beneficiario
+        description: "Matrícula natural do beneficiário para rastreabilidade e conciliação. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: status_competencia
+        description: "Status do beneficiário na competência (Ativo = adesão/reativação no mês, Mantido = ativo sem movimento, Inativo = desligado no mês). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO, DESLIGAMENTO.DT_DESLIGAMENTO, DESLIGAMENTO.DT_REATIVACAO."
+        tests:
+          - accepted_values:
+              values: ['Ativo', 'Mantido', 'Inativo']
+              config:
+                severity: error
+      - name: indicador_ativo_fim_mes
+        description: "Indica se o beneficiário terminou a competência ativo (1 para Ativo/Mantido, 0 para Inativo). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO, DESLIGAMENTO.DT_DESLIGAMENTO."
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config:
+                severity: error
+      - name: indicador_entrada_mes
+        description: "Indica nova adesão ocorrida na competência (1). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO."
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config:
+                severity: error
+      - name: indicador_reativacao_mes
+        description: "Indica reativação ocorrida na competência (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.DT_REATIVACAO."
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config:
+                severity: error
+      - name: indicador_desligamento_mes
+        description: "Indica desligamento ocorrido na competência (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config:
+                severity: error
+      - name: data_ativacao_ciclo
+        description: "Data de início do ciclo de vigência vigente na competência. Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO, DESLIGAMENTO.DT_REATIVACAO."
+      - name: data_inativacao_ciclo
+        description: "Data de encerramento do ciclo de vigência (nulo se ativo). Origem: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
