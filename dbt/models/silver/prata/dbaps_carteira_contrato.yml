@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_carteira_contrato
+  - name: dbaps_carteira_contrato
     config:
       tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de carteiras de contrato (mvprd.DBAPS.CARTEIRA_CONTRATO)."

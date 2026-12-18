@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_municipio
+  - name: dbaps_municipio
     config:
       tags: ['dominio_referencias_geograficas']
     description: "Tabela Prata de municípios oficiais deduplicados (mvprd.DBAPS.MUNICIPIO)."

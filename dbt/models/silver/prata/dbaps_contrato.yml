@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_contrato
+  - name: dbaps_contrato
     config:
       tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de contratos (mvprd.DBAPS.CONTRATO) com resolução de município oficial em 3 níveis e contagem de beneficiários ativos."

@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_usuario
+  - name: dbaps_usuario
     config:
       tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de beneficiários (mvprd.DBAPS.USUARIO) sem credenciais de senha/salt, com municípios oficiais e coerência consolidada."

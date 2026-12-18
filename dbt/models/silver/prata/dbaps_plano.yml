@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_plano
+  - name: dbaps_plano
     config:
       tags: ['dominio_produtos_planos']
     description: "Tabela Prata de planos de saúde (mvprd.DBAPS.PLANO)."

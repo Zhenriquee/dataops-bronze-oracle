@@ -100,7 +100,7 @@ SELECT
 FROM {{ ref('stg_mvprd__contrato') }} c
 LEFT JOIN {{ ref('int_municipio_de_para') }} m_cod
     ON m_cod.codigo_municipio_origem = c.codigo_cidade_origem
-LEFT JOIN {{ ref('prata_dbaps_municipio') }} m_nom
+LEFT JOIN {{ ref('dbaps_municipio') }} m_nom
     ON m_nom.nome_municipio_chave = c.nome_cidade_chave
    AND m_nom.sigla_uf = c.sigla_uf
 LEFT JOIN usuarios_ativos_por_contrato uac

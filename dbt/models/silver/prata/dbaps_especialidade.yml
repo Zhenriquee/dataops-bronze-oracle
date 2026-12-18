@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_especialidade
+  - name: dbaps_especialidade
     config:
       tags: ['dominio_rede_especialidades']
     description: "Tabela Prata de especialidades médicas (mvprd.DBAPS.ESPECIALIDADE)."

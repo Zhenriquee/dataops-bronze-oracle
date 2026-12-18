@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: prata_dbaps_desligamento
+  - name: dbaps_desligamento
     config:
       tags: ['dominio_beneficiarios_contratos']
     description: "Tabela Prata de desligamentos consolidados (mvprd.DBAPS.DESLIGAMENTO)."
