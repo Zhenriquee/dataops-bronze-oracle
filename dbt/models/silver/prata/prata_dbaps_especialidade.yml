@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: prata_dbaps_especialidade
+    config:
+      tags: ['dominio_rede_especialidades']
+    description: "Tabela Prata de especialidades médicas (mvprd.DBAPS.ESPECIALIDADE)."
+    columns:
+      - name: codigo_especialidade
+        description: "Código único da especialidade médica no sistema MV. Origem: mvprd.DBAPS.ESPECIALIDADE.CD_ESPECIALIDADE."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nome_especialidade
+        description: "Nome da especialidade médica padronizado em maiúsculas sem espaços extras. Origem: mvprd.DBAPS.ESPECIALIDADE.DS_ESPECIALIDADE."
+      - name: nome_especialidade_chave
+        description: "Chave textual ASCII normalizada da especialidade para detecção de duplicidades. Derivado de: mvprd.DBAPS.ESPECIALIDADE.DS_ESPECIALIDADE."
+      - name: indicador_divulgacao
+        description: "Indica se a especialidade é divulgada (Sim/Não), assumindo Não quando nulo (pendente confirmação de negócio). Origem: mvprd.DBAPS.ESPECIALIDADE.SN_DIVULGA."
+      - name: descricao_sexo_permitido
+        description: "Sexo permitido para atendimento na especialidade (Masculino, Feminino, Ambos ou Indeterminado). Origem: mvprd.DBAPS.ESPECIALIDADE.TP_SEXO."
+      - name: idade_minima
+        description: "Idade mínima permitida para a especialidade em anos. Origem: mvprd.DBAPS.ESPECIALIDADE.NR_IDADE_MINIMA."
+      - name: idade_maxima
+        description: "Idade máxima permitida em anos (sentinela 999 convertida para nulo). Origem: mvprd.DBAPS.ESPECIALIDADE.NR_IDADE_MAXIMA."
+      - name: flag_sem_limite_idade
+        description: "Indica se a idade máxima original era a sentinela 999 sem limite superior (1) ou possui teto definido (0). Derivado de: mvprd.DBAPS.ESPECIALIDADE.NR_IDADE_MAXIMA."
+      - name: numero_cbos
+        description: "Código Brasileiro de Ocupações (CBOS) principal da especialidade, apenas dígitos. Origem: mvprd.DBAPS.ESPECIALIDADE.NR_CBOS."
+      - name: numero_cbos_monitoramento_tiss
+        description: "Código CBOS utilizado no monitoramento TISS da ANS, apenas dígitos. Origem: mvprd.DBAPS.ESPECIALIDADE.NR_CBOS_MONIT_TISS."
+      - name: numero_cbos_consolidado
+        description: "Código CBOS consolidado priorizando NR_CBOS e fazendo fallback para NR_CBOS_MONIT_TISS. Derivado de: mvprd.DBAPS.ESPECIALIDADE.NR_CBOS, ESPECIALIDADE.NR_CBOS_MONIT_TISS."
+      - name: flag_cbos_divergente
+        description: "Indica se NR_CBOS e NR_CBOS_MONIT_TISS divergem quando ambos estão preenchidos (1). Derivado de: mvprd.DBAPS.ESPECIALIDADE.NR_CBOS, ESPECIALIDADE.NR_CBOS_MONIT_TISS."
+      - name: codigo_ptu_especialidade
+        description: "Código de especialidade/tipo de prestador no padrão PTU preservando zeros à esquerda. Origem: mvprd.DBAPS.ESPECIALIDADE.CD_PTU_ESPECIALIDADE."
+      - name: data_alteracao
+        description: "Data da última alteração do cadastro da especialidade. Origem: mvprd.DBAPS.ESPECIALIDADE.DT_ALTERACAO."
+      - name: codigo_usuario_inclusao
+        description: "Identificador do usuário que incluiu o registro de especialidade. Origem: mvprd.DBAPS.ESPECIALIDADE.CD_USUARIO_INCLUSAO."
+      - name: data_inclusao_usuario
+        description: "Data de inclusão da especialidade pelo usuário no sistema MV. Origem: mvprd.DBAPS.ESPECIALIDADE.DT_USUARIO_INCLUSAO."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico de sistema com código negativo (1) ou especialidade regular (0). Derivado de: mvprd.DBAPS.ESPECIALIDADE.CD_ESPECIALIDADE."
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error

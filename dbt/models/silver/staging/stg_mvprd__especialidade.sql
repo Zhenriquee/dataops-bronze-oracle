@@ -2,22 +2,19 @@
 
 WITH fonte AS (
     SELECT
-        CAST(CD_ESPECIALIDADE AS NUMBER(4, 0)) AS cd_especialidade,
-        {{ limpar_texto('DS_ESPECIALIDADE', upper_case=true) }} AS ds_especialidade,
-        {{ normalizar_chave_texto('DS_ESPECIALIDADE') }} AS ds_especialidade_chave,
-        UPPER(TRIM(TO_CHAR(SN_DIVULGA))) AS sn_divulga,
-        NVL(UPPER(TRIM(TO_CHAR(SN_DIVULGA))), 'N') AS sn_divulga_tratado,
-        {{ decode_sn("NVL(UPPER(TRIM(TO_CHAR(SN_DIVULGA))), 'N')") }} AS ds_divulga_tratado,
-        UPPER(TRIM(TO_CHAR(TP_SEXO))) AS tp_sexo,
-        {{ decode_tp_sexo('TP_SEXO') }} AS ds_sexo,
-        CAST(NR_IDADE_MINIMA AS NUMBER(3, 0)) AS nr_idade_minima,
-        CAST(NR_IDADE_MAXIMA AS NUMBER(3, 0)) AS nr_idade_maxima_raw,
-        {{ limpar_digitos('NR_CBOS') }} AS nr_cbos,
-        {{ limpar_digitos('NR_CBOS_MONIT_TISS') }} AS nr_cbos_monit_tiss,
-        TRIM(TO_CHAR(CD_PTU_ESPECIALIDADE)) AS cd_ptu_especialidade,
-        CAST(DT_ALTERACAO AS DATE) AS dt_alteracao,
-        {{ limpar_texto('CD_USUARIO_INCLUSAO', upper_case=true) }} AS cd_usuario_inclusao,
-        CAST(DT_USUARIO_INCLUSAO AS DATE) AS dt_usuario_inclusao,
+        CAST(CD_ESPECIALIDADE AS NUMBER(4, 0)) AS codigo_especialidade,
+        {{ limpar_texto('DS_ESPECIALIDADE', upper_case=true) }} AS nome_especialidade,
+        {{ normalizar_chave_texto('DS_ESPECIALIDADE') }} AS nome_especialidade_chave,
+        {{ decode_sn("NVL(UPPER(TRIM(TO_CHAR(SN_DIVULGA))), 'N')") }} AS indicador_divulgacao,
+        {{ decode_tp_sexo('TP_SEXO') }} AS descricao_sexo_permitido,
+        CAST(NR_IDADE_MINIMA AS NUMBER(3, 0)) AS idade_minima,
+        CAST(NR_IDADE_MAXIMA AS NUMBER(3, 0)) AS idade_maxima_raw,
+        {{ limpar_digitos('NR_CBOS') }} AS numero_cbos,
+        {{ limpar_digitos('NR_CBOS_MONIT_TISS') }} AS numero_cbos_monitoramento_tiss,
+        TRIM(TO_CHAR(CD_PTU_ESPECIALIDADE)) AS codigo_ptu_especialidade,
+        CAST(DT_ALTERACAO AS DATE) AS data_alteracao,
+        {{ limpar_texto('CD_USUARIO_INCLUSAO', upper_case=true) }} AS codigo_usuario_inclusao,
+        CAST(DT_USUARIO_INCLUSAO AS DATE) AS data_inclusao_usuario,
         CARREGADO_EM AS carregado_em,
         SISTEMA_ORIGEM AS sistema_origem
     FROM {{ source('bronze_mvprd', 'dbaps_especialidade') }}
@@ -25,29 +22,26 @@ WITH fonte AS (
 )
 
 SELECT
-    cd_especialidade,
-    ds_especialidade,
-    ds_especialidade_chave,
-    sn_divulga,
-    sn_divulga_tratado,
-    ds_divulga_tratado,
-    tp_sexo,
-    ds_sexo,
-    nr_idade_minima,
-    CASE WHEN nr_idade_maxima_raw = 999 THEN NULL ELSE nr_idade_maxima_raw END AS nr_idade_maxima,
-    CASE WHEN nr_idade_maxima_raw = 999 THEN 1 ELSE 0 END AS fl_sem_limite_idade,
-    nr_cbos,
-    nr_cbos_monit_tiss,
-    COALESCE(nr_cbos, nr_cbos_monit_tiss) AS nr_cbos_consolidado,
+    codigo_especialidade,
+    nome_especialidade,
+    nome_especialidade_chave,
+    indicador_divulgacao,
+    descricao_sexo_permitido,
+    idade_minima,
+    CASE WHEN idade_maxima_raw = 999 THEN NULL ELSE idade_maxima_raw END AS idade_maxima,
+    CASE WHEN idade_maxima_raw = 999 THEN 1 ELSE 0 END AS flag_sem_limite_idade,
+    numero_cbos,
+    numero_cbos_monitoramento_tiss,
+    COALESCE(numero_cbos, numero_cbos_monitoramento_tiss) AS numero_cbos_consolidado,
     CASE
-        WHEN nr_cbos IS NOT NULL AND nr_cbos_monit_tiss IS NOT NULL AND nr_cbos <> nr_cbos_monit_tiss THEN 1
+        WHEN numero_cbos IS NOT NULL AND numero_cbos_monitoramento_tiss IS NOT NULL AND numero_cbos <> numero_cbos_monitoramento_tiss THEN 1
         ELSE 0
-    END AS fl_cbos_divergente,
-    cd_ptu_especialidade,
-    dt_alteracao,
-    cd_usuario_inclusao,
-    dt_usuario_inclusao,
-    CASE WHEN cd_especialidade < 0 THEN 1 ELSE 0 END AS fl_registro_tecnico,
+    END AS flag_cbos_divergente,
+    codigo_ptu_especialidade,
+    data_alteracao,
+    codigo_usuario_inclusao,
+    data_inclusao_usuario,
+    CASE WHEN codigo_especialidade < 0 THEN 1 ELSE 0 END AS flag_registro_tecnico,
     carregado_em,
     sistema_origem
 FROM fonte

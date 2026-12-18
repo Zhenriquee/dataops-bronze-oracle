@@ -1,10 +1,10 @@
 {{ config(materialized='table') }}
 
 SELECT
-    cd_carteira_contrato,
-    ds_carteira_contrato,
-    cd_usuario,
-    cd_multi_empresa,
+    codigo_carteira_contrato,
+    nome_carteira_contrato,
+    codigo_usuario_responsavel,
+    codigo_empresa_operadora,
     carregado_em,
     sistema_origem
 FROM {{ ref('stg_mvprd__carteira_contrato') }}

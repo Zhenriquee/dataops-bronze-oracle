@@ -4,21 +4,98 @@ models:
   - name: int_desligamento_consolidado
     config:
       tags: ['dominio_beneficiarios_contratos']
-    description: "Consolidação determinística de desligamentos por matrícula/dia com detecção de sobreposição e múltiplos desligamentos abertos."
+    description: "Consolidação determinística de desligamentos por beneficiário/dia com detecção de sobreposição e múltiplos abertos."
     columns:
-      - name: cd_matricula
+      - name: codigo_beneficiario
+        description: "Matrícula do beneficiário desligado. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA."
         tests:
           - not_null:
               config:
                 severity: error
-      - name: fl_desligamento_sobreposto
+      - name: codigo_motivo_desligamento
+        description: "Código do motivo de desligamento (preserva valor 0 correspondente a Mudança de Plano). Origem: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: data_hora_desligamento
+        description: "Data e hora originais do desligamento preservando granularidade para desempate no mesmo dia. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: data_desligamento
+        description: "Data do desligamento truncada para o dia (sem hora). Derivado de: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: descricao_motivo_desligamento
+        description: "Texto livre complementar do motivo de desligamento (dado sensível). Origem: mvprd.DBAPS.DESLIGAMENTO.DS_MOTIVO."
+        tags: ['lgpd_sensivel']
+      - name: data_reativacao
+        description: "Data de reativação do beneficiário quando houver retorno após desligamento. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_REATIVACAO."
+      - name: flag_reativacao_invalida
+        description: "Indica data de reativação anterior à data de desligamento (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.DT_REATIVACAO, DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: codigo_beneficiario_novo_titular
+        description: "Matrícula do novo titular quando há transferência de titularidade no desligamento. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA_NOVO_TITULAR."
+      - name: indicador_exporta_valores
+        description: "Indica se exporta valores no processo de desligamento (Sim/Não). Origem: mvprd.DBAPS.DESLIGAMENTO.SN_EXPORTA_VALORES."
+      - name: codigo_usuario_desligamento
+        description: "Identificador do usuário do sistema que registrou o desligamento. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_USUARIO_DESLIGAMENTO."
+      - name: codigo_usuario_reativacao
+        description: "Identificador do usuário do sistema que registrou a reativação. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_USUARIO_REATIVACAO."
+      - name: data_execucao_desligamento
+        description: "Data de execução sistêmica do desligamento. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_EXECUCAO_DESLIGAMENTO."
+      - name: data_execucao_reativacao
+        description: "Data de execução sistêmica da reativação. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_EXECUCAO_REATIVACAO."
+      - name: codigo_contrato
+        description: "Código do contrato associado ao desligamento em lote de contrato. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_CONTRATO."
+      - name: data_desligamento_contrato
+        description: "Data de desligamento do contrato associada ao desligamento do beneficiário. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGA_CONTRATO."
+      - name: flag_par_desliga_contrato_incompleto
+        description: "Indica preenchimento parcial entre CD_CONTRATO e DT_DESLIGA_CONTRATO (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_CONTRATO, DESLIGAMENTO.DT_DESLIGA_CONTRATO."
+      - name: indicador_cancela_mensalidades
+        description: "Indica se o desligamento cancela mensalidades futuras em aberto (Sim/Não). Origem: mvprd.DBAPS.DESLIGAMENTO.SN_CANCELA_MENSALIDADES."
+      - name: indicador_desliga_dependente
+        description: "Indica se o desligamento do titular também desliga seus dependentes (Sim/Não). Origem: mvprd.DBAPS.DESLIGAMENTO.SN_DESLIGA_DEPENDENTE."
+      - name: data_obito
+        description: "Data do óbito do beneficiário quando o desligamento decorre de falecimento (dado sensível). Origem: mvprd.DBAPS.DESLIGAMENTO.DT_OBITO."
+        tags: ['lgpd_sensivel']
+      - name: flag_obito_posterior_desligamento
+        description: "Indica data de óbito registrada como posterior à data de desligamento (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.DT_OBITO, DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: codigo_agendamento
+        description: "Código do agendamento de desligamento programado. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_AGENDAMENTO."
+      - name: codigo_motivo_desligamento_dependente
+        description: "Código do motivo de desligamento aplicado aos dependentes. Origem: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO_DEPENDENTE."
+      - name: indicador_manter_titular_resp_financeiro
+        description: "Indica se mantém o titular como responsável financeiro após desligamento (Sim/Não). Origem: mvprd.DBAPS.DESLIGAMENTO.SN_MANTER_TIT_RESP_FINANC."
+      - name: indicador_regerar_carencia
+        description: "Indica se regera carência na reativação do beneficiário (Sim/Não). Origem: mvprd.DBAPS.DESLIGAMENTO.SN_REGERAR_CARENCIA."
+      - name: indicador_desliga_reciprocidade
+        description: "Indica se o desligamento também encerra vínculo de reciprocidade (Sim/Não). Origem: mvprd.DBAPS.DESLIGAMENTO.SN_DESLIGA_RECIPROCIDADE."
+      - name: data_reativacao_a1300
+        description: "Data de envio/processamento da reativação no arquivo A1300. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_REATIVACAO_A1300."
+      - name: numero_protocolo_ans
+        description: "Número do protocolo ANS referente ao desligamento (20 dígitos). Origem: mvprd.DBAPS.DESLIGAMENTO.NR_PROTOCOLO_ANS."
+      - name: flag_protocolo_ans_valido
+        description: "Indica se o protocolo ANS possui 20 dígitos numéricos (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.NR_PROTOCOLO_ANS."
+      - name: numero_protocolo_ans_reativacao
+        description: "Número do protocolo ANS referente à reativação (20 dígitos). Origem: mvprd.DBAPS.DESLIGAMENTO.NR_PROTOCOLO_ANS_RE."
+      - name: flag_protocolo_ans_reativacao_valido
+        description: "Indica se o protocolo ANS de reativação possui 20 dígitos numéricos (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.NR_PROTOCOLO_ANS_RE."
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: ordem_desligamento_dia
+        description: "Ordenação determinística quando há mais de um desligamento no mesmo dia para o beneficiário. Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA, DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: ordem_desligamento_beneficiario
+        description: "Ordenação decrescente dos desligamentos do beneficiário (1 = mais recente). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA, DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: qtd_desligamentos_abertos
+        description: "Quantidade total de desligamentos sem data de reativação para a matrícula. Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA, DESLIGAMENTO.DT_REATIVACAO."
+      - name: prox_data_hora_desligamento
+        description: "Data e hora do desligamento imediatamente posterior da mesma matrícula para detecção de sobreposição. Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA, DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: flag_ultimo_desligamento
+        description: "Indica o desligamento mais recente do beneficiário (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA, DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: flag_multiplos_desligamentos_abertos
+        description: "Indica matrícula com mais de um desligamento sem data de reativação (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.CD_MATRICULA, DESLIGAMENTO.DT_REATIVACAO."
         tests:
           - accepted_values:
               values: [0]
               quote: false
               config:
                 severity: warn
-      - name: fl_multiplos_abertos
+      - name: flag_desligamento_sobreposto
+        description: "Indica desligamento cujo intervalo se sobrepõe ao desligamento subsequente da mesma matrícula (1). Derivado de: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO, DESLIGAMENTO.DT_REATIVACAO."
         tests:
           - accepted_values:
               values: [0]

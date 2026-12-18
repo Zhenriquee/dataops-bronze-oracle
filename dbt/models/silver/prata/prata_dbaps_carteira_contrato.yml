@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: prata_dbaps_carteira_contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Tabela Prata de carteiras de contrato (mvprd.DBAPS.CARTEIRA_CONTRATO)."
+    columns:
+      - name: codigo_carteira_contrato
+        description: "Chave primária da carteira de contratos na operadora. Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.CD_CARTEIRA_CONTRATO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nome_carteira_contrato
+        description: "Descrição/nome da carteira de contratos padronizada em maiúsculas. Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.DS_CARTEIRA_CONTRATO."
+      - name: codigo_usuario_responsavel
+        description: "Usuário do sistema MV associado ao cadastro da carteira de contrato. Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.CD_USUARIO."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa proprietária da carteira. Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.CD_MULTI_EMPRESA."
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error

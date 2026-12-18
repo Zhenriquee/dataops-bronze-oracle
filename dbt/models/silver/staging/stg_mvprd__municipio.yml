@@ -4,9 +4,10 @@ models:
   - name: stg_mvprd__municipio
     config:
       tags: ['dominio_referencias_geograficas']
-    description: "Staging Silver de DBAPS.MUNICIPIO (exclui CD_ZONA 100% nula, valida DV IBGE com 9 exceções oficiais)."
+    description: "Staging Silver de mvprd.DBAPS.MUNICIPIO (exclui CD_ZONA 100% nula e valida DV IBGE)."
     columns:
-      - name: cd_municipio
+      - name: codigo_municipio
+        description: "Código identificador do município no sistema MV. Origem: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
         tests:
           - unique:
               config:
@@ -14,20 +15,35 @@ models:
           - not_null:
               config:
                 severity: error
-      - name: fl_ibge_valido
+      - name: sigla_uf
+        description: "Sigla da Unidade Federativa (UF) com 2 caracteres em maiúsculas. Origem: mvprd.DBAPS.MUNICIPIO.CD_UF."
+      - name: nome_municipio
+        description: "Nome do município padronizado em maiúsculas sem acentuação e sem espaços extras. Origem: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_municipio_chave
+        description: "Chave textual ASCII normalizada do nome do município para matching geográfico. Derivado de: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_regiao_saude
+        description: "Nome da Região de Saúde conforme RN nº 259 da ANS. Origem: mvprd.DBAPS.MUNICIPIO.NM_REGIAO_SAUDE."
+      - name: numero_ibge
+        description: "Código IBGE completo do município com 7 dígitos e zero à esquerda preservado. Origem: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_ibge_valido
+        description: "Indica se o código IBGE possui dígito verificador válido (1) ou inválido (0), considerando as 9 exceções oficiais do IBGE. Derivado de: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
         tests:
           - accepted_values:
               values: [1]
               quote: false
               config:
                 severity: warn
-                where: "nr_ibge is not null"
+                where: "numero_ibge is not null"
+      - name: flag_codigo_local
+        description: "Indica se o código do município é um código local de 7 dígitos na faixa 3545xxx (1) ou padrão (0). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
       - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
         tests:
           - not_null:
               config:
                 severity: error
       - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
         tests:
           - not_null:
               config:

@@ -1,0 +1,215 @@
+version: 2
+
+models:
+  - name: prata_dbaps_usuario
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Tabela Prata de beneficiários (mvprd.DBAPS.USUARIO) sem credenciais de senha/salt, com municípios oficiais e coerência consolidada."
+    columns:
+      - name: codigo_beneficiario
+        description: "Matrícula única do beneficiário no sistema MV. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_contrato
+        description: "Código do contrato ao qual o beneficiário está vinculado. Origem: mvprd.DBAPS.USUARIO.CD_CONTRATO."
+      - name: codigo_contrato_empresarial_anterior
+        description: "Código do contrato empresarial anterior em caso de migração. Origem: mvprd.DBAPS.USUARIO.CD_CONTRATO_EMPRESARIAL_ANT."
+      - name: codigo_plano
+        description: "Código do plano de saúde do beneficiário. Origem: mvprd.DBAPS.USUARIO.CD_PLANO."
+      - name: codigo_beneficiario_titular
+        description: "Matrícula do titular responsável quando o beneficiário é dependente. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA_TEM."
+      - name: codigo_pessoa
+        description: "Código da pessoa física na tabela corporativa PESSOA. Origem: mvprd.DBAPS.USUARIO.CD_PESSOA."
+      - name: codigo_empresa_cliente
+        description: "Código da empresa contratante do beneficiário. Origem: mvprd.DBAPS.USUARIO.CD_EMPRESA."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa gestora do beneficiário. Origem: mvprd.DBAPS.USUARIO.CD_MULTI_EMPRESA."
+      - name: codigo_parentesco
+        description: "Código do grau de parentesco do dependente em relação ao titular. Origem: mvprd.DBAPS.USUARIO.CD_PARENTESCO."
+      - name: codigo_dependencia
+        description: "Código sequencial de dependência na família do contrato. Origem: mvprd.DBAPS.USUARIO.CD_DEPENDENCIA."
+      - name: codigo_familia
+        description: "Código numérico da família dentro do contrato. Origem: mvprd.DBAPS.USUARIO.CD_FAMILIA."
+      - name: codigo_familia_contrato
+        description: "Identificador alfanumérico da família no contrato. Origem: mvprd.DBAPS.USUARIO.CD_FAMILIA_CONTRATO."
+      - name: codigo_motivo_desligamento_usuario
+        description: "Código do motivo de desligamento registrado diretamente na tabela USUARIO. Origem: mvprd.DBAPS.USUARIO.CD_MOT_DESLIGAMENTO."
+      - name: codigo_motivo_desligamento_oficial
+        description: "Código do motivo de desligamento consolidado priorizando USUARIO e fazendo fallback para DESLIGAMENTO. Derivado de: mvprd.DBAPS.USUARIO.CD_MOT_DESLIGAMENTO, DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: data_ultimo_desligamento
+        description: "Data do último desligamento registrado para o beneficiário. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: data_ultima_reativacao
+        description: "Data de reativação associada ao último desligamento. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_REATIVACAO."
+      - name: status_ativo
+        description: "Indica se o beneficiário está ativo no cadastro (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_ATIVO."
+      - name: indicador_titular
+        description: "Indica se o beneficiário é titular (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_TITULAR."
+      - name: tipo_beneficiario
+        description: "Classificação do vínculo do beneficiário (Titular, Dependente ou Agregado). Origem: mvprd.DBAPS.USUARIO.TP_USUARIO."
+      - name: flag_conflito_titular_tipo
+        description: "Indica divergência entre SN_TITULAR e TP_USUARIO (1). Derivado de: mvprd.DBAPS.USUARIO.SN_TITULAR, USUARIO.TP_USUARIO."
+      - name: descricao_sexo
+        description: "Sexo do beneficiário decodificado (Masculino, Feminino, Indeterminado). Origem: mvprd.DBAPS.USUARIO.TP_SEXO."
+      - name: descricao_estado_civil
+        description: "Estado civil do beneficiário decodificado. Origem: mvprd.DBAPS.USUARIO.TP_ESTADO_CIVIL."
+      - name: indicador_vip
+        description: "Indica se o beneficiário possui marcação VIP (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_VIP."
+      - name: indicador_universitario
+        description: "Indica se o dependente possui condição de universitário (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_UNIVERSITARIO."
+      - name: indicador_boleto_proprio
+        description: "Indica se o beneficiário gera boleto próprio separado do titular (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_GERAR_BOLETO_PROPRIO."
+      - name: indicador_envio_a1300
+        description: "Indica se o beneficiário integra o envio do arquivo A1300 (Sim/Não). Origem: mvprd.DBAPS.USUARIO.SN_ENVIO_A1300."
+      - name: quantidade_parcelas
+        description: "Quantidade de parcelas configurada para cobrança (sentinela 999999 anulada). Origem: mvprd.DBAPS.USUARIO.NR_PARCELAS."
+      - name: flag_parcelas_sentinela
+        description: "Indica presença da sentinela 999999 em NR_PARCELAS (1). Derivado de: mvprd.DBAPS.USUARIO.NR_PARCELAS."
+      - name: nome_beneficiario
+        description: "Nome completo do beneficiário padronizado sem sentinelas. Origem: mvprd.DBAPS.USUARIO.NM_SEGURADO."
+        tags: ['lgpd_pii']
+      - name: nome_mae
+        description: "Nome da mãe do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_MAE."
+        tags: ['lgpd_pii']
+      - name: nome_pai
+        description: "Nome do pai do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_PAI."
+        tags: ['lgpd_pii']
+      - name: nome_conjuge
+        description: "Nome do cônjuge do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_CONJUGE."
+        tags: ['lgpd_pii']
+      - name: nome_social
+        description: "Nome social do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_SOCIAL."
+        tags: ['lgpd_pii']
+      - name: nome_beneficiario_carteira
+        description: "Nome impresso na carteirinha do beneficiário. Origem: mvprd.DBAPS.USUARIO.NM_BENEFICIARIO_CARTEIRA."
+        tags: ['lgpd_pii']
+      - name: numero_cpf
+        description: "CPF do beneficiário formatado com 11 dígitos e zero à esquerda. Origem: mvprd.DBAPS.USUARIO.NR_CPF."
+        tags: ['lgpd_pii']
+      - name: flag_cpf_valido
+        description: "Indica se o CPF possui dígito verificador módulo 11 válido (1) ou inválido (0). Derivado de: mvprd.DBAPS.USUARIO.NR_CPF."
+      - name: numero_cns
+        description: "Cartão Nacional de Saúde (CNS) validado com 15 dígitos (nulo quando inválido). Origem: mvprd.DBAPS.USUARIO.NR_CNS."
+        tags: ['lgpd_pii']
+      - name: flag_cns_valido
+        description: "Indica se o CNS possui formato e dígito verificador válidos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_CNS."
+      - name: tipo_anomalia_cns
+        description: "Classificação da consistência do CNS (valido, tamanho_11_provavel_cpf, formato_invalido, dv_invalido). Derivado de: mvprd.DBAPS.USUARIO.NR_CNS."
+      - name: numero_pis_pasep
+        description: "Número PIS/PASEP formatado com 11 dígitos e zero à esquerda. Origem: mvprd.DBAPS.USUARIO.CD_PIS_PASEP."
+        tags: ['lgpd_pii']
+      - name: numero_declaracao_nascido_vivo
+        description: "Número da Declaração de Nascido Vivo (DN) contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_DN."
+        tags: ['lgpd_pii']
+      - name: flag_dn_valido
+        description: "Indica se a DN possui exatamente 11 dígitos numéricos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_DN."
+      - name: numero_rg
+        description: "Número do Registro Geral (RG) do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NR_RG."
+        tags: ['lgpd_pii']
+      - name: nome_orgao_expeditor_rg
+        description: "Órgão expedidor do RG em maiúsculas. Origem: mvprd.DBAPS.USUARIO.DS_ORGAO_EXPEDITOR."
+      - name: sigla_uf_rg
+        description: "Sigla da UF emissora do RG validada contra as 27 UFs brasileiras. Origem: mvprd.DBAPS.USUARIO.CD_UF_RG."
+      - name: numero_telefone
+        description: "Telefone fixo residencial do beneficiário contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_TELEFONE."
+        tags: ['lgpd_pii']
+      - name: flag_telefone_valido
+        description: "Indica telefone com 10 ou 11 dígitos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_TELEFONE."
+      - name: numero_celular
+        description: "Telefone celular principal contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_CELULAR."
+        tags: ['lgpd_pii']
+      - name: flag_celular_valido
+        description: "Indica celular principal com 11 dígitos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_CELULAR."
+      - name: numero_celular_secundario
+        description: "Telefone celular secundário contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_CELULAR_2."
+        tags: ['lgpd_pii']
+      - name: descricao_email
+        description: "E-mail principal do beneficiário em minúsculas. Origem: mvprd.DBAPS.USUARIO.DS_EMAIL."
+        tags: ['lgpd_pii']
+      - name: flag_email_multiplo
+        description: "Indica múltiplos e-mails informados no mesmo campo (1). Derivado de: mvprd.DBAPS.USUARIO.DS_EMAIL."
+      - name: flag_email_valido
+        description: "Indica e-mail em formato válido (1) ou inválido (0). Derivado de: mvprd.DBAPS.USUARIO.DS_EMAIL."
+      - name: descricao_email_secundario
+        description: "E-mail secundário do beneficiário em minúsculas. Origem: mvprd.DBAPS.USUARIO.DS_EMAIL_2."
+        tags: ['lgpd_pii']
+      - name: descricao_endereco_residencial
+        description: "Logradouro residencial do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.DS_ENDERECO."
+        tags: ['lgpd_pii']
+      - name: nome_bairro_residencial
+        description: "Bairro residencial do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.DS_BAIRRO."
+      - name: descricao_complemento_residencial
+        description: "Complemento do endereço residencial padronizado. Origem: mvprd.DBAPS.USUARIO.DS_COMPLEMENTO."
+      - name: numero_cep
+        description: "CEP residencial formatado com 8 dígitos e zero à esquerda. Origem: mvprd.DBAPS.USUARIO.NR_CEP."
+      - name: flag_cep_generico
+        description: "Indica CEP residencial genérico terminado em 000 (1). Derivado de: mvprd.DBAPS.USUARIO.NR_CEP."
+      - name: codigo_cidade_residencia_origem
+        description: "Código original da cidade residencial antes do de-para oficial. Origem: mvprd.DBAPS.USUARIO.CD_CIDADE."
+      - name: codigo_municipio_residencia_oficial
+        description: "Código oficial do município de residência após o de-para geográfico. Derivado de: mvprd.DBAPS.USUARIO.CD_CIDADE, MUNICIPIO.CD_MUNICIPIO."
+      - name: codigo_cidade_comercial_origem
+        description: "Código original da cidade comercial antes do de-para oficial. Origem: mvprd.DBAPS.USUARIO.CD_CIDADE_COM."
+      - name: codigo_municipio_comercial_oficial
+        description: "Código oficial do município comercial após o de-para geográfico. Derivado de: mvprd.DBAPS.USUARIO.CD_CIDADE_COM, MUNICIPIO.CD_MUNICIPIO."
+      - name: codigo_cidade_naturalidade_origem
+        description: "Código original do município de naturalidade antes do de-para oficial. Origem: mvprd.DBAPS.USUARIO.CD_NATURALIDADE."
+      - name: codigo_municipio_naturalidade_oficial
+        description: "Código oficial do município de naturalidade após o de-para geográfico. Derivado de: mvprd.DBAPS.USUARIO.CD_NATURALIDADE, MUNICIPIO.CD_MUNICIPIO."
+      - name: nome_cidade_origem
+        description: "Nome da cidade residencial informado no cadastro, sem acentos. Origem: mvprd.DBAPS.USUARIO.NM_CIDADE."
+      - name: sigla_uf
+        description: "Sigla da UF residencial do beneficiário. Origem: mvprd.DBAPS.USUARIO.NM_UF."
+      - name: data_nascimento
+        description: "Data de nascimento truncada (sentinelas até 1900-01-01 anuladas). Origem: mvprd.DBAPS.USUARIO.DT_NASCIMENTO."
+        tags: ['lgpd_pii']
+      - name: flag_idade_acima_110
+        description: "Indica beneficiário com idade calculada superior a 110 anos (1). Derivado de: mvprd.DBAPS.USUARIO.DT_NASCIMENTO."
+      - name: data_cadastro
+        description: "Data de inclusão cadastral do beneficiário (sentinela 1900-01-01 anulada). Origem: mvprd.DBAPS.USUARIO.DT_CADASTRO."
+      - name: flag_inclusao_futura
+        description: "Indica data de cadastro posterior à data atual (1). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO."
+      - name: data_comissao_inicial
+        description: "Data inicial considerada para comissionamento (sentinela 1900-01-01 anulada). Origem: mvprd.DBAPS.USUARIO.DT_COMISSAO_INICIAL."
+      - name: data_admissao
+        description: "Data de admissão na empresa (anulada se anterior ao nascimento). Origem: mvprd.DBAPS.USUARIO.DT_ADMISSAO."
+      - name: data_expedicao_rg
+        description: "Data de expedição do RG (anulada se anterior ao nascimento). Origem: mvprd.DBAPS.USUARIO.DT_EXPEDICAO_RG."
+      - name: data_casamento
+        description: "Data de casamento do beneficiário (anulada se anterior ao nascimento). Origem: mvprd.DBAPS.USUARIO.DT_CASAMENTO."
+      - name: data_desligamento_programada
+        description: "Data programada para desligamento futuro do beneficiário. Origem: mvprd.DBAPS.USUARIO.DT_DESLIGAMENTO_PROGRAMADA."
+      - name: data_migracao_registro
+        description: "Data de criação/migração técnica do registro na tabela. Origem: mvprd.DBAPS.USUARIO.DT_CRIACAO."
+      - name: data_hora_ultima_sincronizacao
+        description: "Data e hora da última sincronização do registro no MV. Origem: mvprd.DBAPS.USUARIO.TS_ULTIMA_SINCRONIZACAO."
+      - name: flag_mojibake
+        description: "Indica possível erro de codificação UTF-8/Latin-1 nos campos textuais (1). Derivado de: mvprd.DBAPS.USUARIO.NM_SEGURADO, USUARIO.DS_ENDERECO, USUARIO.DS_BAIRRO."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico com chave negativa em matrícula, plano, contrato ou pessoa (1). Derivado de: mvprd.DBAPS.USUARIO.CD_MATRICULA, USUARIO.CD_PLANO, USUARIO.CD_CONTRATO, USUARIO.CD_PESSOA."
+      - name: flag_contrato_orfao
+        description: "Indica beneficiário cujo CD_CONTRATO não existe na tabela CONTRATO (1). Derivado de: mvprd.DBAPS.USUARIO.CD_CONTRATO, CONTRATO.CD_CONTRATO."
+      - name: flag_plano_diferente_contrato
+        description: "Indica beneficiário ativo cujo plano difere do plano padrão do contrato (1). Derivado de: mvprd.DBAPS.USUARIO.CD_PLANO, CONTRATO.CD_PLANO."
+      - name: flag_dependente_ativo_titular_inativo
+        description: "Indica dependente ativo vinculado a titular inativo (1). Derivado de: mvprd.DBAPS.USUARIO.SN_ATIVO, USUARIO.CD_MATRICULA_TEM."
+      - name: flag_dependente_outro_contrato
+        description: "Indica dependente alocado em contrato distinto do contrato do titular (1). Derivado de: mvprd.DBAPS.USUARIO.CD_CONTRATO, USUARIO.CD_MATRICULA_TEM."
+      - name: flag_motivo_desligamento_derivado
+        description: "Indica beneficiário inativo cujo motivo de desligamento foi recuperado da tabela DESLIGAMENTO (1). Derivado de: mvprd.DBAPS.USUARIO.CD_MOT_DESLIGAMENTO, DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error

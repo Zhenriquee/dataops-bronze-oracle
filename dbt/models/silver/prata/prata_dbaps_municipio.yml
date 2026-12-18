@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: prata_dbaps_municipio
+    config:
+      tags: ['dominio_referencias_geograficas']
+    description: "Tabela Prata de municípios oficiais deduplicados (mvprd.DBAPS.MUNICIPIO)."
+    columns:
+      - name: codigo_municipio
+        description: "Código oficial do município após deduplicação no de-para. Origem: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: sigla_uf
+        description: "Sigla da Unidade Federativa (UF) com 2 caracteres em maiúsculas. Origem: mvprd.DBAPS.MUNICIPIO.CD_UF."
+      - name: nome_municipio
+        description: "Nome oficial do município padronizado em maiúsculas sem acentuação. Origem: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_municipio_chave
+        description: "Chave textual ASCII normalizada do nome do município para matching geográfico. Derivado de: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_regiao_saude
+        description: "Nome da Região de Saúde conforme RN nº 259 da ANS. Origem: mvprd.DBAPS.MUNICIPIO.NM_REGIAO_SAUDE."
+      - name: numero_ibge
+        description: "Código IBGE completo do município com 7 dígitos e zero à esquerda preservado. Origem: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_ibge_valido
+        description: "Indica se o código IBGE possui dígito verificador válido (1) ou inválido (0), considerando as 9 exceções oficiais do IBGE. Derivado de: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_codigo_local
+        description: "Indica se o registro oficial utiliza código local na faixa 3545xxx (1). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+      - name: flag_duplicata_unificada
+        description: "Indica se o município possuía registros duplicados unificados no de-para (1). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO, MUNICIPIO.DS_MUNICIPIO."
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error

@@ -1,0 +1,192 @@
+version: 2
+
+models:
+  - name: prata_dbaps_contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Tabela Prata de contratos (mvprd.DBAPS.CONTRATO) com resolução de município oficial em 3 níveis e contagem de beneficiários ativos."
+    columns:
+      - name: codigo_contrato
+        description: "Chave primária do contrato no sistema MV. Origem: mvprd.DBAPS.CONTRATO.CD_CONTRATO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_vendedor
+        description: "Código do vendedor responsável pela venda do contrato. Origem: mvprd.DBAPS.CONTRATO.CD_VENDEDOR."
+      - name: codigo_metodo_venda
+        description: "Código do método/canal de venda do contrato. Origem: mvprd.DBAPS.CONTRATO.CD_METODO_VENDA."
+      - name: data_venda
+        description: "Data da venda do contrato. Origem: mvprd.DBAPS.CONTRATO.DT_VENDA."
+      - name: numero_dia_vencimento
+        description: "Dia do mês previsto para vencimento da mensalidade do contrato. Origem: mvprd.DBAPS.CONTRATO.NR_DIA_VENCIMENTO."
+      - name: flag_dia_vencimento_atipico
+        description: "Indica dia de vencimento fora da faixa de 1 a 31 (1). Derivado de: mvprd.DBAPS.CONTRATO.NR_DIA_VENCIMENTO."
+      - name: codigo_beneficiario_titular_resp
+        description: "Matrícula do beneficiário titular responsável pelo contrato. Origem: mvprd.DBAPS.CONTRATO.CD_MATRICULA."
+      - name: codigo_beneficiario_dep_resp
+        description: "Matrícula do dependente responsável financeiro quando aplicável. Origem: mvprd.DBAPS.CONTRATO.CD_MAT_DEPENDENTE_RESP."
+      - name: codigo_empresa_cliente
+        description: "Código da empresa contratante (pessoa jurídica) no MV. Origem: mvprd.DBAPS.CONTRATO.CD_EMPRESA."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa gestora do contrato. Origem: mvprd.DBAPS.CONTRATO.CD_MULTI_EMPRESA."
+      - name: codigo_plano
+        description: "Código do plano padrão vinculado ao contrato. Origem: mvprd.DBAPS.CONTRATO.CD_PLANO."
+      - name: codigo_plano_faturamento_minimo
+        description: "Código do plano utilizado para regra de faturamento mínimo. Origem: mvprd.DBAPS.CONTRATO.CD_PLANO_FAT_MINIMO."
+      - name: codigo_carteira_contrato
+        description: "Código da carteira comercial à qual o contrato pertence. Origem: mvprd.DBAPS.CONTRATO.CD_CARTEIRA_CONTRATO."
+      - name: codigo_contrato_categoria
+        description: "Código da categoria do contrato. Origem: mvprd.DBAPS.CONTRATO.CD_CONTRATO_CATEGORIA."
+      - name: codigo_contrato_pai
+        description: "Código do contrato pai/principal em estruturas hierárquicas. Origem: mvprd.DBAPS.CONTRATO.CD_CONTRATO_TEM."
+      - name: codigo_contrato_resp_cobranca
+        description: "Código do contrato responsável pela cobrança consolidada. Origem: mvprd.DBAPS.CONTRATO.CD_CONTRATO_RESP_COBRANCA."
+      - name: codigo_contrato_camara
+        description: "Código do contrato de câmara/intercâmbio vinculado. Origem: mvprd.DBAPS.CONTRATO.CD_CONTRATO_CAMARA."
+      - name: data_cadastro
+        description: "Data de cadastro do contrato no sistema MV. Origem: mvprd.DBAPS.CONTRATO.DT_CADASTRO."
+      - name: data_vencimento_contrato
+        description: "Data de vencimento/término de vigência do contrato. Origem: mvprd.DBAPS.CONTRATO.DT_VENCIMENTO_CONTRATO."
+      - name: data_ultimo_reajuste
+        description: "Data do último reajuste aplicado ao contrato. Origem: mvprd.DBAPS.CONTRATO.DT_ULTIMO_REAJUSTE."
+      - name: data_proximo_reajuste
+        description: "Data prevista para o próximo reajuste do contrato. Origem: mvprd.DBAPS.CONTRATO.DT_PROX_REAJUSTE."
+      - name: status_ativo
+        description: "Indica se o contrato está ativo (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_ATIVO."
+      - name: tipo_contrato
+        description: "Código do tipo de contrato [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_CONTRATO."
+      - name: tipo_contrato_real
+        description: "Código do tipo real do contrato [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_CONTRATO_REAL."
+      - name: tipo_cobranca
+        description: "Código da modalidade de cobrança do contrato [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_COBRANCA."
+      - name: tipo_mensalidade
+        description: "Código do tipo de mensalidade aplicada ao contrato [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_MENSALIDADE."
+      - name: tipo_situacao_atual
+        description: "Código da situação atual do contrato no MV [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_SITUACAO_ATUAL."
+      - name: tipo_usuario_contrato
+        description: "Código do tipo de usuário predominante no contrato [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_USUARIO."
+      - name: indicador_auto_renovacao
+        description: "Indica se o contrato possui renovação automática (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_AUTO_RENOVACAO."
+      - name: indicador_remido
+        description: "Indica se o contrato possui condição de remido (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_REMIDO."
+      - name: indicador_vitalicio
+        description: "Indica se o contrato é vitalício (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_VITALICIO."
+      - name: indicador_auto_gestao
+        description: "Indica se o contrato é de autogestão (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_AUTO_GESTAO."
+      - name: indicador_cobranca_ativa
+        description: "Indica se o contrato gera cobrança (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_COBRANCA."
+      - name: indicador_envio_sib
+        description: "Indica se o contrato integra o envio ao SIB/ANS (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_SIB."
+      - name: indicador_envio_sip
+        description: "Indica se o contrato integra o envio ao SIP/ANS (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_SIP."
+      - name: indicador_patrocinio
+        description: "Indica se o contrato possui patrocínio da empresa contratante (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_PATROCINIO."
+      - name: tipo_separacao_titulo
+        description: "Regra de separação de títulos financeiros (texto literal NULL convertido para nulo). Origem: mvprd.DBAPS.CONTRATO.TP_SEPARACAO_TITULO."
+      - name: valor_percentual_multa
+        description: "Percentual de multa por atraso preservando escala original da origem. Origem: mvprd.DBAPS.CONTRATO.VL_PERCENTUAL_MULTA."
+      - name: valor_juros_mora
+        description: "Percentual de juros de mora por atraso preservando escala original da origem. Origem: mvprd.DBAPS.CONTRATO.VL_JUROS_MORA."
+      - name: flag_escala_multa_anomala
+        description: "Indica valor percentual de multa entre 0 e 1 que pode representar escala decimal divergente (1). Derivado de: mvprd.DBAPS.CONTRATO.VL_PERCENTUAL_MULTA."
+      - name: quantidade_vidas_inicial
+        description: "Quantidade inicial de vidas prevista na contratação. Origem: mvprd.DBAPS.CONTRATO.NR_QTDE_VIDAS_INICIAL."
+      - name: quantidade_vidas_esperadas
+        description: "Quantidade de vidas esperadas no contrato. Origem: mvprd.DBAPS.CONTRATO.QT_VIDAS_ESPERADAS."
+      - name: codigo_cidade_origem
+        description: "Código original da cidade de cobrança do contrato (domínio misto). Origem: mvprd.DBAPS.CONTRATO.CD_CIDADE."
+      - name: codigo_municipio_oficial
+        description: "Código oficial do município resolvido em 3 níveis (código oficial, de-para nome+UF ou nulo). Derivado de: mvprd.DBAPS.CONTRATO.CD_CIDADE, CONTRATO.NM_CIDADE, CONTRATO.NM_UF, MUNICIPIO.CD_MUNICIPIO."
+      - name: descricao_metodo_resolucao_cidade
+        description: "Método utilizado na resolução do município oficial (codigo_oficial, de_para_nome_uf ou nao_resolvido). Derivado de: mvprd.DBAPS.CONTRATO.CD_CIDADE, CONTRATO.NM_CIDADE, CONTRATO.NM_UF."
+        tests:
+          - accepted_values:
+              values: ['codigo_oficial', 'de_para_nome_uf']
+              config:
+                severity: warn
+      - name: nome_cidade_origem
+        description: "Nome da cidade informado originalmente no contrato, padronizado sem acentos. Origem: mvprd.DBAPS.CONTRATO.NM_CIDADE."
+      - name: sigla_uf
+        description: "Sigla da UF do endereço de cobrança do contrato. Origem: mvprd.DBAPS.CONTRATO.NM_UF."
+      - name: nome_contratante
+        description: "Nome ou razão social do contratante padronizado. Origem: mvprd.DBAPS.CONTRATO.NM_CONTRATANTE."
+      - name: nome_responsavel_financeiro
+        description: "Nome do responsável financeiro do contrato padronizado. Origem: mvprd.DBAPS.CONTRATO.NM_RESPONSAVEL_FINANCEIRO."
+        tags: ['lgpd_pii']
+      - name: descricao_endereco_cobranca
+        description: "Logradouro de cobrança do contrato padronizado. Origem: mvprd.DBAPS.CONTRATO.DS_ENDERECO_COBRANCA."
+        tags: ['lgpd_pii']
+      - name: nome_bairro
+        description: "Nome do bairro de cobrança padronizado. Origem: mvprd.DBAPS.CONTRATO.DS_BAIRRO."
+      - name: descricao_complemento_endereco
+        description: "Complemento do endereço de cobrança padronizado. Origem: mvprd.DBAPS.CONTRATO.DS_COMPLEMENTO."
+      - name: numero_endereco
+        description: "Número do endereço de cobrança (0 e variações convertidos para S/N). Origem: mvprd.DBAPS.CONTRATO.NR_ENDERECO."
+      - name: numero_cep
+        description: "CEP de cobrança formatado com 8 dígitos e zero à esquerda. Origem: mvprd.DBAPS.CONTRATO.NR_CEP."
+      - name: flag_cep_generico
+        description: "Indica CEP genérico terminado em 000 (1). Derivado de: mvprd.DBAPS.CONTRATO.NR_CEP."
+      - name: tipo_documento_pessoa
+        description: "Classificação do documento do contrato (CPF, CNPJ ou INVALIDO). Derivado de: mvprd.DBAPS.CONTRATO.NR_CPF_CGC."
+      - name: numero_cpf_cnpj
+        description: "CPF ou CNPJ do contrato contendo apenas dígitos. Origem: mvprd.DBAPS.CONTRATO.NR_CPF_CGC."
+        tags: ['lgpd_pii']
+      - name: flag_cpf_cnpj_valido
+        description: "Indica se o CPF/CNPJ possui dígito verificador válido (1) ou inválido (0). Derivado de: mvprd.DBAPS.CONTRATO.NR_CPF_CGC."
+      - name: numero_telefone
+        description: "Telefone fixo de contato do contrato contendo apenas dígitos. Origem: mvprd.DBAPS.CONTRATO.NR_TELEFONE."
+        tags: ['lgpd_pii']
+      - name: flag_telefone_valido
+        description: "Indica telefone com 10 ou 11 dígitos (1). Derivado de: mvprd.DBAPS.CONTRATO.NR_TELEFONE."
+      - name: numero_celular
+        description: "Telefone celular de contato do contrato contendo apenas dígitos. Origem: mvprd.DBAPS.CONTRATO.NR_CELULAR."
+        tags: ['lgpd_pii']
+      - name: flag_celular_valido
+        description: "Indica celular com 10 ou 11 dígitos (1). Derivado de: mvprd.DBAPS.CONTRATO.NR_CELULAR."
+      - name: descricao_email
+        description: "E-mail principal de contato do contrato em minúsculas. Origem: mvprd.DBAPS.CONTRATO.DS_EMAIL."
+        tags: ['lgpd_pii']
+      - name: flag_email_multiplo
+        description: "Indica presença de múltiplos e-mails no mesmo campo (1). Derivado de: mvprd.DBAPS.CONTRATO.DS_EMAIL."
+      - name: flag_email_valido
+        description: "Indica e-mail em formato válido (1) ou inválido (0). Derivado de: mvprd.DBAPS.CONTRATO.DS_EMAIL."
+      - name: descricao_email_nfe
+        description: "E-mail destinado ao envio de Nota Fiscal Eletrônica em minúsculas. Origem: mvprd.DBAPS.CONTRATO.DS_EMAIL_NFE."
+      - name: descricao_email_boleto_digital
+        description: "E-mail destinado ao envio de boleto digital em minúsculas. Origem: mvprd.DBAPS.CONTRATO.DS_EMAIL_BOLETO_DIGITAL."
+      - name: flag_mojibake
+        description: "Indica possível erro de codificação UTF-8/Latin-1 nos campos textuais (1). Derivado de: mvprd.DBAPS.CONTRATO.NM_RESPONSAVEL_FINANCEIRO, CONTRATO.DS_ENDERECO_COBRANCA, CONTRATO.DS_BAIRRO."
+      - name: flag_data_venda_anomala
+        description: "Indica data de venda anterior a 1990 ou futura (1). Derivado de: mvprd.DBAPS.CONTRATO.DT_VENDA."
+      - name: flag_data_vencimento_invalida
+        description: "Indica data de vencimento do contrato anterior à data da venda (1). Derivado de: mvprd.DBAPS.CONTRATO.DT_VENCIMENTO_CONTRATO, CONTRATO.DT_VENDA."
+      - name: flag_data_reajuste_invalida
+        description: "Indica datas de reajuste inconsistentes com a data de venda ou entre si (1). Derivado de: mvprd.DBAPS.CONTRATO.DT_ULTIMO_REAJUSTE, CONTRATO.DT_PROX_REAJUSTE, CONTRATO.DT_VENDA."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico de sistema com código negativo (1). Derivado de: mvprd.DBAPS.CONTRATO.CD_CONTRATO."
+      - name: quantidade_beneficiarios_ativos
+        description: "Quantidade atual de beneficiários ativos vinculados ao contrato. Derivado de: mvprd.DBAPS.USUARIO.CD_CONTRATO, USUARIO.SN_ATIVO."
+      - name: flag_contrato_sem_beneficiario_ativo
+        description: "Indica contrato ativo sem nenhum beneficiário ativo vinculado (1). Derivado de: mvprd.DBAPS.CONTRATO.SN_ATIVO, USUARIO.CD_CONTRATO, USUARIO.SN_ATIVO."
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+        tests:
+          - not_null:
+              config:
+                severity: error

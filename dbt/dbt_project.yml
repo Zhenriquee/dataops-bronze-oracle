@@ -14,6 +14,9 @@ models:
   dataops_bronze:
     silver:
       +tags: ['camada_prata']
+      +persist_docs:
+        relation: true
+        columns: true
       staging:
         +materialized: view
       intermediate:

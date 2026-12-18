@@ -4,9 +4,10 @@ models:
   - name: stg_mvprd__plano
     config:
       tags: ['dominio_produtos_planos']
-    description: "Staging Silver de DBAPS.PLANO (trata sentinela 1900-01-01, valida registro ANS de 9 dígitos, preserva SN_ODONTOLOGICO='A' e aplica decodes de domínio)."
+    description: "Staging Silver de mvprd.DBAPS.PLANO com decodes completos, remoção de duplicadas SN/DS e preservação de domínios anômalos."
     columns:
-      - name: cd_plano
+      - name: codigo_plano
+        description: "Código único do plano de saúde no sistema MV. Origem: mvprd.DBAPS.PLANO.CD_PLANO."
         tests:
           - unique:
               config:
@@ -14,26 +15,94 @@ models:
           - not_null:
               config:
                 severity: error
-      - name: fl_registro_ans_invalido
+      - name: codigo_tipo_acomodacao
+        description: "Código do tipo de acomodação do plano (enfermaria, apartamento, etc.). Origem: mvprd.DBAPS.PLANO.CD_TIP_ACOMODACAO."
+      - name: codigo_tipo_plano
+        description: "Código do tipo de plano no sistema MV. Origem: mvprd.DBAPS.PLANO.CD_TIP_PLANO."
+      - name: codigo_categoria
+        description: "Código da categoria do plano. Origem: mvprd.DBAPS.PLANO.CD_CATEGORIA."
+      - name: nome_plano
+        description: "Descrição/nome comercial do plano padronizado em maiúsculas. Origem: mvprd.DBAPS.PLANO.DS_PLANO."
+      - name: nome_plano_chave
+        description: "Chave textual ASCII normalizada do nome do plano. Derivado de: mvprd.DBAPS.PLANO.DS_PLANO."
+      - name: nome_plano_carteira
+        description: "Descrição do plano exibida na geração da carteirinha do beneficiário. Origem: mvprd.DBAPS.PLANO.DS_PLANO_CARTEIRA."
+      - name: status_ativo
+        description: "Indica se o plano está ativo (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_ATIVO."
+      - name: indicador_fator_moderador
+        description: "Indica se o plano possui fator moderador/coparticipação (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_FATOR_MODERADOR."
+      - name: possui_registro_ans
+        description: "Indica se o plano é declarado como registrado na ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_REGISTRADO_ANS."
+      - name: numero_registro_ans
+        description: "Número de registro do plano na ANS / Ministério da Saúde (esperados 9 dígitos). Origem: mvprd.DBAPS.PLANO.CD_REGISTRO_MS."
+      - name: flag_registro_ans_invalido
+        description: "Indica inconsistência entre SN_REGISTRADO_ANS e o número de registro de 9 dígitos (1). Derivado de: mvprd.DBAPS.PLANO.SN_REGISTRADO_ANS, PLANO.CD_REGISTRO_MS."
         tests:
           - accepted_values:
               values: [0]
               quote: false
               config:
                 severity: warn
-      - name: sn_odontologico
+      - name: tipo_natureza_juridica
+        description: "Natureza jurídica de contratação do plano decodificada (Individual/Familiar, Coletivo Empresarial, Adesão, etc.). Origem: mvprd.DBAPS.PLANO.TP_NATUREZA_JURIDICA."
+      - name: tipo_cobertura_oferecida
+        description: "Código do tipo de cobertura assistencial oferecida (preserva código 90 como Não mapeado). Origem: mvprd.DBAPS.PLANO.TP_COBERTURA_OFERECIDA."
+      - name: tipo_abrangencia_geografica
+        description: "Abrangência geográfica do plano decodificada (Nacional, Estadual, Municipal, Grupo de Estados/Municípios). Origem: mvprd.DBAPS.PLANO.TP_ABRANGENCIA_GEOGRAFICA."
+      - name: indicador_envio_sib
+        description: "Indica se os beneficiários do plano são enviados ao SIB/ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_SIB."
+      - name: indicador_envio_sip
+        description: "Indica se as despesas do plano são enviadas ao SIP/ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_SIP."
+      - name: indicador_envio_diops
+        description: "Indica se receitas e despesas do plano são enviadas ao DIOPS/ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_DIOPS."
+      - name: indicador_odontologico
+        description: "Indica se o plano é odontológico (Sim/Não/A Pendente Negócio). Origem: mvprd.DBAPS.PLANO.SN_ODONTOLOGICO."
         tests:
           - accepted_values:
-              values: ['S', 'N']
+              values: ['Sim', 'Não']
               config:
                 severity: warn
-                where: "sn_odontologico is not null"
+                where: "indicador_odontologico is not null"
+      - name: indicador_plano_adaptado
+        description: "Indica se o plano é adaptado à Lei 9.656/98 (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_ADAPTADO."
+      - name: indicador_impedir_adesao
+        description: "Indica se novas adesões ao plano estão bloqueadas (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_IMPEDIR_ADESAO."
+      - name: indicador_monitoramento_tiss
+        description: "Indica se o plano é informado no monitoramento TISS da ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_MONITORAMENTO_TISS."
+      - name: indicador_envio_dmed
+        description: "Indica se o plano integra o envio da DMED para a Receita Federal (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_ENVIA_DMED_IR."
+      - name: indicador_guia_medico
+        description: "Indica se o plano é exibido no Guia Médico (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_GUIA_MEDICO."
+      - name: indicador_plano_aps
+        description: "Indica se o plano utiliza modelo de Atenção Primária à Saúde (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_PLANO_APS."
+      - name: indicador_low_cost
+        description: "Indica se o plano é classificado como low cost (Sim/Não) [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.PLANO.SN_LOW_COST."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa proprietária do plano. Origem: mvprd.DBAPS.PLANO.CD_MULTI_EMPRESA."
+      - name: codigo_plano_operadora
+        description: "Código alfanumérico interno do plano atribuído pela operadora. Origem: mvprd.DBAPS.PLANO.CD_PLANO_OPERADORA."
+      - name: codigo_modelo_carteira
+        description: "Código do modelo visual de carteirinha vinculado ao plano. Origem: mvprd.DBAPS.PLANO.CD_MODELO_CARTEIRA."
+      - name: codigo_regra_cobranca
+        description: "Código da regra de cobrança/pagamento associada ao plano. Origem: mvprd.DBAPS.PLANO.CD_REGRA_COBRANCA."
+      - name: codigo_rede_referenciada
+        description: "Código da rede assistencial referenciada vinculada ao plano. Origem: mvprd.DBAPS.PLANO.CD_REDE_REFERENCIADA."
+      - name: codigo_usuario_inclusao
+        description: "Identificador do usuário que incluiu o plano no sistema MV. Origem: mvprd.DBAPS.PLANO.CD_USUARIO_INCLUSAO."
+      - name: data_inclusao
+        description: "Data de inclusão do plano no sistema MV. Origem: mvprd.DBAPS.PLANO.DT_INCLUSAO."
+      - name: data_inicio_vigencia
+        description: "Data de início de vigência do plano (sentinela 1900-01-01 convertida para nulo). Origem: mvprd.DBAPS.PLANO.DT_INICIO_VIGENCIA."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico de sistema com código negativo (1) ou plano regular (0). Derivado de: mvprd.DBAPS.PLANO.CD_PLANO."
       - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
         tests:
           - not_null:
               config:
                 severity: error
       - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
         tests:
           - not_null:
               config:

@@ -4,9 +4,10 @@ models:
   - name: int_municipio_de_para
     config:
       tags: ['dominio_referencias_geograficas']
-    description: "Tabela de-para de municípios unificando 67 grupos duplicados por (nome_normalizado, cd_uf), priorizando nr_ibge preenchido e código oficial de 6 dígitos."
+    description: "Tabela intermediária de de-para de municípios unificando grupos duplicados por (nome normalizado, UF)."
     columns:
-      - name: cd_municipio_origem
+      - name: codigo_municipio_origem
+        description: "Código original do município na tabela de origem antes da unificação. Origem: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
         tests:
           - unique:
               config:
@@ -14,15 +15,37 @@ models:
           - not_null:
               config:
                 severity: error
-      - name: cd_municipio_oficial
+      - name: codigo_municipio_oficial
+        description: "Código oficial eleito para o município priorizando IBGE preenchido e código de 6 dígitos. Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO, MUNICIPIO.NR_IBGE."
         tests:
           - not_null:
               config:
                 severity: error
-      - name: fl_duplicata_unificada
+      - name: sigla_uf
+        description: "Sigla da UF do município. Origem: mvprd.DBAPS.MUNICIPIO.CD_UF."
+      - name: nome_municipio_oficial
+        description: "Nome oficial padronizado do município eleito. Origem: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_municipio_chave
+        description: "Chave textual ASCII normalizada utilizada para agrupar municípios duplicados. Derivado de: mvprd.DBAPS.MUNICIPIO.DS_MUNICIPIO."
+      - name: nome_regiao_saude_oficial
+        description: "Nome da Região de Saúde do registro oficial eleito. Origem: mvprd.DBAPS.MUNICIPIO.NM_REGIAO_SAUDE."
+      - name: numero_ibge_oficial
+        description: "Código IBGE de 7 dígitos do registro oficial eleito. Origem: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_ibge_valido_oficial
+        description: "Indica se o código IBGE oficial possui DV válido (1). Derivado de: mvprd.DBAPS.MUNICIPIO.NR_IBGE."
+      - name: flag_codigo_local
+        description: "Indica se o registro de origem utiliza código local na faixa 3545xxx (1). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+      - name: flag_duplicata_unificada
+        description: "Indica se o município possuía mais de um cadastro no mesmo (nome, UF) (1). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO, MUNICIPIO.DS_MUNICIPIO."
         tests:
           - accepted_values:
               values: [0]
               quote: false
               config:
                 severity: warn
+      - name: flag_registro_oficial
+        description: "Indica se a linha representa o registro oficial eleito (1) ou um alias antigo (0). Derivado de: mvprd.DBAPS.MUNICIPIO.CD_MUNICIPIO."
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado ou atualizado na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem da extração (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."

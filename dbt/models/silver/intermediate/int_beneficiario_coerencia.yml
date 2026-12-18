@@ -4,9 +4,10 @@ models:
   - name: int_beneficiario_coerencia
     config:
       tags: ['dominio_beneficiarios_contratos']
-    description: "Checagens de coerência entre USUARIO, CONTRATO, PLANO e DESLIGAMENTO."
+    description: "Checagens de coerência relacional entre USUARIO, CONTRATO, PLANO e DESLIGAMENTO."
     columns:
-      - name: cd_matricula
+      - name: codigo_beneficiario
+        description: "Matrícula única do beneficiário analisado. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
         tests:
           - unique:
               config:
@@ -14,24 +15,37 @@ models:
           - not_null:
               config:
                 severity: error
-      - name: fl_usuario_contrato_orfao
+      - name: codigo_motivo_desligamento_oficial
+        description: "Código do motivo de desligamento consolidado priorizando USUARIO e fazendo fallback para o último registro em DESLIGAMENTO. Derivado de: mvprd.DBAPS.USUARIO.CD_MOT_DESLIGAMENTO, DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: data_ultimo_desligamento
+        description: "Data do último desligamento registrado para o beneficiário. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: data_ultima_reativacao
+        description: "Data de reativação associada ao último desligamento do beneficiário. Origem: mvprd.DBAPS.DESLIGAMENTO.DT_REATIVACAO."
+      - name: flag_contrato_orfao
+        description: "Indica beneficiário cujo CD_CONTRATO não existe na tabela CONTRATO (1). Derivado de: mvprd.DBAPS.USUARIO.CD_CONTRATO, CONTRATO.CD_CONTRATO."
         tests:
           - accepted_values:
               values: [0]
               quote: false
               config:
                 severity: warn
-      - name: fl_dependente_ativo_titular_inativo
+      - name: flag_plano_diferente_contrato
+        description: "Indica beneficiário ativo cujo plano difere do plano padrão do contrato (1). Derivado de: mvprd.DBAPS.USUARIO.CD_PLANO, CONTRATO.CD_PLANO."
         tests:
           - accepted_values:
               values: [0]
               quote: false
               config:
                 severity: warn
-      - name: fl_usuario_plano_diferente_contrato
+      - name: flag_dependente_ativo_titular_inativo
+        description: "Indica dependente ativo vinculado a titular inativo (1). Derivado de: mvprd.DBAPS.USUARIO.SN_ATIVO, USUARIO.CD_MATRICULA_TEM."
         tests:
           - accepted_values:
               values: [0]
               quote: false
               config:
                 severity: warn
+      - name: flag_dependente_outro_contrato
+        description: "Indica dependente alocado em contrato distinto do contrato do titular (1). Derivado de: mvprd.DBAPS.USUARIO.CD_CONTRATO, USUARIO.CD_MATRICULA_TEM."
+      - name: flag_motivo_desligamento_derivado
+        description: "Indica beneficiário inativo cujo motivo de desligamento foi recuperado exclusivamente da tabela DESLIGAMENTO (1). Derivado de: mvprd.DBAPS.USUARIO.CD_MOT_DESLIGAMENTO, DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
