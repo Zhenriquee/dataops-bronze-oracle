@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dim_carteira_contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Dimensão de carteiras comerciais de contratos com registro sentinela -1."
+    columns:
+      - name: sk_carteira_contrato
+        description: "Chave substituta determinística da carteira de contrato (-1 para sentinela). Derivado de: mvprd.DBAPS.CARTEIRA_CONTRATO.CD_CARTEIRA_CONTRATO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_carteira_contrato
+        description: "Chave natural da carteira de contratos na operadora. Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.CD_CARTEIRA_CONTRATO."
+      - name: nome_carteira_contrato
+        description: "Nome da carteira de contratos padronizado. Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.DS_CARTEIRA_CONTRATO."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa proprietária da carteira (ex.: 1 ou 8). Origem: mvprd.DBAPS.CARTEIRA_CONTRATO.CD_MULTI_EMPRESA."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
