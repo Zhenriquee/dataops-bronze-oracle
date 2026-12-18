@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: dim_plano
+    config:
+      tags: ['dominio_produtos_planos']
+    description: "Dimensão conformada de planos de saúde com registro sentinela -1 e classificação odontológica/ANS preservada."
+    columns:
+      - name: sk_plano
+        description: "Chave substituta determinística do plano (-1 para sentinela). Derivado de: mvprd.DBAPS.PLANO.CD_PLANO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_plano
+        description: "Código único do plano de saúde no sistema MV. Origem: mvprd.DBAPS.PLANO.CD_PLANO."
+      - name: nome_plano
+        description: "Nome comercial do plano padronizado. Origem: mvprd.DBAPS.PLANO.DS_PLANO."
+      - name: status_ativo
+        description: "Indica se o plano está ativo (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_ATIVO."
+      - name: possui_registro_ans
+        description: "Indica se o plano é registrado na ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_REGISTRADO_ANS."
+      - name: numero_registro_ans
+        description: "Número de registro do plano na ANS. Origem: mvprd.DBAPS.PLANO.CD_REGISTRO_MS."
+      - name: flag_registro_ans_invalido
+        description: "Indica inconsistência no número de registro ANS de 9 dígitos (1). Derivado de: mvprd.DBAPS.PLANO.SN_REGISTRADO_ANS, PLANO.CD_REGISTRO_MS."
+      - name: tipo_natureza_juridica
+        description: "Natureza jurídica de contratação do plano decodificada. Origem: mvprd.DBAPS.PLANO.TP_NATUREZA_JURIDICA."
+      - name: tipo_cobertura_oferecida
+        description: "Código do tipo de cobertura assistencial oferecida. Origem: mvprd.DBAPS.PLANO.TP_COBERTURA_OFERECIDA."
+      - name: tipo_abrangencia_geografica
+        description: "Abrangência geográfica do plano decodificada. Origem: mvprd.DBAPS.PLANO.TP_ABRANGENCIA_GEOGRAFICA."
+      - name: indicador_odontologico
+        description: "Classificação odontológica do plano (Sim, Não ou A Pendente Negócio). Origem: mvprd.DBAPS.PLANO.SN_ODONTOLOGICO."
+      - name: indicador_plano_adaptado
+        description: "Indica se o plano é adaptado à Lei 9.656/98 (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_ADAPTADO."
+      - name: indicador_envio_sib
+        description: "Indica envio de beneficiários ao SIB/ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_SIB."
+      - name: indicador_envio_sip
+        description: "Indica envio de despesas ao SIP/ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_SIP."
+      - name: indicador_envio_diops
+        description: "Indica envio ao DIOPS/ANS (Sim/Não). Origem: mvprd.DBAPS.PLANO.SN_DIOPS."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa proprietária do plano. Origem: mvprd.DBAPS.PLANO.CD_MULTI_EMPRESA."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico negativo da origem ou sentinela (1). Derivado de: mvprd.DBAPS.PLANO.CD_PLANO."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
