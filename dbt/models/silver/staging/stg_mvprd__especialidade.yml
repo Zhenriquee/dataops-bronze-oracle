@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_mvprd__especialidade
+    description: "Staging Silver de DBAPS.ESPECIALIDADE (exclui NR_ORDEM_SIP e DT_INATIVACAO 100% nulas, trata sentinela 999 e consolida CBO)."
+    columns:
+      - name: cd_especialidade
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: fl_cbos_divergente
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
