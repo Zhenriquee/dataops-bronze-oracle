@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: prata_contrato
+    description: "Tabela Prata de contratos com resolução de município oficial em 3 níveis e checagem de usuários ativos."
+    columns:
+      - name: cd_contrato
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: ds_metodo_resolucao_cidade
+        tests:
+          - accepted_values:
+              values: ['codigo_oficial', 'de_para_nome_uf']
+              config:
+                severity: warn
+      - name: fl_contrato_sem_usuario_ativo
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
