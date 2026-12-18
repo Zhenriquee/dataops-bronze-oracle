@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_mvprd__plano
+    description: "Staging Silver de DBAPS.PLANO (trata sentinela 1900-01-01, valida registro ANS de 9 dígitos, preserva SN_ODONTOLOGICO='A' e aplica decodes de domínio)."
+    columns:
+      - name: cd_plano
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: fl_registro_ans_invalido
+        tests:
+          - accepted_values:
+              values: [0]
+              quote: false
+              config:
+                severity: warn
+      - name: sn_odontologico
+        tests:
+          - accepted_values:
+              values: ['S', 'N']
+              config:
+                severity: warn
+                where: "sn_odontologico is not null"
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
