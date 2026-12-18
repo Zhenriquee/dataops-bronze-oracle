@@ -1,4 +1,4 @@
-{{ config(severity='warn') }}
+{{ config(severity='warn', tags=['camada_ouro', 'mart_movimentacao']) }}
 
 WITH fato_atual AS (
     SELECT COUNT(*) AS qtd_fato
