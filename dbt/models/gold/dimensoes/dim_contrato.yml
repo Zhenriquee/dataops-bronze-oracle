@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: dim_contrato
+    config:
+      tags: ['dominio_beneficiarios_contratos']
+    description: "Dimensão de contratos com registro sentinela -1, município oficial resolvido e indicadores contratuais."
+    columns:
+      - name: sk_contrato
+        description: "Chave substituta determinística do contrato (-1 para sentinela). Derivado de: mvprd.DBAPS.CONTRATO.CD_CONTRATO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_contrato
+        description: "Chave natural do contrato no sistema MV. Origem: mvprd.DBAPS.CONTRATO.CD_CONTRATO."
+      - name: codigo_empresa_cliente
+        description: "Código da empresa contratante no MV. Origem: mvprd.DBAPS.CONTRATO.CD_EMPRESA."
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa gestora. Origem: mvprd.DBAPS.CONTRATO.CD_MULTI_EMPRESA."
+      - name: codigo_plano
+        description: "Código do plano padrão vinculado ao contrato. Origem: mvprd.DBAPS.CONTRATO.CD_PLANO."
+      - name: codigo_carteira_contrato
+        description: "Código da carteira comercial do contrato. Origem: mvprd.DBAPS.CONTRATO.CD_CARTEIRA_CONTRATO."
+      - name: codigo_municipio_oficial
+        description: "Código oficial do município resolvido em 3 níveis na Prata. Derivado de: mvprd.DBAPS.CONTRATO.CD_CIDADE, CONTRATO.NM_CIDADE, CONTRATO.NM_UF, MUNICIPIO.CD_MUNICIPIO."
+      - name: descricao_metodo_resolucao_cidade
+        description: "Método utilizado na resolução do município oficial (codigo_oficial, de_para_nome_uf ou nao_resolvido). Derivado de: mvprd.DBAPS.CONTRATO.CD_CIDADE, CONTRATO.NM_CIDADE, CONTRATO.NM_UF."
+      - name: sigla_uf
+        description: "Sigla da UF do endereço de cobrança do contrato. Origem: mvprd.DBAPS.CONTRATO.NM_UF."
+      - name: nome_contratante
+        description: "Nome ou razão social do contratante padronizado. Origem: mvprd.DBAPS.CONTRATO.NM_CONTRATANTE."
+      - name: status_ativo
+        description: "Indica se o contrato está ativo (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_ATIVO."
+      - name: tipo_contrato
+        description: "Código do tipo de contrato [Validar definição exata com o negócio]. Origem: mvprd.DBAPS.CONTRATO.TP_CONTRATO."
+      - name: indicador_auto_renovacao
+        description: "Indica renovação automática do contrato (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_AUTO_RENOVACAO."
+      - name: indicador_remido
+        description: "Indica condição de remido (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_REMIDO."
+      - name: indicador_vitalicio
+        description: "Indica contrato vitalício (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_VITALICIO."
+      - name: indicador_auto_gestao
+        description: "Indica contrato de autogestão (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_AUTO_GESTAO."
+      - name: indicador_cobranca_ativa
+        description: "Indica se o contrato gera cobrança (Sim/Não). Origem: mvprd.DBAPS.CONTRATO.SN_COBRANCA."
+      - name: data_venda
+        description: "Data da venda do contrato. Origem: mvprd.DBAPS.CONTRATO.DT_VENDA."
+      - name: data_vencimento_contrato
+        description: "Data de término de vigência do contrato. Origem: mvprd.DBAPS.CONTRATO.DT_VENCIMENTO_CONTRATO."
+      - name: quantidade_beneficiarios_ativos
+        description: "Quantidade atual de beneficiários ativos vinculados ao contrato. Derivado de: mvprd.DBAPS.USUARIO.CD_CONTRATO, USUARIO.SN_ATIVO."
+      - name: flag_contrato_sem_beneficiario_ativo
+        description: "Indica contrato ativo sem beneficiários ativos vinculados (1). Derivado de: mvprd.DBAPS.CONTRATO.SN_ATIVO, USUARIO.CD_CONTRATO, USUARIO.SN_ATIVO."
+      - name: flag_registro_tecnico
+        description: "Indica registro técnico negativo da origem ou sentinela (1). Derivado de: mvprd.DBAPS.CONTRATO.CD_CONTRATO."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD ou SENTINELA). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
