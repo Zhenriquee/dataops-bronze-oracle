@@ -1,0 +1,25 @@
+produto: "movimentacao"
+ativo: true
+owner: "dataops"
+descricao: "Data Mart Ouro de movimentação cadastral (dimensões conformadas + fato_movimentacao por competência)."
+tags: ["gold", "ouro", "mvprd", "lgpd:nao"]
+pool: "dbcau_ouro_pool"
+dbt_target: "dbcau_ouro"
+dbt_threads: 4
+dbt_selector_dimensoes: "dim_competencia dim_municipio dim_carteira_contrato dim_plano dim_contrato dim_motivo_desligamento dim_beneficiario dim_especialidade"
+dbt_selector_fatos: "int_movimentacao_intervalos fato_movimentacao"
+dbt_selector_testes: "dim_competencia dim_municipio dim_carteira_contrato dim_plano dim_contrato dim_motivo_desligamento dim_beneficiario dim_especialidade fato_movimentacao"
+dbt_vars:
+  ano_inicio_movimentacao: 2025
+datasets_gatilho:
+  - "silver://beneficiarios_contratos"
+datasets_referencia:
+  - "silver://referencias_geograficas"
+  - "silver://produtos_planos"
+dependencias_dominio:
+  - "beneficiarios_contratos"
+  - "referencias_geograficas"
+  - "produtos_planos"
+agendamento_fallback: null
+execution_timeout_minutos: 60
+outlet_gold: "gold://movimentacao"
