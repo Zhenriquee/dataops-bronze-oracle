@@ -27,6 +27,8 @@ models:
         +materialized: view
       prata:
         +materialized: table
+        +post-hook:
+          - "GRANT SELECT ON {{ this }} TO {{ env_var('LAKE_OURO_USER', 'LAKE_OURO') }}"
     gold:
       +schema: "{{ env_var('LAKE_OURO_USER', 'LAKE_OURO') }}"
       +tags: ['camada_ouro']
