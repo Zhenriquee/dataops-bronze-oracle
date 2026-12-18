@@ -1,0 +1,27 @@
+id: "${banco}_${schema}_${tabela}"
+enabled: false
+dag_id: "bronze_${banco}_${schema}_${tabela}"
+description: "Extração fato incremental ${BANCO}.${SCHEMA}.${TABELA} -> DBCAU (LAKE_BRONZE.${schema}_${tabela})."
+schedule: "@daily"
+tipo_carga: "fato"
+coluna_incremental: "DT_REFERENCIA"
+lookback_dias: 2
+janela_chunk_dias: 1
+batch_size: 10000
+pool: "erp_${banco}_ro_pool"
+tags: ["camada:bronze", "sistema:${banco}", "tipo:fato", "${tabela}"]
+
+origem:
+  sistema: "${BANCO}"
+  schema: "${SCHEMA}"
+  tabela: "${TABELA}"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "${schema}_${tabela}"
+  source_dbt: "bronze_${banco}"
+
+colunas:
+  - "COLUNA_PK"
+  - "DT_REFERENCIA"
