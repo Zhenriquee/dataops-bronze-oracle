@@ -1,0 +1,21 @@
+produto: "${nome}"
+ativo: false
+owner: "dataops"
+descricao: "Data Mart Ouro ${nome}."
+tags: ["camada:gold", "dominio:${nome}", "tipo:mart", "lgpd:nao"]
+pool: "dbcau_ouro_pool"
+dbt_target: "dbcau_ouro"
+dbt_threads: 4
+dbt_selector_dimensoes: "dim_${nome}"
+dbt_selector_fatos: "fato_${nome}"
+dbt_selector_testes: "dim_${nome} fato_${nome}"
+dbt_vars:
+  ano_inicio_movimentacao: 2025
+datasets_gatilho:
+  - "silver://${dominio_gatilho}"
+datasets_referencia: []
+dependencias_dominio:
+  - "${dominio_gatilho}"
+agendamento_fallback: null
+execution_timeout_minutos: 60
+outlet_gold: "gold://${nome}"
