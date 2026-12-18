@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_mvprd__carteira_contrato
+    description: "Staging Silver de DBAPS.CARTEIRA_CONTRATO (tipagem explícita e limpeza de texto)."
+    columns:
+      - name: cd_carteira_contrato
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: carregado_em
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        tests:
+          - not_null:
+              config:
+                severity: error
