@@ -6,7 +6,7 @@ tags: ["silver", "prata", "mvprd", "dominio_beneficiarios_contratos", "lgpd_pii"
 pool: "dbcau_prata_pool"
 dbt_target: "dbcau_prata"
 dbt_threads: 4
-dbt_selector: "tag:dominio_beneficiarios_contratos"
+dbt_selector: "path:models/silver,tag:dominio_beneficiarios_contratos"
 sources_bronze:
   - "source:bronze_mvprd.dbaps_carteira_contrato"
   - "source:bronze_mvprd.dbaps_contrato"
