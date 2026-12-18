@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_movimentacao_intervalos
+    config:
+      tags: ['dominio_movimentacao']
+    description: "Intervalos válidos de vigência por matrícula (adesão, desligamento e reativação) adaptados da consulta validada para leitura exclusiva da Prata."
+    columns:
+      - name: codigo_beneficiario
+        description: "Matrícula única do beneficiário. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_contrato
+        description: "Código do contrato atual do beneficiário (SCD Tipo 1). Origem: mvprd.DBAPS.USUARIO.CD_CONTRATO."
+      - name: codigo_plano
+        description: "Código do plano atual do beneficiário (SCD Tipo 1). Origem: mvprd.DBAPS.USUARIO.CD_PLANO."
+      - name: codigo_municipio_residencia_oficial
+        description: "Código oficial do município de residência do beneficiário. Derivado de: mvprd.DBAPS.USUARIO.CD_CIDADE, MUNICIPIO.CD_MUNICIPIO."
+      - name: data_ativacao
+        description: "Data de início do ciclo ativo (adesão ou reativação). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO, DESLIGAMENTO.DT_REATIVACAO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: data_inativacao
+        description: "Data de encerramento do ciclo por desligamento (nulo quando ciclo aberto). Origem: mvprd.DBAPS.DESLIGAMENTO.DT_DESLIGAMENTO."
+      - name: codigo_motivo_desligamento
+        description: "Código do motivo de desligamento do ciclo encerrado (preserva código 0). Origem: mvprd.DBAPS.DESLIGAMENTO.CD_MOT_DESLIGAMENTO."
+      - name: origem_ativacao
+        description: "Origem do início do ciclo (ADESAO ou REATIVACAO). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO, DESLIGAMENTO.DT_REATIVACAO."
+      - name: carregado_em
+        description: "Data e hora da carga na camada Bronze. Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
+      - name: sistema_origem
+        description: "Identificador do sistema ERP de origem (MVPRD). Origem: metadado do pipeline Bronze (LAKE_BRONZE)."
