@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import os
 import re
 from abc import ABC, abstractmethod
 from datetime import datetime
@@ -76,6 +77,19 @@ def _ensure_pk_index(dest_cur: Any, schema: str, table: str, pk_cols: list[str])
             raise
 
 
+def _grant_select_to_prata(dest_cur: Any, schema: str, table: str) -> None:
+    """Concede SELECT automático na tabela Bronze para a conta LAKE_PRATA."""
+    prata_user = os.getenv("LAKE_PRATA_USER", "").strip().upper()
+    if not prata_user or prata_user == schema.strip().upper():
+        return
+    try:
+        dest_cur.execute(f"GRANT SELECT ON {schema}.{table} TO {prata_user}")
+    except oracledb.DatabaseError as exc:
+        (err_obj,) = exc.args
+        if err_obj.code not in (1917, 1749):  # usuário inexistente ou grant para si mesmo
+            raise
+
+
 def ensure_bronze_table(
     dest_cur: Any,
     schema: str,
@@ -117,6 +131,8 @@ def ensure_bronze_table(
 
     if pk_cols:
         _ensure_pk_index(dest_cur, schema, table, pk_cols)
+
+    _grant_select_to_prata(dest_cur, schema, table)
 
     return added_cols
 
