@@ -1,4 +1,4 @@
-"""Factory modular para geração de DAGs individuais (1 DAG por tabela Bronze)."""
+"""Factory modular da camada Bronze consumindo include.core."""
 
 from __future__ import annotations
 
@@ -7,12 +7,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
 from airflow.decorators import dag, task
-from airflow.operators.bash import BashOperator
 from airflow.operators.python import get_current_context
 
-from include.datasets import bronze_dataset
+from include.core.callbacks import build_dag_doc_md, on_failure_callback, on_retry_callback
+from include.core.config_models import BronzeExtractionConfig, load_yaml_model
+from include.core.datasets import bronze_dataset, bronze_dataset_uri
+from include.core.dbt_runner import run_dbt_command
 
 
 @dataclass(frozen=True)
@@ -28,44 +29,48 @@ class BronzeDagSpec:
     source_dbt: str = "bronze_mvprd"
     sistema: str = "mvprd"
     tabela_destino: str = ""
+    pool: str = "erp_mvprd_ro_pool"
     retries: int = 1
     retry_delay_minutes: int = 2
     execution_timeout_minutes: int = 30
 
 
 class BronzeDagFactory:
-    """Constrói DAGs TaskFlow independentes a partir de metadados BronzeDagSpec ou YAMLs."""
+    """Constrói DAGs TaskFlow independentes para a camada Bronze."""
 
     @staticmethod
     def spec_from_yaml(config_path: str | Path) -> BronzeDagSpec | None:
         path = Path(config_path)
-        with open(path, "r", encoding="utf-8") as fp:
-            data = yaml.safe_load(fp) or {}
-
-        if not data.get("enabled", False):
+        cfg: BronzeExtractionConfig = load_yaml_model(path, BronzeExtractionConfig)
+        if not cfg.enabled:
             return None
 
-        destino = data["destino"]
-        origem = data["origem"]
-        tipo_carga = data.get("tipo_carga", "dimensional")
-        tabela_dest = destino["tabela"].strip().lower()
+        sistema = cfg.origem.sistema.strip().lower()
+        tabela_dest = cfg.destino.tabela.strip().lower()
+        default_tags = [
+            "camada:bronze",
+            f"sistema:{sistema}",
+            f"tipo:{cfg.tipo_carga}",
+            *cfg.tags,
+        ]
+        # Preserva tags únicas mantendo ordem
+        tags = list(dict.fromkeys(default_tags))
 
         return BronzeDagSpec(
-            dag_id=data["dag_id"],
-            description=data.get(
-                "description",
-                f"Extração {tipo_carga} {origem['sistema']}.{origem['schema']}.{origem['tabela']} -> DBCAU ({tabela_dest}).",
-            ),
+            dag_id=cfg.dag_id,
+            description=cfg.description
+            or f"Extração {cfg.tipo_carga} {cfg.origem.sistema}.{cfg.origem.schema_origem}.{cfg.origem.tabela} -> DBCAU ({tabela_dest}).",
             config_path=str(path),
-            schedule=data.get("schedule", "@daily"),
-            owner=data.get("owner", "dataops"),
-            tags=data.get("tags", ["bronze", origem["sistema"].lower(), tipo_carga]),
-            source_dbt=destino.get("source_dbt", "bronze_mvprd"),
-            sistema=origem["sistema"].strip().lower(),
+            schedule=cfg.schedule,
+            owner=cfg.owner,
+            tags=tags,
+            source_dbt=cfg.destino.source_dbt,
+            sistema=sistema,
             tabela_destino=tabela_dest,
-            retries=int(data.get("retries", 1)),
-            retry_delay_minutes=int(data.get("retry_delay_minutes", 2)),
-            execution_timeout_minutes=int(data.get("execution_timeout_minutes", 30)),
+            pool=cfg.pool,
+            retries=cfg.retries,
+            retry_delay_minutes=cfg.retry_delay_minutes,
+            execution_timeout_minutes=cfg.execution_timeout_minutes,
         )
 
     @staticmethod
@@ -76,20 +81,35 @@ class BronzeDagFactory:
             "retries": spec.retries,
             "retry_delay": timedelta(minutes=spec.retry_delay_minutes),
             "execution_timeout": timedelta(minutes=spec.execution_timeout_minutes),
+            "on_failure_callback": on_failure_callback,
+            "on_retry_callback": on_retry_callback,
         }
+
+        outlet_uri = bronze_dataset_uri(spec.sistema, spec.tabela_destino)
+        doc_md = build_dag_doc_md(
+            camada="bronze",
+            titulo=spec.dag_id,
+            owner=spec.owner,
+            descricao=spec.description,
+            seletor_dbt=f"source:{spec.source_dbt}.{spec.tabela_destino}",
+            dataset_saida=outlet_uri,
+        )
 
         @dag(
             dag_id=spec.dag_id,
             description=spec.description,
+            doc_md=doc_md,
             start_date=datetime(2026, 12, 8),
             schedule=spec.schedule,
             catchup=False,
+            is_paused_upon_creation=True,
             max_active_runs=1,
+            dagrun_timeout=timedelta(minutes=spec.execution_timeout_minutes * 2),
             default_args=default_args,
             tags=spec.tags,
         )
         def _generated_bronze_dag():
-            @task
+            @task(pool=spec.pool)
             def extrair_para_dbcau() -> dict[str, Any]:
                 from include.oracle_to_datalake import run_extraction
 
@@ -101,16 +121,33 @@ class BronzeDagFactory:
                     data_interval_end=ctx.get("data_interval_end"),
                 )
 
-            validar_dbt_source = BashOperator(
+            @task(
                 task_id="validar_dbt_source",
-                bash_command=(
-                    "cd /opt/airflow/dbt && "
-                    f"dbt source freshness --select source:{spec.source_dbt}.{spec.tabela_destino} --target dbcau && "
-                    f"dbt test --select source:{spec.source_dbt}.{spec.tabela_destino} --target dbcau --threads 4"
-                ),
+                pool="dbcau_bronze_pool",
                 outlets=[bronze_dataset(spec.sistema, spec.tabela_destino)],
             )
+            def validar_dbt_source() -> dict[str, Any]:
+                ctx = get_current_context()
+                run_id = str(ctx["run_id"])
+                sel = f"source:{spec.source_dbt}.{spec.tabela_destino}"
+                run_dbt_command(
+                    layer="bronze",
+                    entity=spec.tabela_destino,
+                    run_id=run_id,
+                    subcommand=["source", "freshness"],
+                    target="dbcau",
+                    selector=sel,
+                )
+                return run_dbt_command(
+                    layer="bronze",
+                    entity=spec.tabela_destino,
+                    run_id=f"{run_id}_test",
+                    subcommand=["test"],
+                    target="dbcau",
+                    selector=sel,
+                    threads=4,
+                )
 
-            extrair_para_dbcau() >> validar_dbt_source
+            extrair_para_dbcau() >> validar_dbt_source()
 
         return _generated_bronze_dag()
