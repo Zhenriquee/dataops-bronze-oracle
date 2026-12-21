@@ -7,8 +7,8 @@ pool: "dbcau_ouro_pool"
 dbt_target: "dbcau_ouro"
 dbt_threads: 4
 dbt_selector_dimensoes: "dim_competencia dim_municipio dim_carteira_contrato dim_plano dim_contrato dim_motivo_desligamento dim_beneficiario dim_especialidade"
-dbt_selector_fatos: "int_movimentacao_intervalos fato_movimentacao"
-dbt_selector_testes: "dim_competencia dim_municipio dim_carteira_contrato dim_plano dim_contrato dim_motivo_desligamento dim_beneficiario dim_especialidade fato_movimentacao"
+dbt_selector_fatos: "int_movimentacao_intervalos fato_movimentacao qnt_movimentacao_ausentes"
+dbt_selector_testes: "dim_competencia dim_municipio dim_carteira_contrato dim_plano dim_contrato dim_motivo_desligamento dim_beneficiario dim_especialidade fato_movimentacao qnt_movimentacao_ausentes"
 dbt_vars: {}
 datasets_gatilho:
   - "silver://beneficiarios_contratos"
