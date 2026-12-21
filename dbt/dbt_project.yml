@@ -38,3 +38,5 @@ models:
         +materialized: view
       fatos:
         +materialized: incremental
+      quarentena:
+        +materialized: table
