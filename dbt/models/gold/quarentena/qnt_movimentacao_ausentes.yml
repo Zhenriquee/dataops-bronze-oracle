@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: qnt_movimentacao_ausentes
+    config:
+      tags: ['camada_ouro', 'quarentena', 'mart_movimentacao', 'dominio_movimentacao']
+    description: "Zona de quarentena da camada Ouro com beneficiários presentes na Prata (dbaps_usuario) que não constam na fato_movimentacao e suas respectivas justificativas."
+    columns:
+      - name: sk_beneficiario
+        description: "Chave substituta do beneficiário na dim_beneficiario (ou '-1' quando ausente). Derivado de: dim_beneficiario."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_beneficiario
+        description: "Código original do beneficiário na origem (CD_MATRICULA). Origem: dbaps_usuario.codigo_beneficiario."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_contrato
+        description: "Código do contrato vinculado ao beneficiário na Prata. Origem: dbaps_usuario.codigo_contrato."
+      - name: codigo_plano
+        description: "Código do plano vinculado ao beneficiário na Prata. Origem: dbaps_usuario.codigo_plano."
+      - name: status_ativo_prata
+        description: "Status atual do beneficiário na camada Prata ('Sim'/'Não'). Origem: dbaps_usuario.status_ativo."
+      - name: data_cadastro
+        description: "Data de cadastro/inclusão do beneficiário. Origem: dbaps_usuario.data_cadastro."
+      - name: ultima_data_desligamento
+        description: "Data do último registro de desligamento encontrado na Prata. Origem: dbaps_desligamento.data_desligamento."
+      - name: ultima_data_reativacao
+        description: "Data da última reativação registrada no desligamento mais recente. Origem: dbaps_desligamento.data_reativacao."
+      - name: flag_registro_tecnico
+        description: "Indica se o código do beneficiário é técnico/negativo (1) ou válido (0). Origem: dbaps_usuario.flag_registro_tecnico."
+      - name: flag_inclusao_futura
+        description: "Indica se a data de cadastro é futura (1) ou não (0). Origem: dbaps_usuario.flag_inclusao_futura."
+      - name: flag_reativacao_invalida
+        description: "Indica se a reativação ocorreu antes do desligamento considerando hora (1) ou não (0). Origem: dbaps_desligamento.flag_reativacao_invalida."
+      - name: codigo_motivo_quarentena
+        description: "Código padronizado do motivo pelo qual o beneficiário está em quarentena e ausente da fato_movimentacao. Derivado de: regras int_movimentacao_intervalos e fato_movimentacao."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: justificativa_ausencia
+        description: "Descrição detalhada em português explicando o motivo da ausência do beneficiário na fato_movimentacao. Derivado de: regras int_movimentacao_intervalos e fato_movimentacao."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: origem_regra
+        description: "Identificação dos modelos/regras onde o registro foi filtrado ou ficou fora de janela. Derivado de: metadado técnico de quarentena."
+      - name: carregado_em
+        description: "Data/hora da geração do registro na zona de quarentena. Derivado de: SYSTIMESTAMP."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Identificador do sistema de origem do registro. Origem: dbaps_usuario.sistema_origem."
+        tests:
+          - not_null:
+              config:
+                severity: error
