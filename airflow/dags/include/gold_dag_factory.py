@@ -77,9 +77,19 @@ class GoldDagFactory:
             max_active_tasks=spec.dbt_threads,
             dagrun_timeout=timedelta(minutes=spec.execution_timeout_minutos * 2),
             default_args=default_args,
+            params={"full_refresh_fatos": False},
             tags=tags,
         )
         def _generated_gold_dag():
+            def _resolved_vars(ctx: dict[str, Any]) -> dict[str, Any] | None:
+                merged = dict(spec.dbt_vars or {})
+                conf = (ctx.get("dag_run").conf if ctx.get("dag_run") else None) or {}
+                if isinstance(conf.get("dbt_vars"), dict):
+                    merged.update(conf["dbt_vars"])
+                if conf.get("ano_inicio_movimentacao") is not None:
+                    merged["ano_inicio_movimentacao"] = conf["ano_inicio_movimentacao"]
+                return merged or None
+
             @task(pool=spec.pool)
             def preflight_dbt() -> str:
                 validate_layer_env("gold")
@@ -96,21 +106,25 @@ class GoldDagFactory:
                     target=spec.dbt_target,
                     selector=spec.dbt_selector_dimensoes,
                     threads=spec.dbt_threads,
-                    dbt_vars=spec.dbt_vars or None,
+                    dbt_vars=_resolved_vars(ctx),
                 )
 
             @task(pool=spec.pool)
             def dbt_run_fatos() -> dict[str, Any]:
                 ctx = get_current_context()
+                conf = (ctx.get("dag_run").conf if ctx.get("dag_run") else None) or {}
+                params = ctx.get("params") or {}
+                full_refresh = bool(conf.get("full_refresh_fatos", params.get("full_refresh_fatos", False)))
+                subcommand = ["run", "--full-refresh"] if full_refresh else ["run"]
                 return run_dbt_command(
                     layer="gold",
                     entity=spec.produto,
                     run_id=f"{ctx['run_id']}_fatos",
-                    subcommand=["run"],
+                    subcommand=subcommand,
                     target=spec.dbt_target,
                     selector=spec.dbt_selector_fatos,
                     threads=spec.dbt_threads,
-                    dbt_vars=spec.dbt_vars or None,
+                    dbt_vars=_resolved_vars(ctx),
                 )
 
             @task(pool=spec.pool)
@@ -124,7 +138,7 @@ class GoldDagFactory:
                     target=spec.dbt_target,
                     selector=spec.dbt_selector_testes,
                     threads=spec.dbt_threads,
-                    dbt_vars=spec.dbt_vars or None,
+                    dbt_vars=_resolved_vars(ctx),
                 )
 
             @task(pool=spec.pool, outlets=[gold_dataset(spec.produto)])
