@@ -1,10 +1,20 @@
 {{ config(materialized='table') }}
 
 WITH limites AS (
+    {% if var("ano_inicio_movimentacao", none) is not none %}
     SELECT
-        TO_DATE('{{ var("ano_inicio_movimentacao", 2025) }}-01-01', 'YYYY-MM-DD') AS dt_inicio,
+        TO_DATE('{{ var("ano_inicio_movimentacao") }}-01-01', 'YYYY-MM-DD') AS dt_inicio,
         ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) AS dt_fim
     FROM DUAL
+    {% else %}
+    SELECT
+        NVL(TRUNC(MIN(data_cadastro), 'YYYY'), TO_DATE('2025-01-01', 'YYYY-MM-DD')) AS dt_inicio,
+        ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) AS dt_fim
+    FROM {{ ref('dbaps_usuario') }}
+    WHERE flag_registro_tecnico = 0
+      AND data_cadastro IS NOT NULL
+      AND data_cadastro <= LAST_DAY(SYSDATE)
+    {% endif %}
 ),
 
 meses AS (
