@@ -25,9 +25,21 @@ desligamento_resumo AS (
     WHERE rn = 1
 ),
 
-beneficiarios_na_fato AS (
-    SELECT DISTINCT codigo_beneficiario
+fato_resumo AS (
+    SELECT
+        codigo_beneficiario,
+        COUNT(*) AS qtd_competencias_fato,
+        MAX(data_competencia) AS ultima_competencia_fato,
+        MAX(
+            CASE
+                WHEN data_competencia = TRUNC(SYSDATE, 'MM')
+                 AND indicador_ativo_fim_mes = 1
+                THEN 1
+                ELSE 0
+            END
+        ) AS flag_ativo_competencia_atual
     FROM {{ ref('fato_movimentacao') }}
+    GROUP BY codigo_beneficiario
 ),
 
 ciclos_validos AS (
@@ -35,7 +47,7 @@ ciclos_validos AS (
     FROM {{ ref('int_movimentacao_intervalos') }}
 ),
 
-ausentes AS (
+ausentes_ou_divergentes AS (
     SELECT
         u.codigo_beneficiario,
         u.codigo_contrato,
@@ -49,17 +61,25 @@ ausentes AS (
         d.ultima_data_reativacao,
         NVL(d.flag_reativacao_invalida, 0) AS flag_reativacao_invalida,
         CASE WHEN cv.codigo_beneficiario IS NOT NULL THEN 1 ELSE 0 END AS flag_possui_ciclo_valido,
+        NVL(fr.qtd_competencias_fato, 0) AS qtd_competencias_fato,
+        fr.ultima_competencia_fato,
+        CASE
+            WHEN NVL(fr.qtd_competencias_fato, 0) = 0 THEN 'AUSENTE_TOTAL'
+            ELSE 'ATIVO_DESCONTINUADO_NA_FATO'
+        END AS tipo_ocorrencia_quarentena,
         u.sistema_origem
     FROM {{ ref('dbaps_usuario') }} u
     LEFT JOIN desligamento_resumo d
         ON d.codigo_beneficiario = u.codigo_beneficiario
     LEFT JOIN ciclos_validos cv
         ON cv.codigo_beneficiario = u.codigo_beneficiario
-    WHERE NOT EXISTS (
-        SELECT 1
-        FROM beneficiarios_na_fato f
-        WHERE f.codigo_beneficiario = u.codigo_beneficiario
-    )
+    LEFT JOIN fato_resumo fr
+        ON fr.codigo_beneficiario = u.codigo_beneficiario
+    WHERE NVL(fr.qtd_competencias_fato, 0) = 0
+       OR (
+           u.status_ativo = 'Sim'
+           AND NVL(fr.flag_ativo_competencia_atual, 0) = 0
+       )
 )
 
 SELECT
@@ -68,6 +88,8 @@ SELECT
     a.codigo_contrato,
     a.codigo_plano,
     a.status_ativo_prata,
+    a.tipo_ocorrencia_quarentena,
+    a.ultima_competencia_fato,
     a.data_cadastro,
     a.ultima_data_desligamento,
     a.ultima_data_reativacao,
@@ -84,6 +106,9 @@ SELECT
          AND a.ultima_data_reativacao IS NOT NULL
          AND TRUNC(a.ultima_data_reativacao) = a.ultima_data_desligamento THEN 'REATIVACAO_MESMO_DIA_HORA_ZERADA'
         WHEN a.flag_reativacao_invalida = 1 THEN 'REATIVACAO_ANTERIOR_DESLIGAMENTO'
+        WHEN a.tipo_ocorrencia_quarentena = 'ATIVO_DESCONTINUADO_NA_FATO'
+         AND a.ultima_data_desligamento IS NOT NULL
+         AND a.ultima_data_reativacao IS NULL THEN 'DESLIGAMENTO_SEM_REATIVACAO_ATIVO_PRATA'
         WHEN a.flag_possui_ciclo_valido = 1 THEN 'FORA_JANELA_COMPETENCIA'
         ELSE 'NAO_CLASSIFICADO'
     END AS codigo_motivo_quarentena,
@@ -100,18 +125,32 @@ SELECT
         WHEN a.flag_reativacao_invalida = 1
          AND a.ultima_data_reativacao IS NOT NULL
          AND TRUNC(a.ultima_data_reativacao) = a.ultima_data_desligamento THEN
-            'Desligamento e reativação na mesma data (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || '), porém DT_REATIVACAO ficou menor que DT_DESLIGAMENTO com horário, invalidando a reativação.'
+            CASE
+                WHEN a.tipo_ocorrencia_quarentena = 'ATIVO_DESCONTINUADO_NA_FATO' THEN
+                    'Ativo na Prata/Dimensão, porém descontinuado na fato_movimentacao após ' || TO_CHAR(a.ultima_competencia_fato, 'YYYYMM') || ': desligamento e reativação na mesma data (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || '), com DT_REATIVACAO menor que DT_DESLIGAMENTO.'
+                ELSE
+                    'Desligamento e reativação na mesma data (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || '), porém DT_REATIVACAO ficou menor que DT_DESLIGAMENTO com horário, invalidando a reativação.'
+            END
         WHEN a.flag_reativacao_invalida = 1 THEN
-            'Data de reativação (' || TO_CHAR(a.ultima_data_reativacao, 'DD/MM/YYYY') || ') anterior ao desligamento (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || ').'
+            CASE
+                WHEN a.tipo_ocorrencia_quarentena = 'ATIVO_DESCONTINUADO_NA_FATO' THEN
+                    'Ativo na Prata/Dimensão, porém descontinuado na fato_movimentacao após ' || TO_CHAR(a.ultima_competencia_fato, 'YYYYMM') || ': data de reativação (' || TO_CHAR(a.ultima_data_reativacao, 'DD/MM/YYYY') || ') anterior ao desligamento (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || ').'
+                ELSE
+                    'Data de reativação (' || TO_CHAR(a.ultima_data_reativacao, 'DD/MM/YYYY') || ') anterior ao desligamento (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || ').'
+            END
+        WHEN a.tipo_ocorrencia_quarentena = 'ATIVO_DESCONTINUADO_NA_FATO'
+         AND a.ultima_data_desligamento IS NOT NULL
+         AND a.ultima_data_reativacao IS NULL THEN
+            'Ativo na Prata/Dimensão, porém possui desligamento (' || TO_CHAR(a.ultima_data_desligamento, 'DD/MM/YYYY') || ') sem reativação na dbaps_desligamento, sendo descontinuado na fato_movimentacao após ' || TO_CHAR(a.ultima_competencia_fato, 'YYYYMM') || '.'
         WHEN a.flag_possui_ciclo_valido = 1 THEN
-            'Beneficiário possui ciclo válido, mas nenhuma competência carregada na fato_movimentacao cobriu o período (verificar ano inicial ou executar full-refresh).'
+            'Beneficiário possui ciclo válido, mas a competência esperada não está na fato_movimentacao (verificar ano inicial ou executar full-refresh).'
         ELSE
-            'Ausente na fato_movimentacao por motivo não classificado; investigar ciclos em dbaps_usuario x dbaps_desligamento.'
+            'Ausente ou descontinuado na fato_movimentacao por motivo não classificado; investigar ciclos em dbaps_usuario x dbaps_desligamento.'
     END AS justificativa_ausencia,
     'int_movimentacao_intervalos / fato_movimentacao' AS origem_regra,
     CAST(SYSTIMESTAMP AS TIMESTAMP) AS carregado_em,
     a.sistema_origem
-FROM ausentes a
+FROM ausentes_ou_divergentes a
 LEFT JOIN {{ ref('dim_beneficiario') }} db
     ON db.codigo_beneficiario = a.codigo_beneficiario
    AND db.sk_beneficiario <> '-1'
