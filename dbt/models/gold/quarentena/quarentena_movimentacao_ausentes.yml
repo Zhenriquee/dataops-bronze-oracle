@@ -27,6 +27,14 @@ models:
         description: "Código do plano vinculado ao beneficiário na Prata. Origem: dbaps_usuario.codigo_plano."
       - name: status_ativo_prata
         description: "Status atual do beneficiário na camada Prata ('Sim'/'Não'). Origem: dbaps_usuario.status_ativo."
+      - name: tipo_ocorrencia_quarentena
+        description: "Classifica se o beneficiário está totalmente ausente da Fato (AUSENTE_TOTAL) ou ativo na Dimensão mas descontinuado na Fato (ATIVO_DESCONTINUADO_NA_FATO). Derivado de: dbaps_usuario x fato_movimentacao."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: ultima_competencia_fato
+        description: "Última competência em que o beneficiário apareceu na fato_movimentacao (nula quando AUSENTE_TOTAL). Origem: fato_movimentacao.data_competencia."
       - name: data_cadastro
         description: "Data de cadastro/inclusão do beneficiário. Origem: dbaps_usuario.data_cadastro."
       - name: ultima_data_desligamento
