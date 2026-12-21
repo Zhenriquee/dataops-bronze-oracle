@@ -254,6 +254,7 @@ class ExtractionStrategy(ABC):
         batches = 0
 
         with src_conn.cursor() as src_cur, dst_conn.cursor() as dst_cur:
+            src_conn.rollback()
             src_cur.execute("SET TRANSACTION READ ONLY")
             src_cur.arraysize = batch_size
             src_cur.execute(validated_sql, bind_params)
@@ -321,6 +322,7 @@ class ExtractionStrategy(ABC):
         batches = 0
 
         with src_conn.cursor() as src_cur, dst_conn.cursor() as dst_cur:
+            src_conn.rollback()
             src_cur.execute("SET TRANSACTION READ ONLY")
             src_cur.arraysize = batch_size
             if bind_params:
