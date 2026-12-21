@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: qnt_movimentacao_ausentes
+  - name: quarentena_movimentacao_ausentes
     config:
       tags: ['camada_ouro', 'quarentena', 'mart_movimentacao', 'dominio_movimentacao']
     description: "Zona de quarentena da camada Ouro com beneficiários presentes na Prata (dbaps_usuario) que não constam na fato_movimentacao e suas respectivas justificativas."
