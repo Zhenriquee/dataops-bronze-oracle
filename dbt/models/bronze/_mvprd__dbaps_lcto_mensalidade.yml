@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: bronze_mvprd
+    description: "Tabelas da camada Bronze no Datalake (DBCAU) extraídas de MVPRD via Airflow."
+    schema: "{{ env_var('LAKE_BRONZE_USER', 'LAKE_BRONZE') }}"
+    tables:
+      - name: dbaps_lcto_mensalidade
+        description: "Cópia fiel (upsert idempotente por PK) de MVPRD.DBAPS.LCTO_MENSALIDADE no DBCAU."
+        loaded_at_field: carregado_em
+        freshness:
+          warn_after: { count: 24, period: hour }
+        columns:
+          - name: CD_LCTO_MENSALIDADE
+            tests:
+              - unique
+              - not_null
+          - name: carregado_em
+            tests:
+              - not_null
+          - name: sistema_origem
+            tests:
+              - not_null

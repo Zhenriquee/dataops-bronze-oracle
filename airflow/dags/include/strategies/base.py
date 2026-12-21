@@ -289,3 +289,92 @@ class ExtractionStrategy(ABC):
                 gc.collect()
 
         return total_rows, batches
+
+    @staticmethod
+    def _drop_table_if_exists(dest_cur: Any, schema: str, table: str) -> None:
+        """Remove tabela temporária de staging ignorando ORA-00942 caso não exista."""
+        try:
+            dest_cur.execute(f"DROP TABLE {schema}.{table} PURGE")
+        except oracledb.DatabaseError as exc:
+            (err_obj,) = exc.args
+            if err_obj.code != 942:
+                raise
+
+    def execute_stream_merge(
+        self,
+        src_conn: Any,
+        dst_conn: Any,
+        select_sql: str,
+        bind_params: dict[str, Any] | None,
+        sistema_origem: str,
+        schema_destino: str,
+        tabela_destino: str,
+        pk_cols: list[str],
+        batch_size: int,
+    ) -> tuple[int, int, int]:
+        """Executa SELECT READ ONLY em lotes via staging e aplica MERGE INTO idempotente por PK."""
+        validated_sql = validate_readonly_sql(select_sql)
+        pk_upper = [c.strip().upper() for c in pk_cols]
+        stg_table = f"STG_{tabela_destino[:26]}"
+        rows_read = 0
+        rows_affected = 0
+        batches = 0
+
+        with src_conn.cursor() as src_cur, dst_conn.cursor() as dst_cur:
+            src_cur.execute("SET TRANSACTION READ ONLY")
+            src_cur.arraysize = batch_size
+            if bind_params:
+                src_cur.execute(validated_sql, bind_params)
+            else:
+                src_cur.execute(validated_sql)
+
+            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description, pk_cols=pk_upper)
+
+            col_names = [d.name.upper() for d in src_cur.description]
+            stg_cols_ddl = ", ".join(f"{d.name.upper()} {oracle_ddl_type(d)}" for d in src_cur.description)
+            input_sizes = build_input_sizes(src_cur.description, include_sistema=False)
+            lob_cols = {
+                d.name.upper()
+                for d in src_cur.description
+                if getattr(d, "type", None) in (oracledb.DB_TYPE_CLOB, oracledb.DB_TYPE_NCLOB, oracledb.DB_TYPE_BLOB)
+            }
+            placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
+            insert_stg_sql = (
+                f"INSERT INTO {schema_destino}.{stg_table} ({', '.join(col_names)}) "
+                f"VALUES ({placeholders})"
+            )
+            merge_sql = build_oracle_merge_sql(
+                schema=schema_destino,
+                table=tabela_destino,
+                col_names=col_names,
+                pk_cols=pk_upper,
+                lob_cols=lob_cols,
+                source_table=stg_table,
+            )
+
+            self._drop_table_if_exists(dst_cur, schema_destino, stg_table)
+            dst_cur.execute(f"CREATE TABLE {schema_destino}.{stg_table} ({stg_cols_ddl})")
+            try:
+                while True:
+                    rows = src_cur.fetchmany(batch_size)
+                    if not rows:
+                        break
+
+                    rows_read += len(rows)
+                    if input_sizes:
+                        dst_cur.setinputsizes(*input_sizes)
+                    dst_cur.executemany(insert_stg_sql, rows)
+                    dst_conn.commit()
+                    batches += 1
+
+                    del rows
+                    gc.collect()
+
+                if rows_read > 0:
+                    dst_cur.execute(merge_sql, {"sistema_origem": sistema_origem})
+                    rows_affected = max(int(dst_cur.rowcount or 0), 0)
+                    dst_conn.commit()
+            finally:
+                self._drop_table_if_exists(dst_cur, schema_destino, stg_table)
+
+        return rows_read, rows_affected, batches

@@ -1,4 +1,4 @@
-"""Estratégia Fato: extração incremental com lookback e fatiamento por janelas de data."""
+"""Estratégia Fato: extração incremental com lookback, fatiamento e MERGE opcional por PK."""
 
 from __future__ import annotations
 
@@ -64,6 +64,7 @@ class FatoStrategy(ExtractionStrategy):
         lookback_horas = int(config.get("lookback_horas", 0))
         chunk_days = int(config.get("janela_chunk_dias", 1))
         batch_size = int(config.get("batch_size", 10000))
+        pk_cols = [c.strip().upper() for c in (config.get("primary_key") or [])]
 
         dt_start_naive = data_interval_start.replace(tzinfo=None)
         dt_end_naive = data_interval_end.replace(tzinfo=None)
@@ -71,28 +72,54 @@ class FatoStrategy(ExtractionStrategy):
             dt_end_naive = dt_start_naive + timedelta(days=1)
 
         effective_start = dt_start_naive - timedelta(days=lookback_dias, hours=lookback_horas)
+        data_inicio_carga = config.get("data_inicio_carga")
+        if data_inicio_carga:
+            floor_dt = datetime.fromisoformat(str(data_inicio_carga)).replace(tzinfo=None)
+            effective_start = max(effective_start, floor_dt)
+
         sub_windows = build_time_windows(effective_start, dt_end_naive, chunk_days=chunk_days)
 
-        colunas = ", ".join(c.strip().upper() for c in config["colunas"])
-        select_sql = (
-            f"SELECT {colunas} FROM {schema_origem}.{tabela_origem} "
-            f"WHERE {col_dt} >= :dt_inicio AND {col_dt} < :dt_fim"
-        )
+        filtro_janela = config.get("filtro_janela_sql")
+        if filtro_janela:
+            colunas = ", ".join(f"T.{c.strip().upper()}" for c in config["colunas"])
+            select_sql = f"SELECT {colunas} FROM {schema_origem}.{tabela_origem} T WHERE {filtro_janela}"
+        else:
+            colunas = ", ".join(c.strip().upper() for c in config["colunas"])
+            select_sql = (
+                f"SELECT {colunas} FROM {schema_origem}.{tabela_origem} "
+                f"WHERE {col_dt} >= :dt_inicio AND {col_dt} < :dt_fim"
+            )
 
         total_rows = 0
+        total_affected = 0
         total_batches = 0
 
         for sub_start, sub_end in sub_windows:
-            rows_chunk, batches_chunk = self.execute_stream_insert(
-                src_conn=src_conn,
-                dst_conn=dst_conn,
-                select_sql=select_sql,
-                bind_params={"dt_inicio": sub_start, "dt_fim": sub_end},
-                sistema_origem=sistema,
-                schema_destino=schema_destino,
-                tabela_destino=tabela_destino,
-                batch_size=batch_size,
-            )
+            bind_params = {"dt_inicio": sub_start, "dt_fim": sub_end}
+            if pk_cols:
+                rows_chunk, affected_chunk, batches_chunk = self.execute_stream_merge(
+                    src_conn=src_conn,
+                    dst_conn=dst_conn,
+                    select_sql=select_sql,
+                    bind_params=bind_params,
+                    sistema_origem=sistema,
+                    schema_destino=schema_destino,
+                    tabela_destino=tabela_destino,
+                    pk_cols=pk_cols,
+                    batch_size=batch_size,
+                )
+                total_affected += affected_chunk
+            else:
+                rows_chunk, batches_chunk = self.execute_stream_insert(
+                    src_conn=src_conn,
+                    dst_conn=dst_conn,
+                    select_sql=select_sql,
+                    bind_params=bind_params,
+                    sistema_origem=sistema,
+                    schema_destino=schema_destino,
+                    tabela_destino=tabela_destino,
+                    batch_size=batch_size,
+                )
             total_rows += rows_chunk
             total_batches += batches_chunk
 
@@ -103,5 +130,6 @@ class FatoStrategy(ExtractionStrategy):
             "batch_id": batch_id,
             "windows": len(sub_windows),
             "rows": total_rows,
+            "rows_affected": total_affected,
             "batches": total_batches,
         }

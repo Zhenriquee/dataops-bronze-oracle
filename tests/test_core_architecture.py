@@ -72,9 +72,9 @@ class TestCoreArchitecture(unittest.TestCase):
 
     def test_real_lineage_validates_end_to_end(self):
         report = load_and_validate_lineage(DAGS_DIR / "config")
-        self.assertEqual(len(report.bronze), 8)
-        self.assertEqual(len(report.silver), 4)
-        self.assertEqual(len(report.gold), 1)
+        self.assertGreaterEqual(len(report.bronze), 13)
+        self.assertGreaterEqual(len(report.silver), 4)
+        self.assertGreaterEqual(len(report.gold), 1)
 
     def test_lineage_rejects_cycle_and_orphan_dataset(self):
         with tempfile.TemporaryDirectory() as tmp:

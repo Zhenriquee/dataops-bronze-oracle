@@ -58,8 +58,11 @@ class BronzeExtractionConfig(BaseModel):
     destino: BronzeDestinoConfig
     primary_key: list[str] = Field(default_factory=list)
     coluna_incremental: str | None = None
+    data_inicio_carga: str | None = None
     lookback_dias: int = 2
+    lookback_horas: int = 0
     janela_chunk_dias: int = 1
+    filtro_janela_sql: str | None = None
     colunas: list[str] = Field(min_length=1)
 
     @model_validator(mode="after")

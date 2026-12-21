@@ -1,0 +1,74 @@
+id: "mvprd_dbaps_itmens_usuario"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_itmens_usuario"
+description: "Extração fato incremental MVPRD.DBAPS.ITMENS_USUARIO (via MENS_CONTRATO.DT_EMISSAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_itmens_usuario)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 120
+tags: ["bronze", "mvprd", "fato", "receita"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "ITMENS_USUARIO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_itmens_usuario"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_MENS_USUARIO"
+  - "CD_LCTO_MENSALIDADE"
+
+coluna_incremental: "DT_EMISSAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 60
+janela_chunk_dias: 15
+filtro_janela_sql: "EXISTS (SELECT 1 FROM DBAPS.MENS_USUARIO MU INNER JOIN DBAPS.MENS_CONTRATO MC ON MC.CD_MENS_CONTRATO = MU.CD_MENS_CONTRATO WHERE MU.CD_MENS_USUARIO = T.CD_MENS_USUARIO AND MC.DT_EMISSAO >= :dt_inicio AND MC.DT_EMISSAO < :dt_fim)"
+
+colunas:
+  - "CD_MENS_USUARIO"
+  - "CD_LCTO_MENSALIDADE"
+  - "VL_LANCAMENTO"
+  - "CD_REDUZIDO_CE"
+  - "CD_REDUZIDO_CC"
+  - "CD_SETOR"
+  - "CD_ITEM_RES"
+  - "CD_REDUZIDO_FA"
+  - "CD_REDUZIDO_ATIVO"
+  - "CD_REDUZIDO_CA"
+  - "VL_RECEITA"
+  - "VL_FATURAMENTO_ANTECIPADO"
+  - "VL_PRORATA"
+  - "SN_LCTO_MANUAL"
+  - "DS_OBSERVACAO"
+  - "SN_LCTO_GERACAO"
+  - "CD_USUARIO"
+  - "DT_ALTERACAO"
+  - "CD_USUARIO_PERMISSAO"
+  - "VL_MENSALIDADE_ORIGINAL"
+  - "CD_REDUZIDO_ATO_PRINCIPAL"
+  - "CD_REDUZIDO_ATO_AUXILIAR"
+  - "CD_REDUZIDO_ATO_NAO_COOP"
+  - "VL_ATO_PRINCIPAL"
+  - "VL_ATO_AUXILIAR"
+  - "VL_ATO_NAO_COOP"
+  - "VL_RECEITA_ATO_PRINCIPAL"
+  - "VL_RECEITA_ATO_AUXILIAR"
+  - "VL_RECEITA_ATO_NAO_COOP"
+  - "VL_FAT_ANTECIP_ATO_PRINCIPAL"
+  - "VL_FAT_ANTECIP_ATO_AUXILIAR"
+  - "VL_FAT_ANTECIP_ATO_NAO_COOP"
+  - "VL_TAXA_ADM_ACP"
+  - "VL_TAXA_ADM_ACA"
+  - "VL_TAXA_ADM_ANC"
+  - "SN_PAGO"
+  - "CD_REDUZIDO_PPSC_PROVISORIO"
+  - "CD_REDUZIDO_PPSC_DEFINITIVO"
+  - "CD_NDO_PIRAMIDE"
+  - "CD_REDUZIDO_COPART_FATURAR"
+  - "CD_REDUZIDO_REVERS_FORM_PPSC"

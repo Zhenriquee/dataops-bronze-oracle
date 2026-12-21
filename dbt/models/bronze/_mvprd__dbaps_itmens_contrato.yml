@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: bronze_mvprd
+    description: "Tabelas da camada Bronze no Datalake (DBCAU) extraídas de MVPRD via Airflow."
+    schema: "{{ env_var('LAKE_BRONZE_USER', 'LAKE_BRONZE') }}"
+    tables:
+      - name: dbaps_itmens_contrato
+        description: "Cópia fiel incremental (>= 2022 via MENS_CONTRATO.DT_EMISSAO, MERGE por PK composta) de MVPRD.DBAPS.ITMENS_CONTRATO no DBCAU."
+        loaded_at_field: carregado_em
+        freshness:
+          warn_after: { count: 24, period: hour }
+        columns:
+          - name: CD_MENS_CONTRATO
+            tests:
+              - not_null
+          - name: CD_LCTO_MENSALIDADE
+            tests:
+              - not_null
+          - name: SN_LCTO_RECEBIMENTO
+            tests:
+              - not_null
+          - name: carregado_em
+            tests:
+              - not_null
+          - name: sistema_origem
+            tests:
+              - not_null

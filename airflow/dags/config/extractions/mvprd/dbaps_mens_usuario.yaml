@@ -1,0 +1,61 @@
+id: "mvprd_dbaps_mens_usuario"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_mens_usuario"
+description: "Extração fato incremental MVPRD.DBAPS.MENS_USUARIO (via MENS_CONTRATO.DT_EMISSAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_mens_usuario)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 90
+tags: ["bronze", "mvprd", "fato", "receita", "lgpd_pii"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "MENS_USUARIO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_mens_usuario"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_MENS_USUARIO"
+
+coluna_incremental: "DT_EMISSAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 60
+janela_chunk_dias: 15
+filtro_janela_sql: "EXISTS (SELECT 1 FROM DBAPS.MENS_CONTRATO MC WHERE MC.CD_MENS_CONTRATO = T.CD_MENS_CONTRATO AND MC.DT_EMISSAO >= :dt_inicio AND MC.DT_EMISSAO < :dt_fim)"
+
+colunas:
+  - "CD_MENS_USUARIO"
+  - "CD_CONTRATO"
+  - "CD_MATRICULA"
+  - "DT_NASCIMENTO"
+  - "NR_DIA_VENCIMENTO"
+  - "NR_MES"
+  - "NR_ANO"
+  - "DT_VENCIMENTO"
+  - "TP_USUARIO"
+  - "CD_GRUPO_FAIXA_ETARIA"
+  - "CD_FAIXA_ETARIA"
+  - "CD_PLANO"
+  - "CD_EMPRESA"
+  - "DT_VIGENCIA"
+  - "CD_MENS_CONTRATO"
+  - "CD_USUARIO_AC_DC"
+  - "CD_CON_REC"
+  - "CD_MAT_ANTERIOR"
+  - "NR_PARCELA"
+  - "CD_LOG_MVS_IMPORTACAO"
+  - "CD_MAT_ALTERNATIVA"
+  - "NM_SEGURADO"
+  - "CD_UNIMED"
+  - "DT_INICIO_COBERTURA"
+  - "SN_VL_MENSALIDADE_CHEIA"
+  - "VL_FOLHA_ENVIO"
+  - "VL_AUXILIO"
+  - "VL_TETO_APLICADO"
+  - "VL_PISO_APLICADO"

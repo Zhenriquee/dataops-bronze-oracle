@@ -1,0 +1,79 @@
+id: "mvprd_dbaps_itmens_contrato"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_itmens_contrato"
+description: "Extração fato incremental MVPRD.DBAPS.ITMENS_CONTRATO (via MENS_CONTRATO.DT_EMISSAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_itmens_contrato)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 90
+tags: ["bronze", "mvprd", "fato", "receita"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "ITMENS_CONTRATO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_itmens_contrato"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_MENS_CONTRATO"
+  - "CD_LCTO_MENSALIDADE"
+  - "SN_LCTO_RECEBIMENTO"
+
+coluna_incremental: "DT_EMISSAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 60
+janela_chunk_dias: 15
+filtro_janela_sql: "EXISTS (SELECT 1 FROM DBAPS.MENS_CONTRATO MC WHERE MC.CD_MENS_CONTRATO = T.CD_MENS_CONTRATO AND MC.DT_EMISSAO >= :dt_inicio AND MC.DT_EMISSAO < :dt_fim)"
+
+colunas:
+  - "CD_LCTO_MENSALIDADE"
+  - "CD_MENS_CONTRATO"
+  - "VL_LANCAMENTO"
+  - "QT_LANCAMENTO"
+  - "CD_LOTE_COMISSAO"
+  - "TP_ENTIDADE_VENDA"
+  - "CD_ENTIDADE_VENDA"
+  - "CD_REDUZIDO_CE"
+  - "CD_REDUZIDO_CC"
+  - "CD_SETOR"
+  - "CD_ITEM_RES"
+  - "CD_REDUZIDO_FA"
+  - "CD_REDUZIDO_ATIVO"
+  - "CD_REDUZIDO_CA"
+  - "ID_NFESERVICO"
+  - "SN_LCTO_RECEBIMENTO"
+  - "CD_PLANO"
+  - "VL_RECEITA"
+  - "VL_FATURAMENTO_ANTECIPADO"
+  - "VL_PRORATA"
+  - "SN_LCTO_GERACAO"
+  - "CD_USUARIO"
+  - "DT_ALTERACAO"
+  - "CD_USUARIO_PERMISSAO"
+  - "SN_MANUAL"
+  - "CD_REDUZIDO_ATO_PRINCIPAL"
+  - "CD_REDUZIDO_ATO_AUXILIAR"
+  - "CD_REDUZIDO_ATO_NAO_COOP"
+  - "VL_ATO_PRINCIPAL"
+  - "VL_ATO_AUXILIAR"
+  - "VL_ATO_NAO_COOP"
+  - "VL_RECEITA_ATO_PRINCIPAL"
+  - "VL_RECEITA_ATO_AUXILIAR"
+  - "VL_RECEITA_ATO_NAO_COOP"
+  - "VL_FAT_ANTECIP_ATO_PRINCIPAL"
+  - "VL_FAT_ANTECIP_ATO_AUXILIAR"
+  - "VL_FAT_ANTECIP_ATO_NAO_COOP"
+  - "DS_OBSERVACAO"
+  - "TP_RECEITA"
+  - "SN_FORCA_CONTABILIZACAO"
+  - "CD_REDUZIDO_PPSC_PROVISORIO"
+  - "CD_REDUZIDO_PPSC_DEFINITIVO"
+  - "CD_NDO_PIRAMIDE"
+  - "CD_REDUZIDO_COPART_FATURAR"
+  - "CD_REDUZIDO_REVERS_FORM_PPSC"

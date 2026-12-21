@@ -111,14 +111,29 @@ class BronzeDagFactory:
         def _generated_bronze_dag():
             @task(pool=spec.pool)
             def extrair_para_dbcau() -> dict[str, Any]:
+                import yaml
                 from include.oracle_to_datalake import run_extraction
 
                 ctx = get_current_context()
+                conf = (ctx.get("dag_run").conf if ctx.get("dag_run") else None) or {}
+                dt_start = ctx.get("data_interval_start")
+                dt_end = ctx.get("data_interval_end")
+
+                if conf.get("dt_inicio"):
+                    dt_start = datetime.fromisoformat(str(conf["dt_inicio"]))
+                elif conf.get("backfill_completo"):
+                    raw_cfg = yaml.safe_load(Path(spec.config_path).read_text(encoding="utf-8")) or {}
+                    if raw_cfg.get("data_inicio_carga"):
+                        dt_start = datetime.fromisoformat(str(raw_cfg["data_inicio_carga"]))
+
+                if conf.get("dt_fim"):
+                    dt_end = datetime.fromisoformat(str(conf["dt_fim"]))
+
                 return run_extraction(
                     config_path=spec.config_path,
                     batch_id=str(ctx["run_id"]),
-                    data_interval_start=ctx.get("data_interval_start"),
-                    data_interval_end=ctx.get("data_interval_end"),
+                    data_interval_start=dt_start,
+                    data_interval_end=dt_end,
                 )
 
             @task(
