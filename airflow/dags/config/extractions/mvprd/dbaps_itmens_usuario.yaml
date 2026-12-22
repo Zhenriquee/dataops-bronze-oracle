@@ -26,7 +26,7 @@ primary_key:
 
 coluna_incremental: "DT_EMISSAO"
 data_inicio_carga: "2022-01-01"
-lookback_dias: 60
+lookback_dias: 365
 janela_chunk_dias: 15
 filtro_janela_sql: "EXISTS (SELECT 1 FROM DBAPS.MENS_USUARIO MU INNER JOIN DBAPS.MENS_CONTRATO MC ON MC.CD_MENS_CONTRATO = MU.CD_MENS_CONTRATO WHERE MU.CD_MENS_USUARIO = T.CD_MENS_USUARIO AND MC.DT_EMISSAO >= :dt_inicio AND MC.DT_EMISSAO < :dt_fim)"
 
