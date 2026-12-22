@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: fato_receita
+    config:
+      tags: ['mart_receita']
+    description: "Fato de receita de mensalidades por beneficiário e competência de emissão (a partir de 2022), com subtração de débitos e rateio de lançamentos de contrato."
+    columns:
+      - name: data_competencia
+        description: "Primeiro dia do mês de emissão da mensalidade. Origem: int_receita_base.data_competencia."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_competencia
+        description: "Chave substituta da competência (YYYYMM). Origem: dim_competencia.sk_competencia."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_beneficiario
+        description: "Chave substituta do beneficiário. Origem: dim_beneficiario.sk_beneficiario."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_contrato
+        description: "Chave substituta do contrato. Origem: dim_contrato.sk_contrato."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_plano
+        description: "Chave substituta do plano executado na mensalidade. Origem: dim_plano.sk_plano."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_periodo
+        description: "Competência no formato YYYYMM. Origem: int_receita_base.codigo_periodo."
+      - name: codigo_mensalidade_beneficiario
+        description: "Código único da mensalidade do beneficiário (CD_MENS_USUARIO). Origem: int_receita_base.codigo_mensalidade_beneficiario."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_mensalidade_contrato
+        description: "Código da mensalidade do contrato (CD_MENS_CONTRATO). Origem: int_receita_base.codigo_mensalidade_contrato."
+      - name: codigo_contrato
+        description: "Código do contrato. Origem: int_receita_base.codigo_contrato."
+      - name: codigo_beneficiario
+        description: "Código do beneficiário. Origem: int_receita_base.codigo_beneficiario."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira alternativa do beneficiário. Origem: int_receita_base.numero_carteira_beneficiario."
+      - name: codigo_plano_execucao
+        description: "Código do plano vigente na execução da mensalidade. Origem: int_receita_base.codigo_plano_execucao."
+      - name: numero_idade_execucao
+        description: "Idade do beneficiário na data de vencimento da mensalidade. Origem: int_receita_base.numero_idade_execucao."
+      - name: quantidade_vidas
+        description: "Quantidade de beneficiários na mensalidade do contrato. Origem: int_receita_base.quantidade_vidas."
+      - name: valor_lancamento_usuario
+        description: "Valor líquido dos lançamentos individuais do beneficiário ('C' soma, 'D' subtrai). Origem: int_receita_base.valor_lancamento_usuario."
+      - name: valor_lancamento_contrato
+        description: "Valor líquido dos lançamentos do contrato não alocados por usuário. Origem: int_receita_base.valor_lancamento_contrato."
+      - name: valor_mensalidade
+        description: "Valor total da mensalidade do contrato. Origem: int_receita_base.valor_mensalidade."
+      - name: valor_total
+        description: "Valor total da receita atribuída ao beneficiário após rateio. Origem: int_receita_base.valor_total."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: carregado_em
+        description: "Timestamp da carga. Origem: int_receita_base.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: int_receita_base.sistema_origem."

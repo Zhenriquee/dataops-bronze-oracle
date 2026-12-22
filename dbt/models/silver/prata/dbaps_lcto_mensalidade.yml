@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dbaps_lcto_mensalidade
+    config:
+      tags: ['dominio_faturamento_receita']
+    description: "Tabela Prata de domínio de lançamentos de mensalidade (DBAPS.LCTO_MENSALIDADE)."
+    columns:
+      - name: codigo_lancamento_mensalidade
+        description: "Código identificador do lançamento de mensalidade. Origem: stg_mvprd__lcto_mensalidade.codigo_lancamento_mensalidade."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: descricao_lancamento_mensalidade
+        description: "Descrição padronizada do lançamento. Origem: stg_mvprd__lcto_mensalidade.descricao_lancamento_mensalidade."
+      - name: codigo_tipo_operacao
+        description: "Código da operação ('C' Crédito / 'D' Débito). Origem: stg_mvprd__lcto_mensalidade.codigo_tipo_operacao."
+      - name: tipo_operacao
+        description: "Descrição decodificada da operação ('Crédito'/'Débito'). Origem: stg_mvprd__lcto_mensalidade.tipo_operacao."
+      - name: status_ativo
+        description: "Indica se o lançamento está ativo ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.status_ativo."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__lcto_mensalidade.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__lcto_mensalidade.sistema_origem."

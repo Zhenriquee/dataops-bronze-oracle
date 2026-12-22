@@ -1,0 +1,24 @@
+produto: "receita"
+ativo: true
+owner: "dataops"
+descricao: "Data Mart Ouro de receita de mensalidades (dim_lancamento_mensalidade + fato_receita + quarentena_receita_ausentes)."
+tags: ["gold", "ouro", "mvprd", "lgpd:nao"]
+pool: "dbcau_ouro_pool"
+dbt_target: "dbcau_ouro"
+dbt_threads: 4
+dbt_selector_dimensoes: "dim_competencia dim_beneficiario dim_contrato dim_plano dim_lancamento_mensalidade"
+dbt_selector_fatos: "int_receita_base fato_receita quarentena_receita_ausentes"
+dbt_selector_testes: "dim_lancamento_mensalidade fato_receita quarentena_receita_ausentes"
+dbt_vars: {}
+datasets_gatilho:
+  - "silver://faturamento_receita"
+datasets_referencia:
+  - "silver://beneficiarios_contratos"
+  - "silver://produtos_planos"
+dependencias_dominio:
+  - "faturamento_receita"
+  - "beneficiarios_contratos"
+  - "produtos_planos"
+agendamento_fallback: null
+execution_timeout_minutos: 60
+outlet_gold: "gold://receita"

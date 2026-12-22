@@ -1,0 +1,26 @@
+{{ config(materialized='table') }}
+
+SELECT
+    codigo_mensalidade_beneficiario,
+    codigo_mensalidade_contrato,
+    codigo_contrato,
+    codigo_beneficiario,
+    codigo_plano,
+    codigo_empresa_cliente,
+    numero_carteira_beneficiario,
+    nome_segurado,
+    numero_mes_competencia,
+    numero_ano_competencia,
+    data_vencimento,
+    data_nascimento,
+    data_vigencia,
+    data_inicio_cobertura,
+    numero_idade_execucao,
+    tipo_beneficiario,
+    codigo_grupo_faixa_etaria,
+    codigo_faixa_etaria,
+    codigo_conta_receber,
+    indicador_valor_mensalidade_cheia,
+    carregado_em,
+    sistema_origem
+FROM {{ ref('stg_mvprd__mens_usuario') }}

@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_mvprd__lcto_mensalidade
+    config:
+      tags: ['dominio_faturamento_receita']
+    description: "Staging da tabela DBAPS.LCTO_MENSALIDADE (tipos de lançamento de mensalidade)."
+    columns:
+      - name: codigo_lancamento_mensalidade
+        description: "Código identificador do lançamento de mensalidade. Origem: LCTO_MENSALIDADE.CD_LCTO_MENSALIDADE."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: descricao_lancamento_mensalidade
+        description: "Descrição padronizada do lançamento. Origem: LCTO_MENSALIDADE.DS_LCTO_MENSALIDADE."
+      - name: codigo_tipo_operacao
+        description: "Código da operação contábil ('C' Crédito / 'D' Débito). Origem: LCTO_MENSALIDADE.TP_OPERACAO."
+      - name: tipo_operacao
+        description: "Descrição da operação contábil ('Crédito'/'Débito'). Derivado de: LCTO_MENSALIDADE.TP_OPERACAO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."

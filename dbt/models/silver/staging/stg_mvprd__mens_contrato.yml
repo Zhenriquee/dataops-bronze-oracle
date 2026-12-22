@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_mvprd__mens_contrato
+    config:
+      tags: ['dominio_faturamento_receita']
+    description: "Staging da tabela DBAPS.MENS_CONTRATO (mensalidades de contratos)."
+    columns:
+      - name: codigo_mensalidade_contrato
+        description: "Código único da mensalidade do contrato. Origem: MENS_CONTRATO.CD_MENS_CONTRATO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_contrato
+        description: "Código do contrato. Origem: MENS_CONTRATO.CD_CONTRATO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: data_emissao
+        description: "Data de emissão da mensalidade. Origem: MENS_CONTRATO.DT_EMISSAO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: valor_mensalidade
+        description: "Valor total da mensalidade do contrato. Origem: MENS_CONTRATO.VL_MENSALIDADE."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."

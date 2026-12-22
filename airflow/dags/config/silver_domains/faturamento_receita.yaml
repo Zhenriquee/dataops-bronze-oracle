@@ -1,0 +1,26 @@
+dominio: "faturamento_receita"
+ativo: true
+owner: "dataops"
+descricao: "Camada Prata do domínio de faturamento e receita de mensalidades (LCTO_MENSALIDADE, MENS_CONTRATO, MENS_USUARIO, ITMENS_CONTRATO, ITMENS_USUARIO)."
+tags: ["silver", "prata", "mvprd", "dominio_faturamento_receita", "lgpd_pii"]
+pool: "dbcau_prata_pool"
+dbt_target: "dbcau_prata"
+dbt_threads: 4
+dbt_selector: "path:models/silver,tag:dominio_faturamento_receita"
+sources_bronze:
+  - "source:bronze_mvprd.dbaps_lcto_mensalidade"
+  - "source:bronze_mvprd.dbaps_mens_contrato"
+  - "source:bronze_mvprd.dbaps_mens_usuario"
+  - "source:bronze_mvprd.dbaps_itmens_contrato"
+  - "source:bronze_mvprd.dbaps_itmens_usuario"
+datasets_gatilho:
+  - "bronze://mvprd/dbaps_lcto_mensalidade"
+  - "bronze://mvprd/dbaps_mens_contrato"
+  - "bronze://mvprd/dbaps_mens_usuario"
+  - "bronze://mvprd/dbaps_itmens_contrato"
+  - "bronze://mvprd/dbaps_itmens_usuario"
+datasets_referencia: []
+dependencias_dominio: []
+agendamento_fallback: null
+execution_timeout_minutos: 60
+outlet_silver: "silver://faturamento_receita"

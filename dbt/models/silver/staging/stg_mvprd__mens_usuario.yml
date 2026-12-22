@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_mvprd__mens_usuario
+    config:
+      tags: ['dominio_faturamento_receita', 'lgpd_pii']
+    description: "Staging da tabela DBAPS.MENS_USUARIO (mensalidades por beneficiário)."
+    columns:
+      - name: codigo_mensalidade_beneficiario
+        description: "Código único da mensalidade do beneficiário. Origem: MENS_USUARIO.CD_MENS_USUARIO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_mensalidade_contrato
+        description: "Código da mensalidade do contrato vinculada. Origem: MENS_USUARIO.CD_MENS_CONTRATO."
+      - name: codigo_beneficiario
+        description: "Código do beneficiário. Origem: MENS_USUARIO.CD_MATRICULA."
+      - name: nome_segurado
+        description: "Nome do segurado na cobrança (PII). Origem: MENS_USUARIO.NM_SEGURADO."
+        meta:
+          lgpd: true
+      - name: data_nascimento
+        description: "Data de nascimento na cobrança (PII). Origem: MENS_USUARIO.DT_NASCIMENTO."
+        meta:
+          lgpd: true
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."

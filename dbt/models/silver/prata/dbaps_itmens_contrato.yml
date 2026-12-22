@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dbaps_itmens_contrato
+    config:
+      tags: ['dominio_faturamento_receita']
+    description: "Tabela Prata de itens de lançamento no contrato (DBAPS.ITMENS_CONTRATO)."
+    columns:
+      - name: codigo_mensalidade_contrato
+        description: "Código da mensalidade do contrato. Origem: stg_mvprd__itmens_contrato.codigo_mensalidade_contrato."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lancamento_mensalidade
+        description: "Código do tipo de lançamento. Origem: stg_mvprd__itmens_contrato.codigo_lancamento_mensalidade."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lancamento_recebimento
+        description: "Código bruto de lançamento de recebimento ('S'/'N'). Origem: stg_mvprd__itmens_contrato.codigo_lancamento_recebimento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: valor_lancamento
+        description: "Valor do lançamento no contrato. Origem: stg_mvprd__itmens_contrato.valor_lancamento."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__itmens_contrato.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__itmens_contrato.sistema_origem."

@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: dbaps_mens_usuario
+    config:
+      tags: ['dominio_faturamento_receita', 'lgpd_pii']
+    description: "Tabela Prata de mensalidades por beneficiário (DBAPS.MENS_USUARIO)."
+    columns:
+      - name: codigo_mensalidade_beneficiario
+        description: "Código único da mensalidade do beneficiário. Origem: stg_mvprd__mens_usuario.codigo_mensalidade_beneficiario."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_mensalidade_contrato
+        description: "Código da mensalidade do contrato. Origem: stg_mvprd__mens_usuario.codigo_mensalidade_contrato."
+      - name: codigo_beneficiario
+        description: "Código do beneficiário. Origem: stg_mvprd__mens_usuario.codigo_beneficiario."
+      - name: nome_segurado
+        description: "Nome do segurado na cobrança (PII). Origem: stg_mvprd__mens_usuario.nome_segurado."
+        meta:
+          lgpd: true
+      - name: numero_idade_execucao
+        description: "Idade do beneficiário calculada na data de vencimento. Origem: stg_mvprd__mens_usuario.numero_idade_execucao."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__mens_usuario.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__mens_usuario.sistema_origem."

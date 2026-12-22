@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: dim_lancamento_mensalidade
+    config:
+      tags: ['dominio_faturamento_receita', 'mart_receita']
+    description: "Dimensão de tipos de lançamento de mensalidade na camada Ouro."
+    columns:
+      - name: sk_lancamento_mensalidade
+        description: "Chave substituta do lançamento de mensalidade. Derivado de: codigo_lancamento_mensalidade."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lancamento_mensalidade
+        description: "Código original do lançamento de mensalidade. Origem: dbaps_lcto_mensalidade.codigo_lancamento_mensalidade."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: descricao_lancamento_mensalidade
+        description: "Descrição do lançamento. Origem: dbaps_lcto_mensalidade.descricao_lancamento_mensalidade."
+      - name: codigo_tipo_operacao
+        description: "Código da operação ('C' Crédito / 'D' Débito). Origem: dbaps_lcto_mensalidade.codigo_tipo_operacao."
+      - name: tipo_operacao
+        description: "Descrição da operação ('Crédito'/'Débito'). Origem: dbaps_lcto_mensalidade.tipo_operacao."
+      - name: status_ativo
+        description: "Indica se o lançamento está ativo ('Sim'/'Não'). Origem: dbaps_lcto_mensalidade.status_ativo."
+      - name: carregado_em
+        description: "Timestamp da carga. Origem: dbaps_lcto_mensalidade.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: dbaps_lcto_mensalidade.sistema_origem."

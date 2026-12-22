@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_receita_base
+    config:
+      tags: ['mart_receita']
+    description: "View intermediária da Ouro com cálculo de receita por mensalidade de beneficiário, protegida contra divisão por zero e com subtração correta de débitos."
+    columns:
+      - name: codigo_mensalidade_beneficiario
+        description: "Código da mensalidade do beneficiário. Origem: dbaps_mens_usuario.codigo_mensalidade_beneficiario."
+      - name: valor_total
+        description: "Valor total calculado da receita rateada para o beneficiário. Derivado de: valor_lancamento_usuario + rateio de valor_lancamento_contrato."
+      - name: flag_divisor_zero_rateio
+        description: "Indica se houve tentativa de divisão por zero no rateio (1) ou não (0). Derivado de: valor_mensalidade - valor_lancamento_contrato."
