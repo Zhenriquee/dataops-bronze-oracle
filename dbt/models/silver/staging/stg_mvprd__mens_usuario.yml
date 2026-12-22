@@ -16,18 +16,48 @@ models:
               config:
                 severity: error
       - name: codigo_mensalidade_contrato
-        description: "Código da mensalidade do contrato vinculada. Origem: MENS_USUARIO.CD_MENS_CONTRATO."
+        description: "Código da fatura/mensalidade do contrato vinculada. Origem: MENS_USUARIO.CD_MENS_CONTRATO."
+      - name: codigo_contrato
+        description: "Código do contrato do beneficiário. Origem: MENS_USUARIO.CD_CONTRATO."
       - name: codigo_beneficiario
-        description: "Código do beneficiário. Origem: MENS_USUARIO.CD_MATRICULA."
+        description: "Código de matrícula do beneficiário (FK para DBAPS.USUARIO). Origem: MENS_USUARIO.CD_MATRICULA."
+      - name: codigo_plano
+        description: "Código do plano vigente na mensalidade (FK para DBAPS.PLANO). Origem: MENS_USUARIO.CD_PLANO."
+      - name: codigo_empresa_cliente
+        description: "Código da empresa cliente vinculada ao beneficiário (FK para DBAPS.EMPRESA). Origem: MENS_USUARIO.CD_EMPRESA."
+      - name: numero_carteira_beneficiario
+        description: "Código da carteira / matrícula alternativa do beneficiário na cobrança. Origem: MENS_USUARIO.CD_MAT_ALTERNATIVA."
       - name: nome_segurado
-        description: "Nome do segurado na cobrança (PII). Origem: MENS_USUARIO.NM_SEGURADO."
+        description: "Nome do segurado registrado na cobrança (dado pessoal PII). Origem: MENS_USUARIO.NM_SEGURADO."
         meta:
           lgpd: true
+      - name: numero_mes_competencia
+        description: "Mês de competência da mensalidade do beneficiário (MM). Origem: MENS_USUARIO.NR_MES."
+      - name: numero_ano_competencia
+        description: "Ano de competência da mensalidade do beneficiário (AAAA). Origem: MENS_USUARIO.NR_ANO."
+      - name: data_vencimento
+        description: "Data de vencimento da mensalidade do beneficiário. Origem: MENS_USUARIO.DT_VENCIMENTO."
       - name: data_nascimento
-        description: "Data de nascimento na cobrança (PII). Origem: MENS_USUARIO.DT_NASCIMENTO."
+        description: "Data de nascimento do beneficiário na cobrança (dado pessoal PII). Origem: MENS_USUARIO.DT_NASCIMENTO."
         meta:
           lgpd: true
+      - name: data_vigencia
+        description: "Data de vigência da mensalidade do beneficiário. Origem: MENS_USUARIO.DT_VIGENCIA."
+      - name: data_inicio_cobertura
+        description: "Data de início de cobertura do beneficiário na competência. Origem: MENS_USUARIO.DT_INICIO_COBERTURA."
+      - name: numero_idade_execucao
+        description: "Idade em anos completos calculada entre DT_VENCIMENTO e DT_NASCIMENTO. Derivado de: MENS_USUARIO.DT_VENCIMENTO e DT_NASCIMENTO."
+      - name: tipo_beneficiario
+        description: "Tipo de vínculo do beneficiário ('Titular', 'Dependente', 'Agregado'). Derivado de: MENS_USUARIO.TP_USUARIO."
+      - name: codigo_grupo_faixa_etaria
+        description: "Código do grupo de faixa etária aplicado na cobrança. Origem: MENS_USUARIO.CD_GRUPO_FAIXA_ETARIA."
+      - name: codigo_faixa_etaria
+        description: "Código da faixa etária do beneficiário na cobrança. Origem: MENS_USUARIO.CD_FAIXA_ETARIA."
+      - name: codigo_conta_receber
+        description: "Código da conta a receber vinculada no financeiro. Origem: MENS_USUARIO.CD_CON_REC."
+      - name: indicador_valor_mensalidade_cheia
+        description: "Indica se foi cobrada mensalidade cheia ou proporcional para controle de comissão ('Sim'/'Não'). Derivado de: MENS_USUARIO.SN_VL_MENSALIDADE_CHEIA."
       - name: carregado_em
-        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+        description: "Timestamp da carga na camada Bronze. Origem: MENS_USUARIO.CARREGADO_EM."
       - name: sistema_origem
-        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."
+        description: "Sistema de origem do registro (MVPRD). Origem: MENS_USUARIO.SISTEMA_ORIGEM."

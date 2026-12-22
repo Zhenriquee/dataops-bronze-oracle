@@ -21,6 +21,12 @@ models:
           - not_null:
               config:
                 severity: error
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa. Origem: stg_mvprd__mens_contrato.codigo_empresa_operadora."
+      - name: numero_mes_competencia
+        description: "Mês de competência da mensalidade (MM). Origem: stg_mvprd__mens_contrato.numero_mes_competencia."
+      - name: numero_ano_competencia
+        description: "Ano de competência da mensalidade (AAAA). Origem: stg_mvprd__mens_contrato.numero_ano_competencia."
       - name: data_emissao
         description: "Data de emissão da mensalidade. Origem: stg_mvprd__mens_contrato.data_emissao."
         tests:
@@ -29,8 +35,54 @@ models:
                 severity: error
       - name: data_competencia_emissao
         description: "Primeiro dia do mês da data de emissão. Origem: stg_mvprd__mens_contrato.data_competencia_emissao."
+      - name: data_vencimento
+        description: "Data de vencimento vigente da mensalidade. Origem: stg_mvprd__mens_contrato.data_vencimento."
+      - name: data_vencimento_original
+        description: "Data de vencimento original antes de repactuações. Origem: stg_mvprd__mens_contrato.data_vencimento_original."
+      - name: data_pagamento
+        description: "Data de pagamento/baixa da mensalidade. Origem: stg_mvprd__mens_contrato.data_pagamento."
+      - name: data_cancelamento
+        description: "Data de cancelamento da mensalidade. Origem: stg_mvprd__mens_contrato.data_cancelamento."
+      - name: data_contabilizacao
+        description: "Data de referência contábil das receitas. Origem: stg_mvprd__mens_contrato.data_contabilizacao."
+      - name: data_inclusao
+        description: "Data de inclusão da mensalidade. Origem: stg_mvprd__mens_contrato.data_inclusao."
       - name: valor_mensalidade
         description: "Valor total da mensalidade do contrato. Origem: stg_mvprd__mens_contrato.valor_mensalidade."
+      - name: valor_pago
+        description: "Valor efetivamente pago da mensalidade. Origem: stg_mvprd__mens_contrato.valor_pago."
+      - name: valor_despesas
+        description: "Valor de despesas associadas à mensalidade. Origem: stg_mvprd__mens_contrato.valor_despesas."
+      - name: valor_acrescimo
+        description: "Valor de juros, multa e encargos do título. Origem: stg_mvprd__mens_contrato.valor_acrescimo."
+      - name: valor_desconto
+        description: "Valor de descontos/tarifas do título. Origem: stg_mvprd__mens_contrato.valor_desconto."
+      - name: valor_abatimento
+        description: "Valor de abatimento concedido no título. Origem: stg_mvprd__mens_contrato.valor_abatimento."
+      - name: codigo_processo_cobranca
+        description: "Código do lote de processo de cobrança. Origem: stg_mvprd__mens_contrato.codigo_processo_cobranca."
+      - name: codigo_conta_receber
+        description: "Código da conta a receber vinculada no financeiro. Origem: stg_mvprd__mens_contrato.codigo_conta_receber."
+      - name: codigo_boleto
+        description: "Código agrupador do boleto. Origem: stg_mvprd__mens_contrato.codigo_boleto."
+      - name: codigo_nota_fiscal
+        description: "Código da nota fiscal vinculada no MVSaúde. Origem: stg_mvprd__mens_contrato.codigo_nota_fiscal."
+      - name: tipo_receita
+        description: "Tipo da receita (M-Mensalidade, O-Outras, C-Cancelada, D-Demais). Origem: stg_mvprd__mens_contrato.tipo_receita."
+      - name: tipo_quitacao
+        description: "Tipo de quitação da mensalidade. Origem: stg_mvprd__mens_contrato.tipo_quitacao."
+      - name: tipo_cobranca
+        description: "Modalidade de cobrança (B-Boleto, C-Carnê, D-Débito Automático). Origem: stg_mvprd__mens_contrato.tipo_cobranca."
+      - name: indicador_emitido
+        description: "Indica se o título foi emitido ('Sim'/'Não'). Origem: stg_mvprd__mens_contrato.indicador_emitido."
+      - name: indicador_conciliada
+        description: "Indica se foi conciliada para comissionamento ('Sim'/'Não'). Origem: stg_mvprd__mens_contrato.indicador_conciliada."
+      - name: indicador_repactuacao
+        description: "Indica se faz parte de repactuação ('Sim'/'Não'). Origem: stg_mvprd__mens_contrato.indicador_repactuacao."
+      - name: flag_cancelada
+        description: "Flag indicando mensalidade cancelada (1/0). Origem: stg_mvprd__mens_contrato.flag_cancelada."
+      - name: flag_sem_cobranca_nem_pagamento
+        description: "Flag indicando mensalidade sem processo de cobrança e sem pagamento (1/0). Origem: stg_mvprd__mens_contrato.flag_sem_cobranca_nem_pagamento."
       - name: carregado_em
         description: "Timestamp da carga Bronze. Origem: stg_mvprd__mens_contrato.carregado_em."
       - name: sistema_origem

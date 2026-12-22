@@ -24,8 +24,30 @@ models:
           - not_null:
               config:
                 severity: error
+      - name: indicador_lancamento_recebimento
+        description: "Descrição decodificada de lançamento de recebimento ('Sim'/'Não'). Origem: stg_mvprd__itmens_contrato.indicador_lancamento_recebimento."
+      - name: codigo_plano
+        description: "Código do plano associado ao item de receita do contrato. Origem: stg_mvprd__itmens_contrato.codigo_plano."
       - name: valor_lancamento
         description: "Valor do lançamento no contrato. Origem: stg_mvprd__itmens_contrato.valor_lancamento."
+      - name: quantidade_lancamento
+        description: "Quantidade associada ao item de lançamento. Origem: stg_mvprd__itmens_contrato.quantidade_lancamento."
+      - name: valor_receita
+        description: "Valor reconhecido de receita do item no mês. Origem: stg_mvprd__itmens_contrato.valor_receita."
+      - name: valor_faturamento_antecipado
+        description: "Valor de faturamento antecipado do item. Origem: stg_mvprd__itmens_contrato.valor_faturamento_antecipado."
+      - name: valor_prorata
+        description: "Valor pró-rata calculado para o item. Origem: stg_mvprd__itmens_contrato.valor_prorata."
+      - name: indicador_lancamento_geracao
+        description: "Indica se o lançamento foi automático na geração de mensalidades ('Sim'/'Não'). Origem: stg_mvprd__itmens_contrato.indicador_lancamento_geracao."
+      - name: indicador_lancamento_manual
+        description: "Indica se a receita foi incluída manualmente ('Sim'/'Não'). Origem: stg_mvprd__itmens_contrato.indicador_lancamento_manual."
+      - name: indicador_forca_contabilizacao
+        description: "Indica se força contabilização pelo faturamento em intercâmbio ('Sim'/'Não'). Origem: stg_mvprd__itmens_contrato.indicador_forca_contabilizacao."
+      - name: tipo_receita
+        description: "Tipo de receita associada ao item do contrato. Origem: stg_mvprd__itmens_contrato.tipo_receita."
+      - name: data_alteracao
+        description: "Data da inclusão/alteração do item de receita. Origem: stg_mvprd__itmens_contrato.data_alteracao."
       - name: carregado_em
         description: "Timestamp da carga Bronze. Origem: stg_mvprd__itmens_contrato.carregado_em."
       - name: sistema_origem

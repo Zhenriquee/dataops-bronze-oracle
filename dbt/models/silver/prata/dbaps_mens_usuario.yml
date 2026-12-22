@@ -16,15 +16,47 @@ models:
               config:
                 severity: error
       - name: codigo_mensalidade_contrato
-        description: "Código da mensalidade do contrato. Origem: stg_mvprd__mens_usuario.codigo_mensalidade_contrato."
+        description: "Código da mensalidade do contrato vinculada. Origem: stg_mvprd__mens_usuario.codigo_mensalidade_contrato."
+      - name: codigo_contrato
+        description: "Código do contrato do beneficiário. Origem: stg_mvprd__mens_usuario.codigo_contrato."
       - name: codigo_beneficiario
         description: "Código do beneficiário. Origem: stg_mvprd__mens_usuario.codigo_beneficiario."
+      - name: codigo_plano
+        description: "Código do plano vigente na mensalidade. Origem: stg_mvprd__mens_usuario.codigo_plano."
+      - name: codigo_empresa_cliente
+        description: "Código da empresa cliente vinculada ao beneficiário. Origem: stg_mvprd__mens_usuario.codigo_empresa_cliente."
+      - name: numero_carteira_beneficiario
+        description: "Código da carteira / matrícula alternativa do beneficiário. Origem: stg_mvprd__mens_usuario.numero_carteira_beneficiario."
       - name: nome_segurado
         description: "Nome do segurado na cobrança (PII). Origem: stg_mvprd__mens_usuario.nome_segurado."
         meta:
           lgpd: true
+      - name: numero_mes_competencia
+        description: "Mês de competência da mensalidade (MM). Origem: stg_mvprd__mens_usuario.numero_mes_competencia."
+      - name: numero_ano_competencia
+        description: "Ano de competência da mensalidade (AAAA). Origem: stg_mvprd__mens_usuario.numero_ano_competencia."
+      - name: data_vencimento
+        description: "Data de vencimento da mensalidade do beneficiário. Origem: stg_mvprd__mens_usuario.data_vencimento."
+      - name: data_nascimento
+        description: "Data de nascimento do beneficiário na cobrança (PII). Origem: stg_mvprd__mens_usuario.data_nascimento."
+        meta:
+          lgpd: true
+      - name: data_vigencia
+        description: "Data de vigência da mensalidade do beneficiário. Origem: stg_mvprd__mens_usuario.data_vigencia."
+      - name: data_inicio_cobertura
+        description: "Data de início de cobertura na competência. Origem: stg_mvprd__mens_usuario.data_inicio_cobertura."
       - name: numero_idade_execucao
         description: "Idade do beneficiário calculada na data de vencimento. Origem: stg_mvprd__mens_usuario.numero_idade_execucao."
+      - name: tipo_beneficiario
+        description: "Tipo de vínculo do beneficiário ('Titular', 'Dependente', 'Agregado'). Origem: stg_mvprd__mens_usuario.tipo_beneficiario."
+      - name: codigo_grupo_faixa_etaria
+        description: "Código do grupo de faixa etária aplicado na cobrança. Origem: stg_mvprd__mens_usuario.codigo_grupo_faixa_etaria."
+      - name: codigo_faixa_etaria
+        description: "Código da faixa etária do beneficiário na cobrança. Origem: stg_mvprd__mens_usuario.codigo_faixa_etaria."
+      - name: codigo_conta_receber
+        description: "Código da conta a receber vinculada no financeiro. Origem: stg_mvprd__mens_usuario.codigo_conta_receber."
+      - name: indicador_valor_mensalidade_cheia
+        description: "Indica se foi cobrada mensalidade cheia ou proporcional para controle de comissão ('Sim'/'Não'). Origem: stg_mvprd__mens_usuario.indicador_valor_mensalidade_cheia."
       - name: carregado_em
         description: "Timestamp da carga Bronze. Origem: stg_mvprd__mens_usuario.carregado_em."
       - name: sistema_origem

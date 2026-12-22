@@ -16,20 +16,74 @@ models:
               config:
                 severity: error
       - name: codigo_contrato
-        description: "Código do contrato. Origem: MENS_CONTRATO.CD_CONTRATO."
+        description: "Código do contrato vinculado à mensalidade. Origem: MENS_CONTRATO.CD_CONTRATO."
         tests:
           - not_null:
               config:
                 severity: error
+      - name: codigo_empresa_operadora
+        description: "Código da operadora/multi-empresa. Origem: MENS_CONTRATO.CD_MULTI_EMPRESA."
+      - name: numero_mes_competencia
+        description: "Mês de competência da mensalidade (MM). Origem: MENS_CONTRATO.NR_MES."
+      - name: numero_ano_competencia
+        description: "Ano de competência da mensalidade (AAAA). Origem: MENS_CONTRATO.NR_ANO."
       - name: data_emissao
-        description: "Data de emissão da mensalidade. Origem: MENS_CONTRATO.DT_EMISSAO."
+        description: "Data de emissão da mensalidade do contrato. Origem: MENS_CONTRATO.DT_EMISSAO."
         tests:
           - not_null:
               config:
                 severity: error
+      - name: data_competencia_emissao
+        description: "Primeiro dia do mês da data de emissão (TRUNC DT_EMISSAO). Derivado de: MENS_CONTRATO.DT_EMISSAO."
+      - name: data_vencimento
+        description: "Data de vencimento vigente da mensalidade. Origem: MENS_CONTRATO.DT_VENCIMENTO."
+      - name: data_vencimento_original
+        description: "Data de vencimento original da mensalidade antes de repactuações. Origem: MENS_CONTRATO.DT_VENCIMENTO_ORIGINAL."
+      - name: data_pagamento
+        description: "Data de pagamento/baixa da mensalidade. Origem: MENS_CONTRATO.DT_PAGAMENTO."
+      - name: data_cancelamento
+        description: "Data de cancelamento da mensalidade (nula quando ativa). Origem: MENS_CONTRATO.DT_CANCELAMENTO."
+      - name: data_contabilizacao
+        description: "Data de referência para contabilização das receitas na contabilidade. Origem: MENS_CONTRATO.DT_CONTABILIZACAO."
+      - name: data_inclusao
+        description: "Data de inclusão da mensalidade no sistema. Origem: MENS_CONTRATO.DT_INCLUSAO."
       - name: valor_mensalidade
-        description: "Valor total da mensalidade do contrato. Origem: MENS_CONTRATO.VL_MENSALIDADE."
+        description: "Valor total cobrado na mensalidade do contrato. Origem: MENS_CONTRATO.VL_MENSALIDADE."
+      - name: valor_pago
+        description: "Valor efetivamente pago da mensalidade. Origem: MENS_CONTRATO.VL_PAGO."
+      - name: valor_despesas
+        description: "Valor de despesas associadas à mensalidade. Origem: MENS_CONTRATO.VL_DESPESAS."
+      - name: valor_acrescimo
+        description: "Valor de juros, multa e encargos do título. Origem: MENS_CONTRATO.VL_ACRESCIMO."
+      - name: valor_desconto
+        description: "Valor de descontos/tarifas aplicados ao título. Origem: MENS_CONTRATO.VL_DESCONTO."
+      - name: valor_abatimento
+        description: "Valor de abatimento concedido no título. Origem: MENS_CONTRATO.VL_ABATIMENTO."
+      - name: codigo_processo_cobranca
+        description: "Código do lote de processo de cobrança (FK para DBAPS.PROCESS_CB). Origem: MENS_CONTRATO.CD_PROCESS_CB."
+      - name: codigo_conta_receber
+        description: "Código do título de contas a receber no financeiro (FK para DBAMV.CON_REC). Origem: MENS_CONTRATO.CD_CON_REC."
+      - name: codigo_boleto
+        description: "Código agrupador do boleto (FK para DBAPS.BOLETO). Origem: MENS_CONTRATO.CD_BOLETO."
+      - name: codigo_nota_fiscal
+        description: "Código da nota fiscal vinculada no MVSaúde. Origem: MENS_CONTRATO.CD_NOTA_FISCAL."
+      - name: tipo_receita
+        description: "Tipo da receita (M-Mensalidade, O-Outras, C-Cancelada, D-Demais). Origem: MENS_CONTRATO.TP_RECEITA."
+      - name: tipo_quitacao
+        description: "Tipo de quitação da mensalidade (V-Previsto, C-Comprometido, P-Parcial, Q-Quitado). Origem: MENS_CONTRATO.TP_QUITACAO."
+      - name: tipo_cobranca
+        description: "Modalidade de cobrança (B-Boleto, C-Carnê, D-Débito Automático). Origem: MENS_CONTRATO.TP_COBRANCA."
+      - name: indicador_emitido
+        description: "Indica se o documento/boleto foi emitido ('Sim'/'Não'). Derivado de: MENS_CONTRATO.SN_EMITIDO."
+      - name: indicador_conciliada
+        description: "Indica se a mensalidade foi conciliada para comissionamento ('Sim'/'Não'). Derivado de: MENS_CONTRATO.SN_CONCILIADA."
+      - name: indicador_repactuacao
+        description: "Indica se a mensalidade faz parte de repactuação ('Sim'/'Não'). Derivado de: MENS_CONTRATO.SN_REPACTUACAO."
+      - name: flag_cancelada
+        description: "Flag técnica indicando mensalidade cancelada (1 quando DT_CANCELAMENTO preenchida, senão 0). Derivado de: MENS_CONTRATO.DT_CANCELAMENTO."
+      - name: flag_sem_cobranca_nem_pagamento
+        description: "Flag técnica indicando mensalidade sem processo de cobrança (CD_PROCESS_CB nulo) e sem pagamento (VL_PAGO = 0). Derivado de: MENS_CONTRATO.CD_PROCESS_CB e VL_PAGO."
       - name: carregado_em
-        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+        description: "Timestamp da carga na camada Bronze. Origem: MENS_CONTRATO.CARREGADO_EM."
       - name: sistema_origem
-        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."
+        description: "Sistema de origem do registro (MVPRD). Origem: MENS_CONTRATO.SISTEMA_ORIGEM."

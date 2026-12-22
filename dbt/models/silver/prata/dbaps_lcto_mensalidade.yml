@@ -16,11 +16,37 @@ models:
               config:
                 severity: error
       - name: descricao_lancamento_mensalidade
-        description: "Descrição padronizada do lançamento. Origem: stg_mvprd__lcto_mensalidade.descricao_lancamento_mensalidade."
+        description: "Descrição padronizada do lançamento de mensalidade. Origem: stg_mvprd__lcto_mensalidade.descricao_lancamento_mensalidade."
       - name: codigo_tipo_operacao
         description: "Código da operação ('C' Crédito / 'D' Débito). Origem: stg_mvprd__lcto_mensalidade.codigo_tipo_operacao."
       - name: tipo_operacao
         description: "Descrição decodificada da operação ('Crédito'/'Débito'). Origem: stg_mvprd__lcto_mensalidade.tipo_operacao."
+      - name: codigo_tipo_lancamento_mensalidade
+        description: "Tipo de receita do lançamento (ME-Mensalidade, CP-Coparticipação, JR-Juros, ML-Multa, PR-Produto). Origem: stg_mvprd__lcto_mensalidade.codigo_tipo_lancamento_mensalidade."
+      - name: tipo_receita_lancamento
+        description: "Define a origem/modelo da receita (UNIMED ou SOUL). Origem: stg_mvprd__lcto_mensalidade.tipo_receita_lancamento."
+      - name: indicador_lancamento_por_beneficiario
+        description: "Indica se a receita é lançada por beneficiário ou por contrato ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_lancamento_por_beneficiario."
+      - name: indicador_contabiliza
+        description: "Indica se o lançamento utiliza beneficiário na contabilização ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_contabiliza."
+      - name: indicador_prorata
+        description: "Indica se haverá cálculo de risco pró-rata para a receita ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_prorata."
+      - name: indicador_incide_prorata
+        description: "Indica se o cálculo do pró-rata incide sobre este item ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_incide_prorata."
+      - name: indicador_permite_lancamento_manual
+        description: "Indica se permite lançamento manual ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_permite_lancamento_manual."
+      - name: indicador_estorno_receita
+        description: "Indica se o item representa um estorno de receita ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_estorno_receita."
+      - name: indicador_devolucao_credito
+        description: "Indica se o item é usado no crédito de devolução ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_devolucao_credito."
+      - name: indicador_envia_rpc
+        description: "Indica se o lançamento é enviado no RPC ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.indicador_envia_rpc."
+      - name: codigo_item_despesa
+        description: "Código do item de despesa associado. Origem: stg_mvprd__lcto_mensalidade.codigo_item_despesa."
+      - name: codigo_agrupamento
+        description: "Código agrupador para remessa e 2ª via de boleto. Origem: stg_mvprd__lcto_mensalidade.codigo_agrupamento."
+      - name: data_inativacao
+        description: "Data em que o tipo de lançamento foi inativado. Origem: stg_mvprd__lcto_mensalidade.data_inativacao."
       - name: status_ativo
         description: "Indica se o lançamento está ativo ('Sim'/'Não'). Origem: stg_mvprd__lcto_mensalidade.status_ativo."
       - name: carregado_em

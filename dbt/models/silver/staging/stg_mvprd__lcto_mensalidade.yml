@@ -16,12 +16,40 @@ models:
               config:
                 severity: error
       - name: descricao_lancamento_mensalidade
-        description: "Descrição padronizada do lançamento. Origem: LCTO_MENSALIDADE.DS_LCTO_MENSALIDADE."
+        description: "Descrição padronizada do lançamento de mensalidade. Origem: LCTO_MENSALIDADE.DS_LCTO_MENSALIDADE."
       - name: codigo_tipo_operacao
         description: "Código da operação contábil ('C' Crédito / 'D' Débito). Origem: LCTO_MENSALIDADE.TP_OPERACAO."
       - name: tipo_operacao
-        description: "Descrição da operação contábil ('Crédito'/'Débito'). Derivado de: LCTO_MENSALIDADE.TP_OPERACAO."
+        description: "Descrição decodificada da operação contábil ('Crédito'/'Débito'). Derivado de: LCTO_MENSALIDADE.TP_OPERACAO."
+      - name: codigo_tipo_lancamento_mensalidade
+        description: "Tipo de receita do lançamento (ME-Mensalidade, CP-Coparticipação, JR-Juros, ML-Multa, PR-Produto). Origem: LCTO_MENSALIDADE.TP_LCTO_MENSALIDADE."
+      - name: tipo_receita_lancamento
+        description: "Define a origem/modelo da receita (UNIMED ou SOUL). Origem: LCTO_MENSALIDADE.TP_RECEITA."
+      - name: indicador_lancamento_por_beneficiario
+        description: "Indica se a receita é lançada por beneficiário ou por contrato ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_QTD."
+      - name: indicador_contabiliza
+        description: "Indica se o lançamento utiliza beneficiário na contabilização ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_CONTABILIZA."
+      - name: indicador_prorata
+        description: "Indica se haverá cálculo de risco pró-rata para a receita ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_PRORATA."
+      - name: indicador_incide_prorata
+        description: "Indica se o cálculo do pró-rata incide sobre este item de receita ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_INCIDE_PRORATA."
+      - name: indicador_permite_lancamento_manual
+        description: "Indica se o lançamento permite inclusão manual ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_PERMITE_LANC_MANUAL."
+      - name: indicador_estorno_receita
+        description: "Indica se o item representa um estorno de receita ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_ESTORNO_RECEITA."
+      - name: indicador_devolucao_credito
+        description: "Indica se o item é utilizado no cálculo de crédito de devolução ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_DEVOLUCAO_CREDITO."
+      - name: indicador_envia_rpc
+        description: "Indica se o lançamento é enviado no arquivo RPC ('Sim'/'Não'). Derivado de: LCTO_MENSALIDADE.SN_ENVIA_RPC."
+      - name: codigo_item_despesa
+        description: "Código do item de despesa associado (FK para DBAPS.ITEM_DESPESA). Origem: LCTO_MENSALIDADE.CD_ITEM_DESPESA."
+      - name: codigo_agrupamento
+        description: "Código utilizado para agrupar itens de receita em remessas e 2ª via de boleto. Origem: LCTO_MENSALIDADE.CD_AGRUPAMENTO."
+      - name: data_inativacao
+        description: "Data em que o tipo de lançamento foi inativado. Origem: LCTO_MENSALIDADE.DT_INATIVACAO."
+      - name: status_ativo
+        description: "Indica se o lançamento está ativo ('Sim' quando DT_INATIVACAO é nula, senão 'Não'). Derivado de: LCTO_MENSALIDADE.DT_INATIVACAO."
       - name: carregado_em
-        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+        description: "Timestamp da carga na camada Bronze. Origem: LCTO_MENSALIDADE.CARREGADO_EM."
       - name: sistema_origem
-        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."
+        description: "Sistema de origem do registro (MVPRD). Origem: LCTO_MENSALIDADE.SISTEMA_ORIGEM."

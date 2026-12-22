@@ -13,20 +13,42 @@ models:
               config:
                 severity: error
       - name: codigo_lancamento_mensalidade
-        description: "Código do tipo de lançamento. Origem: ITMENS_CONTRATO.CD_LCTO_MENSALIDADE."
+        description: "Código do tipo de lançamento de mensalidade (FK para DBAPS.LCTO_MENSALIDADE). Origem: ITMENS_CONTRATO.CD_LCTO_MENSALIDADE."
         tests:
           - not_null:
               config:
                 severity: error
       - name: codigo_lancamento_recebimento
-        description: "Código bruto de lançamento de recebimento ('S'/'N'). Origem: ITMENS_CONTRATO.SN_LCTO_RECEBIMENTO."
+        description: "Código bruto indicando lançamento de recebimento manual ('S'/'N'). Origem: ITMENS_CONTRATO.SN_LCTO_RECEBIMENTO."
         tests:
           - not_null:
               config:
                 severity: error
+      - name: indicador_lancamento_recebimento
+        description: "Descrição decodificada de lançamento de recebimento manual ('Sim'/'Não'). Derivado de: ITMENS_CONTRATO.SN_LCTO_RECEBIMENTO."
+      - name: codigo_plano
+        description: "Código do plano associado ao item de receita do contrato. Origem: ITMENS_CONTRATO.CD_PLANO."
       - name: valor_lancamento
         description: "Valor do lançamento no contrato. Origem: ITMENS_CONTRATO.VL_LANCAMENTO."
+      - name: quantidade_lancamento
+        description: "Quantidade associada ao item de lançamento. Origem: ITMENS_CONTRATO.QT_LANCAMENTO."
+      - name: valor_receita
+        description: "Valor reconhecido de receita do item no mês. Origem: ITMENS_CONTRATO.VL_RECEITA."
+      - name: valor_faturamento_antecipado
+        description: "Valor de faturamento antecipado do item. Origem: ITMENS_CONTRATO.VL_FATURAMENTO_ANTECIPADO."
+      - name: valor_prorata
+        description: "Valor pró-rata calculado para o item. Origem: ITMENS_CONTRATO.VL_PRORATA."
+      - name: indicador_lancamento_geracao
+        description: "Indica se o lançamento foi realizado na geração automática de mensalidades ('Sim'/'Não'). Derivado de: ITMENS_CONTRATO.SN_LCTO_GERACAO."
+      - name: indicador_lancamento_manual
+        description: "Indica se a receita foi incluída manualmente ('Sim'/'Não'). Derivado de: ITMENS_CONTRATO.SN_MANUAL."
+      - name: indicador_forca_contabilizacao
+        description: "Indica se contabiliza pelo faturamento mesmo em fatura de intercâmbio ('Sim'/'Não'). Derivado de: ITMENS_CONTRATO.SN_FORCA_CONTABILIZACAO."
+      - name: tipo_receita
+        description: "Tipo de receita associada ao item do contrato. Origem: ITMENS_CONTRATO.TP_RECEITA."
+      - name: data_alteracao
+        description: "Data da inclusão/alteração do item de receita. Origem: ITMENS_CONTRATO.DT_ALTERACAO."
       - name: carregado_em
-        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+        description: "Timestamp da carga na camada Bronze. Origem: ITMENS_CONTRATO.CARREGADO_EM."
       - name: sistema_origem
-        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."
+        description: "Sistema de origem do registro (MVPRD). Origem: ITMENS_CONTRATO.SISTEMA_ORIGEM."

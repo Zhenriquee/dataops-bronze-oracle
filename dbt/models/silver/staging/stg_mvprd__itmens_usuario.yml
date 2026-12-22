@@ -13,14 +13,30 @@ models:
               config:
                 severity: error
       - name: codigo_lancamento_mensalidade
-        description: "Código do tipo de lançamento. Origem: ITMENS_USUARIO.CD_LCTO_MENSALIDADE."
+        description: "Código do tipo de lançamento de mensalidade (FK para DBAPS.LCTO_MENSALIDADE). Origem: ITMENS_USUARIO.CD_LCTO_MENSALIDADE."
         tests:
           - not_null:
               config:
                 severity: error
       - name: valor_lancamento
-        description: "Valor do lançamento no beneficiário. Origem: ITMENS_USUARIO.VL_LANCAMENTO."
+        description: "Valor do lançamento no item da mensalidade do beneficiário. Origem: ITMENS_USUARIO.VL_LANCAMENTO."
+      - name: valor_receita
+        description: "Valor reconhecido de receita do item. Origem: ITMENS_USUARIO.VL_RECEITA."
+      - name: valor_faturamento_antecipado
+        description: "Valor de faturamento antecipado do item. Origem: ITMENS_USUARIO.VL_FATURAMENTO_ANTECIPADO."
+      - name: valor_prorata
+        description: "Valor pró-rata do item. Origem: ITMENS_USUARIO.VL_PRORATA."
+      - name: valor_mensalidade_original
+        description: "Valor original do item de receita da mensalidade. Origem: ITMENS_USUARIO.VL_MENSALIDADE_ORIGINAL."
+      - name: indicador_lancamento_manual
+        description: "Indica se o lançamento foi incluído manualmente ('Sim'/'Não'). Derivado de: ITMENS_USUARIO.SN_LCTO_MANUAL."
+      - name: indicador_lancamento_geracao
+        description: "Indica se o lançamento foi realizado na geração automática de mensalidades ('Sim'/'Não'). Derivado de: ITMENS_USUARIO.SN_LCTO_GERACAO."
+      - name: indicador_pago
+        description: "Indica se o valor do lançamento já foi pago ('Sim'/'Não'). Derivado de: ITMENS_USUARIO.SN_PAGO."
+      - name: data_alteracao
+        description: "Data da inclusão/alteração do item de receita. Origem: ITMENS_USUARIO.DT_ALTERACAO."
       - name: carregado_em
-        description: "Timestamp da carga Bronze. Origem: CARREGADO_EM."
+        description: "Timestamp da carga na camada Bronze. Origem: ITMENS_USUARIO.CARREGADO_EM."
       - name: sistema_origem
-        description: "Sistema de origem. Origem: SISTEMA_ORIGEM."
+        description: "Sistema de origem do registro (MVPRD). Origem: ITMENS_USUARIO.SISTEMA_ORIGEM."

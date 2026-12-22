@@ -20,6 +20,22 @@ models:
                 severity: error
       - name: valor_lancamento
         description: "Valor do lançamento no beneficiário. Origem: stg_mvprd__itmens_usuario.valor_lancamento."
+      - name: valor_receita
+        description: "Valor reconhecido de receita do item. Origem: stg_mvprd__itmens_usuario.valor_receita."
+      - name: valor_faturamento_antecipado
+        description: "Valor de faturamento antecipado do item. Origem: stg_mvprd__itmens_usuario.valor_faturamento_antecipado."
+      - name: valor_prorata
+        description: "Valor pró-rata do item. Origem: stg_mvprd__itmens_usuario.valor_prorata."
+      - name: valor_mensalidade_original
+        description: "Valor original do item de receita da mensalidade. Origem: stg_mvprd__itmens_usuario.valor_mensalidade_original."
+      - name: indicador_lancamento_manual
+        description: "Indica se o lançamento foi incluído manualmente ('Sim'/'Não'). Origem: stg_mvprd__itmens_usuario.indicador_lancamento_manual."
+      - name: indicador_lancamento_geracao
+        description: "Indica se foi realizado na geração automática de mensalidades ('Sim'/'Não'). Origem: stg_mvprd__itmens_usuario.indicador_lancamento_geracao."
+      - name: indicador_pago
+        description: "Indica se o valor do lançamento já foi pago ('Sim'/'Não'). Origem: stg_mvprd__itmens_usuario.indicador_pago."
+      - name: data_alteracao
+        description: "Data da inclusão/alteração do item de receita. Origem: stg_mvprd__itmens_usuario.data_alteracao."
       - name: carregado_em
         description: "Timestamp da carga Bronze. Origem: stg_mvprd__itmens_usuario.carregado_em."
       - name: sistema_origem
