@@ -1,4 +1,4 @@
-"""Estratégia Fato: extração incremental com lookback, fatiamento e MERGE opcional por PK."""
+"""Estratégia Fato: extração incremental com lookback, fatiamento (DATE/YYYYMM) e MERGE/DELETE+INSERT."""
 
 from __future__ import annotations
 
@@ -27,6 +27,30 @@ def build_time_windows(
         next_cursor = min(cursor + delta, window_end)
         windows.append((cursor, next_cursor))
         cursor = next_cursor
+
+    return windows
+
+
+def build_month_windows(window_start: datetime, window_end: datetime) -> list[tuple[str, str]]:
+    """Fatia o intervalo em competências mensais exatas ('YYYYMM', 'YYYYMM_prox')."""
+    if window_end <= window_start:
+        return []
+
+    windows: list[tuple[str, str]] = []
+    year, month = window_start.year, window_start.month
+    end_ym = window_end.strftime("%Y%m")
+
+    while True:
+        cur_ym = f"{year:04d}{month:02d}"
+        if month == 12:
+            nxt_year, nxt_month = year + 1, 1
+        else:
+            nxt_year, nxt_month = year, month + 1
+        nxt_ym = f"{nxt_year:04d}{nxt_month:02d}"
+        windows.append((cur_ym, nxt_ym))
+        if cur_ym >= end_ym:
+            break
+        year, month = nxt_year, nxt_month
 
     return windows
 
@@ -65,6 +89,8 @@ class FatoStrategy(ExtractionStrategy):
         chunk_days = int(config.get("janela_chunk_dias", 1))
         batch_size = int(config.get("batch_size", 10000))
         pk_cols = [c.strip().upper() for c in (config.get("primary_key") or [])]
+        formato_janela = str(config.get("formato_janela", "date")).strip().lower()
+        estrategia_escrita = str(config.get("estrategia_escrita", "auto")).strip().lower()
 
         dt_start_naive = data_interval_start.replace(tzinfo=None)
         dt_end_naive = data_interval_end.replace(tzinfo=None)
@@ -77,7 +103,10 @@ class FatoStrategy(ExtractionStrategy):
             floor_dt = datetime.fromisoformat(str(data_inicio_carga)).replace(tzinfo=None)
             effective_start = max(effective_start, floor_dt)
 
-        sub_windows = build_time_windows(effective_start, dt_end_naive, chunk_days=chunk_days)
+        if formato_janela == "yyyymm":
+            sub_windows: list[tuple[Any, Any]] = build_month_windows(effective_start, dt_end_naive)
+        else:
+            sub_windows = build_time_windows(effective_start, dt_end_naive, chunk_days=chunk_days)
 
         filtro_janela = config.get("filtro_janela_sql")
         if filtro_janela:
@@ -96,7 +125,19 @@ class FatoStrategy(ExtractionStrategy):
 
         for sub_start, sub_end in sub_windows:
             bind_params = {"dt_inicio": sub_start, "dt_fim": sub_end}
-            if pk_cols:
+            if estrategia_escrita == "delete_insert_janela":
+                rows_chunk, batches_chunk = self.execute_stream_delete_insert(
+                    src_conn=src_conn,
+                    dst_conn=dst_conn,
+                    select_sql=select_sql,
+                    bind_params=bind_params,
+                    delete_col=col_dt,
+                    sistema_origem=sistema,
+                    schema_destino=schema_destino,
+                    tabela_destino=tabela_destino,
+                    batch_size=batch_size,
+                )
+            elif estrategia_escrita == "merge" or (estrategia_escrita == "auto" and pk_cols):
                 rows_chunk, affected_chunk, batches_chunk = self.execute_stream_merge(
                     src_conn=src_conn,
                     dst_conn=dst_conn,

@@ -1,0 +1,44 @@
+id: "mvprd_dbaps_prestador"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_prestador"
+description: "Extração dimensional MVPRD.DBAPS.PRESTADOR -> DBCAU (LAKE_BRONZE.dbaps_prestador)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+tags: ["bronze", "mvprd", "dimensional", "despesa", "lgpd_pii"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "PRESTADOR"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_prestador"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_PRESTADOR"
+
+colunas:
+  - "CD_PRESTADOR"
+  - "CD_PRESTADOR_TEM"
+  - "NM_PRESTADOR"
+  - "NM_GUERRA"
+  - "NR_CPF_CGC"
+  - "DS_COD_CONSELHO"
+  - "DS_CONSELHO"
+  - "TP_SITUACAO"
+  - "CD_TIP_PRESTADOR"
+  - "TP_PRESTADOR"
+  - "CD_GRUPO_PRESTADOR"
+  - "CD_UNIMED"
+  - "CD_CONSELHO_PROFISSIONAL"
+  - "CD_CIDADE"
+  - "DS_CIDADE"
+  - "NM_UF"
+  - "NR_CEP"
+  - "DT_CADASTRO"
+  - "DT_INATIVACAO"

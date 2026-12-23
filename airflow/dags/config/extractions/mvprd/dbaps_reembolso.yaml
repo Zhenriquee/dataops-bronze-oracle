@@ -1,0 +1,47 @@
+id: "mvprd_dbaps_reembolso"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_reembolso"
+description: "Extração fato incremental MVPRD.DBAPS.REEMBOLSO (DT_INCLUSAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_reembolso)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 60
+tags: ["bronze", "mvprd", "fato", "despesa", "lgpd_pii"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "REEMBOLSO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_reembolso"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_REEMBOLSO"
+
+coluna_incremental: "DT_INCLUSAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 365
+janela_chunk_dias: 30
+
+colunas:
+  - "CD_REEMBOLSO"
+  - "DT_INCLUSAO"
+  - "DT_ATENDIMENTO"
+  - "CD_MATRICULA"
+  - "NR_CARTEIRA_BENEFICIARIO"
+  - "CD_PRESTADOR"
+  - "DS_CODIGO_CONSELHO"
+  - "DS_PRESTADOR"
+  - "TP_CARATER_ATENDIMENTO"
+  - "TP_INTERNACAO"
+  - "NR_GUIA"
+  - "CD_UNIMED_ORIGEM"
+  - "CD_UNIMED_EXECUTORA"
+  - "CD_CON_PAG"
+  - "CD_TIP_PRESTADOR"
+  - "CD_ESPECIALIDADE"

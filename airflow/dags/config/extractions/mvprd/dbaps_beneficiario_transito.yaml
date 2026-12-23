@@ -1,0 +1,43 @@
+id: "mvprd_dbaps_beneficiario_transito"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_beneficiario_transito"
+description: "Extração dimensional MVPRD.DBAPS.BENEFICIARIO_TRANSITO -> DBCAU (LAKE_BRONZE.dbaps_beneficiario_transito)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 45
+tags: ["bronze", "mvprd", "dimensional", "despesa", "lgpd_pii"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "BENEFICIARIO_TRANSITO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_beneficiario_transito"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_BENEFICIARIO_TRANSITO"
+
+colunas:
+  - "CD_BENEFICIARIO_TRANSITO"
+  - "CD_UNIMED"
+  - "NM_SEGURADO"
+  - "CD_MATRICULA"
+  - "NR_CPF"
+  - "CD_UF"
+  - "NM_CIDADE"
+  - "DT_ATENDIMENTO"
+  - "DT_ALTERACAO"
+  - "CD_PRESTADOR"
+  - "CD_PLANO"
+  - "DS_PLANO"
+  - "TP_SEXO"
+  - "DT_NASCIMENTO"
+  - "TP_ABRANGENCIA_GEOGRAFICA"
+  - "TP_BENEFICIARIO"
+  - "NR_IDADE"

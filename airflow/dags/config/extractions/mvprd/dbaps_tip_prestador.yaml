@@ -1,0 +1,34 @@
+id: "mvprd_dbaps_tip_prestador"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_tip_prestador"
+description: "Extração dimensional MVPRD.DBAPS.TIP_PRESTADOR -> DBCAU (LAKE_BRONZE.dbaps_tip_prestador)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+tags: ["bronze", "mvprd", "dimensional", "despesa"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "TIP_PRESTADOR"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_tip_prestador"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_TIP_PRESTADOR"
+
+colunas:
+  - "CD_TIP_PRESTADOR"
+  - "NM_PRESTADOR"
+  - "SN_RECEBE_DIRETO"
+  - "SN_AGENDA"
+  - "TP_TIP_PRESTADOR"
+  - "CD_PTU_TIPO_PRESTADOR"
+  - "SN_OBRIGA_CPFCNPJ"
+  - "TP_CONTABILIZA_VALOR"
+  - "CD_ATO"

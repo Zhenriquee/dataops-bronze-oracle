@@ -1,0 +1,40 @@
+id: "mvprd_dbaps_conta_hospitalar"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_conta_hospitalar"
+description: "Extração fato incremental MVPRD.DBAPS.CONTA_HOSPITALAR (DT_APRESENTACAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_conta_hospitalar)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 60
+tags: ["bronze", "mvprd", "fato", "despesa"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "CONTA_HOSPITALAR"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_conta_hospitalar"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_CONTA_HOSPITALAR"
+
+coluna_incremental: "DT_APRESENTACAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 365
+janela_chunk_dias: 30
+
+colunas:
+  - "CD_CONTA_HOSPITALAR"
+  - "CD_LOTE"
+  - "DT_APRESENTACAO"
+  - "DT_INTERNACAO"
+  - "DT_ALTA"
+  - "DT_ATENDIMENTO"
+  - "CD_PLANO"
+  - "CD_CONTRATO"
+  - "CD_MOTIVO"

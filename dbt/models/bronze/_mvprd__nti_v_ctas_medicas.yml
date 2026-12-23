@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: bronze_mvprd
+    description: "Tabelas da camada Bronze no Datalake (DBCAU) extraídas de MVPRD via Airflow."
+    schema: "{{ env_var('LAKE_BRONZE_USER', 'LAKE_BRONZE') }}"
+    tables:
+      - name: nti_v_ctas_medicas
+        description: "Cópia fiel incremental (DT_COMPETENCIA >= 202201, delete+insert mensal) de MVPRD.NTI.V_CTAS_MEDICAS no DBCAU."
+        loaded_at_field: carregado_em
+        freshness:
+          warn_after: { count: 24, period: hour }
+        columns:
+          - name: DT_COMPETENCIA
+            tests:
+              - not_null
+          - name: CD_CONTA_MEDICA
+            tests:
+              - not_null
+          - name: carregado_em
+            tests:
+              - not_null
+          - name: sistema_origem
+            tests:
+              - not_null

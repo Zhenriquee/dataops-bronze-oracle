@@ -62,6 +62,8 @@ class BronzeExtractionConfig(BaseModel):
     lookback_dias: int = 2
     lookback_horas: int = 0
     janela_chunk_dias: int = 1
+    formato_janela: Literal["date", "yyyymm"] = "date"
+    estrategia_escrita: Literal["auto", "merge", "append", "delete_insert_janela"] = "auto"
     filtro_janela_sql: str | None = None
     colunas: list[str] = Field(min_length=1)
 

@@ -1,0 +1,42 @@
+id: "mvprd_dbaps_itreembolso"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_itreembolso"
+description: "Extração fato incremental MVPRD.DBAPS.ITREEMBOLSO (via REEMBOLSO.DT_INCLUSAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_itreembolso)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 60
+tags: ["bronze", "mvprd", "fato", "despesa"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "ITREEMBOLSO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_itreembolso"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_REEMBOLSO"
+  - "CD_PROCEDIMENTO"
+  - "CD_ITREEMBOLSO"
+
+coluna_incremental: "DT_INCLUSAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 365
+janela_chunk_dias: 30
+filtro_janela_sql: "EXISTS (SELECT 1 FROM DBAPS.REEMBOLSO R WHERE R.CD_REEMBOLSO = T.CD_REEMBOLSO AND R.DT_INCLUSAO >= :dt_inicio AND R.DT_INCLUSAO < :dt_fim)"
+
+colunas:
+  - "CD_REEMBOLSO"
+  - "CD_ITREEMBOLSO"
+  - "CD_PROCEDIMENTO"
+  - "CD_VIA_ACESSO"
+  - "CD_ATI_MED"
+  - "DT_REALIZACAO"
+  - "QT_COBRADO"
+  - "VL_PROCEDIMENTO"

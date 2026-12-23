@@ -1,0 +1,45 @@
+id: "mvprd_dbaps_guia"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_guia"
+description: "Extração fato incremental MVPRD.DBAPS.GUIA (DT_EMISSAO >= 2022) -> DBCAU (LAKE_BRONZE.dbaps_guia)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 90
+tags: ["bronze", "mvprd", "fato", "despesa", "lgpd_pii"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "GUIA"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_guia"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "NR_GUIA"
+
+coluna_incremental: "DT_EMISSAO"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 365
+janela_chunk_dias: 15
+
+colunas:
+  - "NR_GUIA"
+  - "TP_GUIA"
+  - "CD_MATRICULA"
+  - "NR_CARTEIRA_BENEFICIARIO"
+  - "CD_PRESTADOR"
+  - "CD_PRESTADOR_EXECUTOR"
+  - "CD_PRESTADOR_SOLICITANTE"
+  - "CD_PRESTADOR_SOLICITADO"
+  - "NR_REG_CONSELHO_PROF_SOLIC"
+  - "NM_PROFISSIONAL_SOLICITANTE"
+  - "DT_EMISSAO"
+  - "DT_VENCIMENTO"
+  - "CD_ESPECIALIDADE"
+  - "CD_TIPO_ATENDIMENTO"

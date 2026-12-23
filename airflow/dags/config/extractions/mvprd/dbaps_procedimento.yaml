@@ -1,0 +1,38 @@
+id: "mvprd_dbaps_procedimento"
+enabled: true
+dag_id: "bronze_mvprd_dbaps_procedimento"
+description: "Extração dimensional MVPRD.DBAPS.PROCEDIMENTO -> DBCAU (LAKE_BRONZE.dbaps_procedimento)."
+schedule: "@daily"
+tipo_carga: "dimensional"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 60
+tags: ["bronze", "mvprd", "dimensional", "despesa"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "DBAPS"
+  tabela: "PROCEDIMENTO"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "dbaps_procedimento"
+  source_dbt: "bronze_mvprd"
+
+primary_key:
+  - "CD_PROCEDIMENTO"
+
+colunas:
+  - "CD_PROCEDIMENTO"
+  - "CD_GRUPO_PROCEDIMENTO"
+  - "CD_GRU_CARENCIA"
+  - "CD_GRU_DIREITO"
+  - "DS_PROCEDIMENTO"
+  - "TP_SEXO"
+  - "TP_GUIA"
+  - "TP_NATUREZA"
+  - "CD_ITEM_DESPESA"
+  - "DT_INATIVACAO"
+  - "TP_TABELA"
+  - "TP_ATO"

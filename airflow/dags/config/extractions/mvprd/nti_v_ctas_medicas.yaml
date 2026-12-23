@@ -1,0 +1,59 @@
+id: "mvprd_nti_v_ctas_medicas"
+enabled: true
+dag_id: "bronze_mvprd_nti_v_ctas_medicas"
+description: "Extração fato incremental MVPRD.NTI.V_CTAS_MEDICAS (DT_COMPETENCIA >= 202201, delete+insert mensal) -> DBCAU (LAKE_BRONZE.nti_v_ctas_medicas)."
+schedule: "@daily"
+tipo_carga: "fato"
+batch_size: 10000
+pool: "erp_mvprd_ro_pool"
+execution_timeout_minutes: 120
+tags: ["bronze", "mvprd", "fato", "despesa", "lgpd_sensivel"]
+
+origem:
+  sistema: "MVPRD"
+  schema: "NTI"
+  tabela: "V_CTAS_MEDICAS"
+
+destino:
+  banco: "DBCAU"
+  schema_env: "DBT_ORACLE_SCHEMA"
+  tabela: "nti_v_ctas_medicas"
+  source_dbt: "bronze_mvprd"
+
+coluna_incremental: "DT_COMPETENCIA"
+data_inicio_carga: "2022-01-01"
+lookback_dias: 365
+formato_janela: "yyyymm"
+estrategia_escrita: "delete_insert_janela"
+
+colunas:
+  - "DT_COMPETENCIA"
+  - "CD_MATRICULA"
+  - "NR_CARTEIRA_BENEFICIARIO"
+  - "CD_PRESTADOR_PRINCIPAL"
+  - "CD_PRESTADOR_SOLICITANTE"
+  - "CD_PRESTADOR"
+  - "CD_PRESTADOR_PAGAMENTO"
+  - "CD_CONTA_MEDICA"
+  - "TP_CONTA_HOSPITALAR"
+  - "CD_LOTE"
+  - "TP_PAGAMENTO"
+  - "CD_PROCEDIMENTO"
+  - "CD_VIA_ACESSO"
+  - "CD_ATIVIDADE_MEDICA"
+  - "TP_CARATER_ATENDIMENTO"
+  - "DT_REALIZADO"
+  - "NR_GUIA"
+  - "CD_UNIMED_ORIGEM"
+  - "CD_UNIMED_EXECUTORA"
+  - "CD_PLANO_EXECUCAO"
+  - "QT_PAGO"
+  - "VL_TOTAL_PAGO_ORIGINAL"
+  - "VL_TOTAL_ADIC_PAGO_ORIGINAL"
+  - "CD_CID"
+  - "CD_MOTIVO_ITCONTA"
+  - "CD_MOTIVO_EQUIPE"
+  - "TP_FATURA"
+  - "SN_REFATURAR"
+  - "TP_PAGCOB"
+  - "TP_ORIGEM"

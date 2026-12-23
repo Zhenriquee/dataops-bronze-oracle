@@ -380,3 +380,65 @@ class ExtractionStrategy(ABC):
                 self._drop_table_if_exists(dst_cur, schema_destino, stg_table)
 
         return rows_read, rows_affected, batches
+
+    def execute_stream_delete_insert(
+        self,
+        src_conn: Any,
+        dst_conn: Any,
+        select_sql: str,
+        bind_params: dict[str, Any],
+        delete_col: str,
+        sistema_origem: str,
+        schema_destino: str,
+        tabela_destino: str,
+        batch_size: int,
+    ) -> tuple[int, int]:
+        """Remove a janela no destino DBCAU e insere os dados lidos em READ ONLY da origem."""
+        validated_sql = validate_readonly_sql(select_sql)
+        col_del = delete_col.strip().upper()
+        total_rows = 0
+        batches = 0
+
+        with src_conn.cursor() as src_cur, dst_conn.cursor() as dst_cur:
+            src_conn.rollback()
+            src_cur.execute("SET TRANSACTION READ ONLY")
+            src_cur.arraysize = batch_size
+            src_cur.execute(validated_sql, bind_params)
+
+            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
+            _ensure_pk_index(dst_cur, schema_destino, tabela_destino, [col_del])
+
+            dst_cur.execute(
+                f"DELETE FROM {schema_destino}.{tabela_destino} "
+                f"WHERE {col_del} >= :dt_inicio AND {col_del} < :dt_fim",
+                bind_params,
+            )
+
+            col_names = [d.name.upper() for d in src_cur.description]
+            input_sizes = build_input_sizes(src_cur.description)
+            placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
+            idx_sys = len(col_names) + 1
+            insert_sql = (
+                f"INSERT INTO {schema_destino}.{tabela_destino} "
+                f"({', '.join(col_names)}, CARREGADO_EM, SISTEMA_ORIGEM) "
+                f"VALUES ({placeholders}, SYSTIMESTAMP, :{idx_sys})"
+            )
+
+            while True:
+                rows = src_cur.fetchmany(batch_size)
+                if not rows:
+                    break
+
+                payload = [(*row, sistema_origem) for row in rows]
+                if input_sizes:
+                    dst_cur.setinputsizes(*input_sizes)
+                dst_cur.executemany(insert_sql, payload)
+                total_rows += len(payload)
+                batches += 1
+
+                del rows, payload
+                gc.collect()
+
+            dst_conn.commit()
+
+        return total_rows, batches
