@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_mvprd__procedimento
+    config:
+      tags: ['dominio_procedimentos_saude']
+    description: "Staging da tabela DBAPS.PROCEDIMENTO (catálogo de procedimentos, materiais, medicamentos e diárias)."
+    columns:
+      - name: codigo_procedimento
+        description: "Código único do procedimento (TUSS/AMB/interno). Origem: PROCEDIMENTO.CD_PROCEDIMENTO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_grupo_procedimento
+        description: "Código do grupo de procedimento (FK para DBAPS.GRUPO_PROCEDIMENTO). Origem: PROCEDIMENTO.CD_GRUPO_PROCEDIMENTO."
+      - name: codigo_grupo_carencia
+        description: "Código do grupo de carência associado. Origem: PROCEDIMENTO.CD_GRU_CARENCIA."
+      - name: codigo_grupo_direito
+        description: "Código do grupo de direito associado. Origem: PROCEDIMENTO.CD_GRU_DIREITO."
+      - name: descricao_procedimento
+        description: "Descrição do procedimento. Origem: PROCEDIMENTO.DS_PROCEDIMENTO."
+      - name: descricao_sexo_permitido
+        description: "Sexo permitido para execução do procedimento ('Masculino'/'Feminino'/'Ambos'). Derivado de: PROCEDIMENTO.TP_SEXO."
+      - name: codigo_tipo_guia
+        description: "Tipo de guia associada ao procedimento. Origem: PROCEDIMENTO.TP_GUIA."
+      - name: codigo_natureza_procedimento
+        description: "Código da natureza do procedimento (1-Procedimento, 2-Consulta, 9..12-Diária, 13..18-Taxa). Origem: PROCEDIMENTO.TP_NATUREZA."
+      - name: codigo_item_despesa
+        description: "Código do item de despesa associado. Origem: PROCEDIMENTO.CD_ITEM_DESPESA."
+      - name: data_inativacao
+        description: "Data de inativação do procedimento. Origem: PROCEDIMENTO.DT_INATIVACAO."
+      - name: status_ativo
+        description: "Indica se o procedimento está ativo ('Sim'/'Não'). Derivado de: PROCEDIMENTO.DT_INATIVACAO."
+      - name: codigo_tipo_tabela
+        description: "Tipo da tabela de referência (0-Rol Unimed, 1-Serviços Hospitalares/Taxas). Origem: PROCEDIMENTO.TP_TABELA."
+      - name: codigo_tipo_ato
+        description: "Tipo do ato (1-Cooperativo principal, 2-Cooperativo acessório, 3-Não cooperativo). Origem: PROCEDIMENTO.TP_ATO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: PROCEDIMENTO.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: PROCEDIMENTO.SISTEMA_ORIGEM."

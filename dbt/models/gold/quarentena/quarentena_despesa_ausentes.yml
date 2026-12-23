@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: quarentena_despesa_ausentes
+    config:
+      tags: ['camada_ouro', 'quarentena', 'mart_despesa']
+    description: "Zona de quarentena da camada Ouro com contas médicas e reembolsos presentes na Prata que não entraram na fato_despesa e suas justificativas."
+    columns:
+      - name: sk_beneficiario
+        description: "Chave substituta do beneficiário (ou '-1' quando ausente). Derivado de: dim_beneficiario."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: data_competencia
+        description: "Primeiro dia do mês de competência da conta/reembolso. Origem: nti_v_ctas_medicas / dbaps_reembolso."
+      - name: codigo_periodo
+        description: "Competência no formato YYYYMM. Origem: nti_v_ctas_medicas / dbaps_reembolso."
+      - name: origem_despesa
+        description: "Origem do registro ('PRODUCAO MEDICA' ou 'REEMBOLSO'). Derivado de: regra de consolidação."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_atendimento
+        description: "Código da conta médica ou do reembolso. Origem: nti_v_ctas_medicas.codigo_conta_medica / dbaps_reembolso.codigo_reembolso."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_beneficiario
+        description: "Código do beneficiário. Origem: nti_v_ctas_medicas / dbaps_reembolso."
+      - name: codigo_lote
+        description: "Código do lote de faturamento. Origem: nti_v_ctas_medicas.codigo_lote."
+      - name: numero_guia
+        description: "Número da guia vinculada. Origem: nti_v_ctas_medicas / dbaps_reembolso."
+      - name: valor_total_origem
+        description: "Valor total original da conta médica antes da filtragem. Origem: nti_v_ctas_medicas.valor_total_pago_original."
+      - name: codigo_motivo_quarentena
+        description: "Código padronizado do motivo da ausência na fato_despesa. Derivado de: regras int_despesa_base e fato_despesa."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: justificativa_ausencia
+        description: "Descrição detalhada em português do motivo da ausência na fato_despesa. Derivado de: regras int_despesa_base e fato_despesa."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: origem_regra
+        description: "Identificação das regras que filtraram o registro. Derivado de: metadado técnico de quarentena."
+      - name: carregado_em
+        description: "Timestamp de geração na quarentena. Derivado de: SYSTIMESTAMP."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: nti_v_ctas_medicas / dbaps_reembolso."
+        tests:
+          - not_null:
+              config:
+                severity: error

@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_mvprd__itconta_hospitalar
+    config:
+      tags: ['dominio_contas_medicas_despesa']
+    description: "Staging da tabela DBAPS.ITCONTA_HOSPITALAR (itens de contas hospitalares)."
+    columns:
+      - name: codigo_conta_hospitalar
+        description: "Código da conta hospitalar pai. Origem: ITCONTA_HOSPITALAR.CD_CONTA_HOSPITALAR."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lancamento
+        description: "Código sequencial do lançamento na conta hospitalar. Origem: ITCONTA_HOSPITALAR.CD_LANCAMENTO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_procedimento
+        description: "Código do procedimento/diária/taxa lançado na conta hospitalar. Origem: ITCONTA_HOSPITALAR.CD_PROCEDIMENTO."
+      - name: data_lancamento
+        description: "Data do lançamento do item na conta hospitalar. Origem: ITCONTA_HOSPITALAR.DT_LANCAMENTO."
+      - name: codigo_prestador
+        description: "Código do prestador executor do item. Origem: ITCONTA_HOSPITALAR.CD_PRESTADOR."
+      - name: codigo_motivo_glosa
+        description: "Código do motivo de glosa do item hospitalar. Origem: ITCONTA_HOSPITALAR.CD_MOTIVO."
+      - name: quantidade_cobrada
+        description: "Quantidade cobrada no item hospitalar. Origem: ITCONTA_HOSPITALAR.QT_COBRADO."
+      - name: quantidade_paga
+        description: "Quantidade paga no item hospitalar. Origem: ITCONTA_HOSPITALAR.QT_PAGA."
+      - name: valor_pago
+        description: "Valor pago no item hospitalar. Origem: ITCONTA_HOSPITALAR.VL_PAGO."
+      - name: codigo_situacao_item
+        description: "Situação de auditoria do item (NA-Não Auditada, GA-Glosa Admin., GT-Glosa Técnica). Origem: ITCONTA_HOSPITALAR.TP_SITUACAO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: ITCONTA_HOSPITALAR.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: ITCONTA_HOSPITALAR.SISTEMA_ORIGEM."

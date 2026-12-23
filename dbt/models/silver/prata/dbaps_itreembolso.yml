@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: dbaps_itreembolso
+    config:
+      tags: ['dominio_contas_medicas_despesa']
+    description: "Tabela Prata de itens de reembolso (DBAPS.ITREEMBOLSO)."
+    columns:
+      - name: codigo_reembolso
+        description: "Código do reembolso pai. Origem: stg_mvprd__itreembolso.codigo_reembolso."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_item_reembolso
+        description: "Código sequencial do item de reembolso. Origem: stg_mvprd__itreembolso.codigo_item_reembolso."
+      - name: codigo_procedimento
+        description: "Código do procedimento reembolsado. Origem: stg_mvprd__itreembolso.codigo_procedimento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_via_acesso
+        description: "Código da via de acesso cirúrgico. Origem: stg_mvprd__itreembolso.codigo_via_acesso."
+      - name: codigo_atividade_medica
+        description: "Código da atividade médica / grau de participação. Origem: stg_mvprd__itreembolso.codigo_atividade_medica."
+      - name: data_realizacao
+        description: "Data de realização do procedimento. Origem: stg_mvprd__itreembolso.data_realizacao."
+      - name: quantidade_cobrada
+        description: "Quantidade cobrada/paga no item. Origem: stg_mvprd__itreembolso.quantidade_cobrada."
+      - name: valor_procedimento
+        description: "Valor do procedimento reembolsado. Origem: stg_mvprd__itreembolso.valor_procedimento."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__itreembolso.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__itreembolso.sistema_origem."

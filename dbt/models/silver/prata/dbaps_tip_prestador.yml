@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dbaps_tip_prestador
+    config:
+      tags: ['dominio_rede_prestadores']
+    description: "Tabela Prata de tipos de prestador (DBAPS.TIP_PRESTADOR)."
+    columns:
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador. Origem: stg_mvprd__tip_prestador.codigo_tipo_prestador."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nome_tipo_prestador
+        description: "Descrição do tipo de prestador. Origem: stg_mvprd__tip_prestador.nome_tipo_prestador."
+      - name: indicador_recebe_direto
+        description: "Indica se recebe pagamento direto ('Sim'/'Não'). Origem: stg_mvprd__tip_prestador.indicador_recebe_direto."
+      - name: indicador_usa_agenda
+        description: "Indica se utiliza agendamento ('Sim'/'Não'). Origem: stg_mvprd__tip_prestador.indicador_usa_agenda."
+      - name: codigo_categoria_tipo_prestador
+        description: "Categoria do tipo de prestador. Origem: stg_mvprd__tip_prestador.codigo_categoria_tipo_prestador."
+      - name: codigo_ptu_tipo_prestador
+        description: "Código PTU do tipo de prestador. Origem: stg_mvprd__tip_prestador.codigo_ptu_tipo_prestador."
+      - name: indicador_obriga_cpf_cnpj
+        description: "Indica se obriga CPF/CNPJ ('Sim'/'Não'). Origem: stg_mvprd__tip_prestador.indicador_obriga_cpf_cnpj."
+      - name: tipo_contabiliza_valor
+        description: "Regra de contabilização de valor. Origem: stg_mvprd__tip_prestador.tipo_contabiliza_valor."
+      - name: codigo_ato_medico
+        description: "Tipo de ato médico. Origem: stg_mvprd__tip_prestador.codigo_ato_medico."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__tip_prestador.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__tip_prestador.sistema_origem."

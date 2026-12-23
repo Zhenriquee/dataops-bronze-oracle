@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_mvprd__conta_hospitalar
+    config:
+      tags: ['dominio_contas_medicas_despesa']
+    description: "Staging da tabela DBAPS.CONTA_HOSPITALAR (capas de contas hospitalares)."
+    columns:
+      - name: codigo_conta_hospitalar
+        description: "Código único da conta hospitalar. Origem: CONTA_HOSPITALAR.CD_CONTA_HOSPITALAR."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lote
+        description: "Código do lote de faturamento da conta hospitalar. Origem: CONTA_HOSPITALAR.CD_LOTE."
+      - name: data_apresentacao
+        description: "Data de apresentação da conta hospitalar. Origem: CONTA_HOSPITALAR.DT_APRESENTACAO."
+      - name: data_internacao
+        description: "Data de internação do paciente. Origem: CONTA_HOSPITALAR.DT_INTERNACAO."
+      - name: data_alta
+        description: "Data de alta hospitalar. Origem: CONTA_HOSPITALAR.DT_ALTA."
+      - name: data_atendimento
+        description: "Data do atendimento hospitalar. Origem: CONTA_HOSPITALAR.DT_ATENDIMENTO."
+      - name: codigo_plano
+        description: "Código do plano vinculado à conta hospitalar. Origem: CONTA_HOSPITALAR.CD_PLANO."
+      - name: codigo_contrato
+        description: "Código do contrato vinculado à conta hospitalar. Origem: CONTA_HOSPITALAR.CD_CONTRATO."
+      - name: codigo_motivo_glosa
+        description: "Código do motivo de glosa na capa da conta hospitalar. Origem: CONTA_HOSPITALAR.CD_MOTIVO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: CONTA_HOSPITALAR.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: CONTA_HOSPITALAR.SISTEMA_ORIGEM."

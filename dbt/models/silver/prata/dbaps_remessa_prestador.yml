@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: dbaps_remessa_prestador
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_sensivel']
+    description: "Tabela Prata de contas médicas ambulatoriais (DBAPS.REMESSA_PRESTADOR)."
+    columns:
+      - name: codigo_remessa
+        description: "Código único da remessa/conta ambulatorial. Origem: stg_mvprd__remessa_prestador.codigo_remessa."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_prestador
+        description: "Código do prestador. Origem: stg_mvprd__remessa_prestador.codigo_prestador."
+      - name: codigo_lote
+        description: "Código do lote da remessa. Origem: stg_mvprd__remessa_prestador.codigo_lote."
+      - name: data_apresentacao
+        description: "Data de apresentação da conta ambulatorial. Origem: stg_mvprd__remessa_prestador.data_apresentacao."
+      - name: codigo_situacao_remessa
+        description: "Situação da conta médica. Origem: stg_mvprd__remessa_prestador.codigo_situacao_remessa."
+      - name: numero_guia
+        description: "Número da guia vinculada. Origem: stg_mvprd__remessa_prestador.numero_guia."
+      - name: codigo_beneficiario
+        description: "Código do beneficiário. Origem: stg_mvprd__remessa_prestador.codigo_beneficiario."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário. Origem: stg_mvprd__remessa_prestador.numero_carteira_beneficiario."
+      - name: numero_carteira_beneficiario_log
+        description: "Log da carteira do beneficiário na conta médica. Origem: stg_mvprd__remessa_prestador.numero_carteira_beneficiario_log."
+      - name: codigo_prestador_solicitante
+        description: "Código do prestador solicitante. Origem: stg_mvprd__remessa_prestador.codigo_prestador_solicitante."
+      - name: codigo_cid
+        description: "Código CID-10 (dado sensível LGPD). Origem: stg_mvprd__remessa_prestador.codigo_cid."
+        meta:
+          lgpd_sensivel: true
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__remessa_prestador.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__remessa_prestador.sistema_origem."

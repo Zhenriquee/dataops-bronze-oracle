@@ -1,0 +1,20 @@
+dominio: "rede_prestadores"
+ativo: true
+owner: "dataops"
+descricao: "Camada Prata do domínio de rede credenciada e prestadores (PRESTADOR e TIP_PRESTADOR)."
+tags: ["silver", "prata", "mvprd", "dominio_rede_prestadores", "lgpd_pii"]
+pool: "dbcau_prata_pool"
+dbt_target: "dbcau_prata"
+dbt_threads: 2
+dbt_selector: "path:models/silver,tag:dominio_rede_prestadores"
+sources_bronze:
+  - "source:bronze_mvprd.dbaps_prestador"
+  - "source:bronze_mvprd.dbaps_tip_prestador"
+datasets_gatilho:
+  - "bronze://mvprd/dbaps_prestador"
+  - "bronze://mvprd/dbaps_tip_prestador"
+datasets_referencia: []
+dependencias_dominio: []
+agendamento_fallback: null
+execution_timeout_minutos: 30
+outlet_silver: "silver://rede_prestadores"

@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: stg_mvprd__reembolso
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_pii']
+    description: "Staging da tabela DBAPS.REEMBOLSO (capas de solicitações de reembolso)."
+    columns:
+      - name: codigo_reembolso
+        description: "Código único do reembolso. Origem: REEMBOLSO.CD_REEMBOLSO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: data_inclusao
+        description: "Data de inclusão do reembolso no sistema. Origem: REEMBOLSO.DT_INCLUSAO."
+      - name: data_competencia_inclusao
+        description: "Primeiro dia do mês de inclusão do reembolso. Derivado de: REEMBOLSO.DT_INCLUSAO."
+      - name: data_atendimento
+        description: "Data do atendimento reembolsado. Origem: REEMBOLSO.DT_ATENDIMENTO."
+      - name: codigo_beneficiario
+        description: "Código de matrícula do beneficiário. Origem: REEMBOLSO.CD_MATRICULA."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário. Origem: REEMBOLSO.NR_CARTEIRA_BENEFICIARIO."
+      - name: codigo_prestador
+        description: "Código do prestador no reembolso. Origem: REEMBOLSO.CD_PRESTADOR."
+      - name: codigo_conselho_solicitante
+        description: "Registro no conselho do profissional no reembolso. Origem: REEMBOLSO.DS_CODIGO_CONSELHO."
+      - name: nome_prestador_reembolso
+        description: "Nome do prestador/profissional informado no reembolso. Origem: REEMBOLSO.DS_PRESTADOR."
+      - name: carater_atendimento
+        description: "Caráter do atendimento decodificado ('Urgência/Emergência', 'Eletiva', 'Não Possui'). Derivado de: REEMBOLSO.TP_CARATER_ATENDIMENTO."
+      - name: tipo_internacao
+        description: "Tipo de internação associada ao reembolso. Origem: REEMBOLSO.TP_INTERNACAO."
+      - name: numero_guia
+        description: "Número da guia vinculada ao reembolso. Origem: REEMBOLSO.NR_GUIA."
+      - name: codigo_unimed_origem
+        description: "Código da Unimed de origem. Origem: REEMBOLSO.CD_UNIMED_ORIGEM."
+      - name: codigo_unimed_executora
+        description: "Código da Unimed executora. Origem: REEMBOLSO.CD_UNIMED_EXECUTORA."
+      - name: codigo_conta_pagar
+        description: "Código da conta a pagar no financeiro. Origem: REEMBOLSO.CD_CON_PAG."
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador. Origem: REEMBOLSO.CD_TIP_PRESTADOR."
+      - name: codigo_especialidade
+        description: "Código da especialidade médica. Origem: REEMBOLSO.CD_ESPECIALIDADE."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: REEMBOLSO.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: REEMBOLSO.SISTEMA_ORIGEM."

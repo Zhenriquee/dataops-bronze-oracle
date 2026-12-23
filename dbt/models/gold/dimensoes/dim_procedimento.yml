@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: dim_procedimento
+    config:
+      tags: ['dominio_procedimentos_saude', 'mart_despesa']
+    description: "Dimensão de procedimentos médicos, materiais, medicamentos e diárias na camada Ouro."
+    columns:
+      - name: sk_procedimento
+        description: "Chave substituta do procedimento. Derivado de: codigo_procedimento."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_procedimento
+        description: "Código original do procedimento. Origem: dbaps_procedimento.codigo_procedimento."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: descricao_procedimento
+        description: "Descrição do procedimento. Origem: dbaps_procedimento.descricao_procedimento."
+      - name: codigo_grupo_procedimento
+        description: "Código do grupo de procedimento. Origem: dbaps_procedimento.codigo_grupo_procedimento."
+      - name: descricao_grupo_procedimento
+        description: "Descrição do grupo de procedimento. Origem: dbaps_procedimento.descricao_grupo_procedimento."
+      - name: codigo_tipo_grupo_procedimento
+        description: "Sigla do tipo de grupo de procedimento. Origem: dbaps_procedimento.codigo_tipo_grupo_procedimento."
+      - name: tipo_procedimento
+        description: "Classificação oficial do tipo de procedimento (equivalente à FNC_TIPO_PROCEDIMENTO). Origem: dbaps_procedimento.tipo_procedimento."
+      - name: status_ativo
+        description: "Indica se o procedimento está ativo ('Sim'/'Não'). Origem: dbaps_procedimento.status_ativo."
+      - name: carregado_em
+        description: "Timestamp da carga. Origem: dbaps_procedimento.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: dbaps_procedimento.sistema_origem."

@@ -1,0 +1,28 @@
+produto: "despesa"
+ativo: true
+owner: "dataops"
+descricao: "Data Mart Ouro de despesa assistencial (dim_prestador, dim_procedimento, fato_despesa e quarentena_despesa_ausentes)."
+tags: ["gold", "ouro", "mvprd", "lgpd_sensivel"]
+pool: "dbcau_ouro_pool"
+dbt_target: "dbcau_ouro"
+dbt_threads: 4
+dbt_selector_dimensoes: "dim_competencia dim_beneficiario dim_plano dim_prestador dim_procedimento"
+dbt_selector_fatos: "int_despesa_base fato_despesa quarentena_despesa_ausentes"
+dbt_selector_testes: "dim_prestador dim_procedimento fato_despesa quarentena_despesa_ausentes"
+dbt_vars: {}
+datasets_gatilho:
+  - "silver://contas_medicas_despesa"
+datasets_referencia:
+  - "silver://rede_prestadores"
+  - "silver://procedimentos_saude"
+  - "silver://beneficiarios_contratos"
+  - "silver://produtos_planos"
+dependencias_dominio:
+  - "contas_medicas_despesa"
+  - "rede_prestadores"
+  - "procedimentos_saude"
+  - "beneficiarios_contratos"
+  - "produtos_planos"
+agendamento_fallback: null
+execution_timeout_minutos: 90
+outlet_gold: "gold://despesa"

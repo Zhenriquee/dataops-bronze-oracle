@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: stg_mvprd__remessa_prestador
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_sensivel']
+    description: "Staging da tabela DBAPS.REMESSA_PRESTADOR (contas médicas ambulatoriais)."
+    columns:
+      - name: codigo_remessa
+        description: "Código da conta médica ambulatorial. Origem: REMESSA_PRESTADOR.CD_REMESSA."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_prestador
+        description: "Código do prestador da remessa. Origem: REMESSA_PRESTADOR.CD_PRESTADOR."
+      - name: codigo_lote
+        description: "Código do lote da remessa. Origem: REMESSA_PRESTADOR.CD_LOTE."
+      - name: data_apresentacao
+        description: "Data de apresentação da conta ambulatorial. Origem: REMESSA_PRESTADOR.DT_APRESENTACAO."
+      - name: codigo_situacao_remessa
+        description: "Situação da conta médica (NA-Não Auditada, GA-Glosa Admin., GT-Glosa Técnica). Origem: REMESSA_PRESTADOR.TP_SITUACAO."
+      - name: numero_guia
+        description: "Número da guia vinculada. Origem: REMESSA_PRESTADOR.NR_GUIA."
+      - name: codigo_beneficiario
+        description: "Código do beneficiário na conta ambulatorial. Origem: REMESSA_PRESTADOR.CD_USUARIO."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário. Origem: REMESSA_PRESTADOR.NR_CARTEIRA_BENEFICIARIO."
+      - name: numero_carteira_beneficiario_log
+        description: "Log do código da carteira do beneficiário na conta médica. Origem: REMESSA_PRESTADOR.NR_CARTEIRA_BENEFICIARIO_LOG."
+      - name: codigo_prestador_solicitante
+        description: "Código do prestador solicitante (contratado solicitante). Origem: REMESSA_PRESTADOR.CD_PRESTADOR_SOLICITANTE."
+      - name: codigo_cid
+        description: "Código CID-10 informado na conta ambulatorial (dado sensível LGPD). Origem: REMESSA_PRESTADOR.CD_CID."
+        meta:
+          lgpd_sensivel: true
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: REMESSA_PRESTADOR.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: REMESSA_PRESTADOR.SISTEMA_ORIGEM."

@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: dbaps_guia
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_pii']
+    description: "Tabela Prata de guias de autorização (DBAPS.GUIA)."
+    columns:
+      - name: numero_guia
+        description: "Número único da guia. Origem: stg_mvprd__guia.numero_guia."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: tipo_guia
+        description: "Tipo da guia. Origem: stg_mvprd__guia.tipo_guia."
+      - name: codigo_beneficiario
+        description: "Código de matrícula do beneficiário. Origem: stg_mvprd__guia.codigo_beneficiario."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário na guia. Origem: stg_mvprd__guia.numero_carteira_beneficiario."
+      - name: codigo_prestador
+        description: "Código do contratado solicitante. Origem: stg_mvprd__guia.codigo_prestador."
+      - name: codigo_prestador_executor
+        description: "Código do prestador executor autorizado. Origem: stg_mvprd__guia.codigo_prestador_executor."
+      - name: codigo_prestador_solicitante
+        description: "Código do profissional solicitante. Origem: stg_mvprd__guia.codigo_prestador_solicitante."
+      - name: codigo_prestador_solicitado
+        description: "Código do prestador solicitado. Origem: stg_mvprd__guia.codigo_prestador_solicitado."
+      - name: numero_registro_conselho_solicitante
+        description: "Registro no conselho do profissional solicitante. Origem: stg_mvprd__guia.numero_registro_conselho_solicitante."
+      - name: nome_profissional_solicitante
+        description: "Nome do profissional solicitante (PII). Origem: stg_mvprd__guia.nome_profissional_solicitante."
+        meta:
+          lgpd: true
+      - name: data_emissao
+        description: "Data de emissão da guia. Origem: stg_mvprd__guia.data_emissao."
+      - name: data_vencimento
+        description: "Data de vencimento da guia. Origem: stg_mvprd__guia.data_vencimento."
+      - name: codigo_especialidade
+        description: "Código da especialidade médica. Origem: stg_mvprd__guia.codigo_especialidade."
+      - name: codigo_tipo_atendimento
+        description: "Código do tipo de atendimento. Origem: stg_mvprd__guia.codigo_tipo_atendimento."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__guia.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__guia.sistema_origem."

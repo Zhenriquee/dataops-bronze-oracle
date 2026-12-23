@@ -2,6 +2,7 @@
 
 SELECT
     u.codigo_beneficiario,
+    u.codigo_matricula_alternativa,
     u.codigo_contrato,
     u.codigo_contrato_empresarial_anterior,
     u.codigo_plano,

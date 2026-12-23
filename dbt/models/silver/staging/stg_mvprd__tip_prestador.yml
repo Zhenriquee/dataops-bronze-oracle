@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_mvprd__tip_prestador
+    config:
+      tags: ['dominio_rede_prestadores']
+    description: "Staging da tabela DBAPS.TIP_PRESTADOR (tipos de prestador)."
+    columns:
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador. Origem: TIP_PRESTADOR.CD_TIP_PRESTADOR."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nome_tipo_prestador
+        description: "Descrição do tipo de prestador (ex.: Médico, Clínica, Hospital). Origem: TIP_PRESTADOR.NM_PRESTADOR."
+      - name: indicador_recebe_direto
+        description: "Indica se o tipo de prestador recebe pagamento direto ('Sim'/'Não'). Derivado de: TIP_PRESTADOR.SN_RECEBE_DIRETO."
+      - name: indicador_usa_agenda
+        description: "Indica se o prestador utiliza agendamento no sistema ('Sim'/'Não'). Derivado de: TIP_PRESTADOR.SN_AGENDA."
+      - name: codigo_categoria_tipo_prestador
+        description: "Categoria do tipo de prestador (1-Médico, 2-Clínica, 3-Laboratório, 4-Hospital). Origem: TIP_PRESTADOR.TP_TIP_PRESTADOR."
+      - name: codigo_ptu_tipo_prestador
+        description: "Código do tipo de prestador na tabela PTU. Origem: TIP_PRESTADOR.CD_PTU_TIPO_PRESTADOR."
+      - name: indicador_obriga_cpf_cnpj
+        description: "Indica se exige CPF ou CNPJ obrigatório ('Sim'/'Não'). Derivado de: TIP_PRESTADOR.SN_OBRIGA_CPFCNPJ."
+      - name: tipo_contabiliza_valor
+        description: "Regra de contabilização de valor para o tipo de prestador. Origem: TIP_PRESTADOR.TP_CONTABILIZA_VALOR."
+      - name: codigo_ato_medico
+        description: "Tipo de ato médico associado ao tipo de prestador. Origem: TIP_PRESTADOR.CD_ATO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: TIP_PRESTADOR.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: TIP_PRESTADOR.SISTEMA_ORIGEM."

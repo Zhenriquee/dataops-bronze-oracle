@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: nti_v_ctas_medicas
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_sensivel']
+    description: "Tabela Prata de contas médicas consolidadas (NTI.V_CTAS_MEDICAS)."
+    columns:
+      - name: codigo_periodo
+        description: "Competência no formato YYYYMM. Origem: stg_mvprd__v_ctas_medicas.codigo_periodo."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: data_competencia
+        description: "Primeiro dia do mês da competência. Origem: stg_mvprd__v_ctas_medicas.data_competencia."
+      - name: codigo_beneficiario
+        description: "Código de matrícula do beneficiário. Origem: stg_mvprd__v_ctas_medicas.codigo_beneficiario."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário. Origem: stg_mvprd__v_ctas_medicas.numero_carteira_beneficiario."
+      - name: codigo_prestador_principal
+        description: "Código do prestador principal/capa. Origem: stg_mvprd__v_ctas_medicas.codigo_prestador_principal."
+      - name: codigo_prestador_solicitante
+        description: "Código do prestador solicitante. Origem: stg_mvprd__v_ctas_medicas.codigo_prestador_solicitante."
+      - name: codigo_prestador
+        description: "Código do prestador executante. Origem: stg_mvprd__v_ctas_medicas.codigo_prestador."
+      - name: codigo_prestador_pagamento
+        description: "Código do prestador recebedor do pagamento. Origem: stg_mvprd__v_ctas_medicas.codigo_prestador_pagamento."
+      - name: codigo_conta_medica
+        description: "Código da conta médica. Origem: stg_mvprd__v_ctas_medicas.codigo_conta_medica."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: tipo_conta_hospitalar
+        description: "Tipo da conta hospitalar. Origem: stg_mvprd__v_ctas_medicas.tipo_conta_hospitalar."
+      - name: codigo_lote
+        description: "Código do lote de faturamento. Origem: stg_mvprd__v_ctas_medicas.codigo_lote."
+      - name: tipo_pagamento
+        description: "Tipo de pagamento do item. Origem: stg_mvprd__v_ctas_medicas.tipo_pagamento."
+      - name: codigo_procedimento
+        description: "Código do procedimento realizado. Origem: stg_mvprd__v_ctas_medicas.codigo_procedimento."
+      - name: codigo_via_acesso
+        description: "Código da via de acesso cirúrgico. Origem: stg_mvprd__v_ctas_medicas.codigo_via_acesso."
+      - name: codigo_atividade_medica
+        description: "Código do grau de participação médica. Origem: stg_mvprd__v_ctas_medicas.codigo_atividade_medica."
+      - name: carater_atendimento
+        description: "Caráter do atendimento decodificado. Origem: stg_mvprd__v_ctas_medicas.carater_atendimento."
+      - name: data_realizacao
+        description: "Data de realização do procedimento. Origem: stg_mvprd__v_ctas_medicas.data_realizacao."
+      - name: numero_guia
+        description: "Número da guia de autorização. Origem: stg_mvprd__v_ctas_medicas.numero_guia."
+      - name: codigo_unimed_origem
+        description: "Código da Unimed de origem. Origem: stg_mvprd__v_ctas_medicas.codigo_unimed_origem."
+      - name: codigo_unimed_executora
+        description: "Código da Unimed executora. Origem: stg_mvprd__v_ctas_medicas.codigo_unimed_executora."
+      - name: codigo_plano_execucao
+        description: "Código do plano vigente na execução. Origem: stg_mvprd__v_ctas_medicas.codigo_plano_execucao."
+      - name: quantidade_paga
+        description: "Quantidade paga do procedimento. Origem: stg_mvprd__v_ctas_medicas.quantidade_paga."
+      - name: valor_total_pago_original
+        description: "Valor total pago original (local). Origem: stg_mvprd__v_ctas_medicas.valor_total_pago_original."
+      - name: valor_total_adicional_pago_original
+        description: "Valor total adicional pago original (intercâmbio). Origem: stg_mvprd__v_ctas_medicas.valor_total_adicional_pago_original."
+      - name: codigo_cid
+        description: "Código CID-10 do atendimento (dado sensível LGPD). Origem: stg_mvprd__v_ctas_medicas.codigo_cid."
+        meta:
+          lgpd_sensivel: true
+      - name: codigo_motivo_glosa_item
+        description: "Código do motivo de glosa do item. Origem: stg_mvprd__v_ctas_medicas.codigo_motivo_glosa_item."
+      - name: codigo_motivo_glosa_equipe
+        description: "Código do motivo de glosa da equipe médica. Origem: stg_mvprd__v_ctas_medicas.codigo_motivo_glosa_equipe."
+      - name: tipo_fatura
+        description: "Tipo da fatura (P, G, C). Origem: stg_mvprd__v_ctas_medicas.tipo_fatura."
+      - name: codigo_refaturar
+        description: "Código bruto de refaturamento ('S'/'N'). Origem: stg_mvprd__v_ctas_medicas.codigo_refaturar."
+      - name: indicador_refaturar
+        description: "Indica se é refaturamento ('Sim'/'Não'). Origem: stg_mvprd__v_ctas_medicas.indicador_refaturar."
+      - name: tipo_pagamento_cobranca
+        description: "Tipo de pagamento/cobrança (CP, PN). Origem: stg_mvprd__v_ctas_medicas.tipo_pagamento_cobranca."
+      - name: tipo_origem
+        description: "Tipo de origem na view consolidada. Origem: stg_mvprd__v_ctas_medicas.tipo_origem."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__v_ctas_medicas.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__v_ctas_medicas.sistema_origem."

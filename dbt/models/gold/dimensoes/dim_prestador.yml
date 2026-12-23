@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: dim_prestador
+    config:
+      tags: ['dominio_rede_prestadores', 'mart_despesa']
+    description: "Dimensão de prestadores médicos e estabelecimentos na camada Ouro (sem CPF/CNPJ)."
+    columns:
+      - name: sk_prestador
+        description: "Chave substituta do prestador. Derivado de: codigo_prestador."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_prestador
+        description: "Código original do prestador. Origem: dbaps_prestador.codigo_prestador."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: nome_prestador
+        description: "Nome ou razão social do prestador. Origem: dbaps_prestador.nome_prestador."
+      - name: nome_guerra_prestador
+        description: "Nome fantasia/guerra. Origem: dbaps_prestador.nome_guerra_prestador."
+      - name: codigo_conselho_prestador
+        description: "Número de registro no conselho profissional. Origem: dbaps_prestador.codigo_conselho_prestador."
+      - name: sigla_conselho
+        description: "Sigla do conselho profissional. Origem: dbaps_prestador.sigla_conselho."
+      - name: status_situacao_prestador
+        description: "Situação decodificada do prestador. Origem: dbaps_prestador.status_situacao_prestador."
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador. Origem: dbaps_prestador.codigo_tipo_prestador."
+      - name: nome_tipo_prestador
+        description: "Descrição do tipo de prestador. Origem: dbaps_prestador.nome_tipo_prestador."
+      - name: tipo_pessoa_prestador
+        description: "Pessoa Física ou Jurídica. Origem: dbaps_prestador.tipo_pessoa_prestador."
+      - name: codigo_grupo_prestador
+        description: "Código do grupo do prestador. Origem: dbaps_prestador.codigo_grupo_prestador."
+      - name: codigo_unimed
+        description: "Código da Unimed vinculada. Origem: dbaps_prestador.codigo_unimed."
+      - name: nome_cidade
+        description: "Cidade do prestador. Origem: dbaps_prestador.nome_cidade."
+      - name: sigla_uf
+        description: "UF do prestador. Origem: dbaps_prestador.sigla_uf."
+      - name: carregado_em
+        description: "Timestamp da carga. Origem: dbaps_prestador.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: dbaps_prestador.sistema_origem."

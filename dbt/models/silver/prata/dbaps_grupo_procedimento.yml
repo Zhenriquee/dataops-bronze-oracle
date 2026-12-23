@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dbaps_grupo_procedimento
+    config:
+      tags: ['dominio_procedimentos_saude']
+    description: "Tabela Prata de grupos de procedimentos (DBAPS.GRUPO_PROCEDIMENTO)."
+    columns:
+      - name: codigo_grupo_procedimento
+        description: "Código do grupo de procedimento. Origem: stg_mvprd__grupo_procedimento.codigo_grupo_procedimento."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: descricao_grupo_procedimento
+        description: "Descrição do grupo de procedimento. Origem: stg_mvprd__grupo_procedimento.descricao_grupo_procedimento."
+      - name: codigo_tipo_grupo_procedimento
+        description: "Sigla do tipo de grupo de procedimento. Origem: stg_mvprd__grupo_procedimento.codigo_tipo_grupo_procedimento."
+      - name: codigo_grupo_procedimento_pai
+        description: "Código do grupo de procedimento pai. Origem: stg_mvprd__grupo_procedimento.codigo_grupo_procedimento_pai."
+      - name: descricao_grupo_procedimento_completa
+        description: "Descrição completa do grupo de procedimento. Origem: stg_mvprd__grupo_procedimento.descricao_grupo_procedimento_completa."
+      - name: indicador_obriga_honorario
+        description: "Indica se obriga pagamento de honorário ('Sim'/'Não'). Origem: stg_mvprd__grupo_procedimento.indicador_obriga_honorario."
+      - name: indicador_obriga_uco
+        description: "Indica se obriga pagamento de UCO ('Sim'/'Não'). Origem: stg_mvprd__grupo_procedimento.indicador_obriga_uco."
+      - name: indicador_obriga_filme
+        description: "Indica se obriga pagamento de filme ('Sim'/'Não'). Origem: stg_mvprd__grupo_procedimento.indicador_obriga_filme."
+      - name: indicador_permite_via_acesso
+        description: "Indica se permite via de acesso ('Sim'/'Não'). Origem: stg_mvprd__grupo_procedimento.indicador_permite_via_acesso."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__grupo_procedimento.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__grupo_procedimento.sistema_origem."

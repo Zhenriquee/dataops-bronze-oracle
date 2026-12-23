@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dbaps_procedimento
+    config:
+      tags: ['dominio_procedimentos_saude']
+    description: "Tabela Prata de procedimentos (DBAPS.PROCEDIMENTO com tipo_procedimento equivalente à FNC_TIPO_PROCEDIMENTO)."
+    columns:
+      - name: codigo_procedimento
+        description: "Código único do procedimento. Origem: stg_mvprd__procedimento.codigo_procedimento."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_grupo_procedimento
+        description: "Código do grupo de procedimento. Origem: stg_mvprd__procedimento.codigo_grupo_procedimento."
+      - name: descricao_grupo_procedimento
+        description: "Descrição do grupo de procedimento. Origem: stg_mvprd__grupo_procedimento.descricao_grupo_procedimento."
+      - name: codigo_tipo_grupo_procedimento
+        description: "Sigla do tipo de grupo de procedimento. Origem: stg_mvprd__grupo_procedimento.codigo_tipo_grupo_procedimento."
+      - name: tipo_procedimento
+        description: "Classificação oficial do tipo de procedimento (equivalente à DBAPS.FNC_TIPO_PROCEDIMENTO). Derivado de: GRUPO_PROCEDIMENTO.TP_GRU_PRO e PROCEDIMENTO.TP_NATUREZA."
+      - name: codigo_grupo_carencia
+        description: "Código do grupo de carência. Origem: stg_mvprd__procedimento.codigo_grupo_carencia."
+      - name: codigo_grupo_direito
+        description: "Código do grupo de direito. Origem: stg_mvprd__procedimento.codigo_grupo_direito."
+      - name: descricao_procedimento
+        description: "Descrição do procedimento. Origem: stg_mvprd__procedimento.descricao_procedimento."
+      - name: descricao_sexo_permitido
+        description: "Sexo permitido para o procedimento. Origem: stg_mvprd__procedimento.descricao_sexo_permitido."
+      - name: codigo_tipo_guia
+        description: "Tipo de guia associada. Origem: stg_mvprd__procedimento.codigo_tipo_guia."
+      - name: codigo_natureza_procedimento
+        description: "Código da natureza do procedimento. Origem: stg_mvprd__procedimento.codigo_natureza_procedimento."
+      - name: codigo_item_despesa
+        description: "Código do item de despesa. Origem: stg_mvprd__procedimento.codigo_item_despesa."
+      - name: data_inativacao
+        description: "Data de inativação. Origem: stg_mvprd__procedimento.data_inativacao."
+      - name: status_ativo
+        description: "Status ativo do procedimento ('Sim'/'Não'). Origem: stg_mvprd__procedimento.status_ativo."
+      - name: codigo_tipo_tabela
+        description: "Tipo da tabela de referência. Origem: stg_mvprd__procedimento.codigo_tipo_tabela."
+      - name: codigo_tipo_ato
+        description: "Tipo do ato médico. Origem: stg_mvprd__procedimento.codigo_tipo_ato."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__procedimento.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__procedimento.sistema_origem."

@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_mvprd__itreembolso
+    config:
+      tags: ['dominio_contas_medicas_despesa']
+    description: "Staging da tabela DBAPS.ITREEMBOLSO (itens de procedimentos reembolsados)."
+    columns:
+      - name: codigo_reembolso
+        description: "Código do reembolso pai. Origem: ITREEMBOLSO.CD_REEMBOLSO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_item_reembolso
+        description: "Código sequencial do item de reembolso. Origem: ITREEMBOLSO.CD_ITREEMBOLSO."
+      - name: codigo_procedimento
+        description: "Código do procedimento reembolsado. Origem: ITREEMBOLSO.CD_PROCEDIMENTO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_via_acesso
+        description: "Código da via de acesso cirúrgico. Origem: ITREEMBOLSO.CD_VIA_ACESSO."
+      - name: codigo_atividade_medica
+        description: "Código da atividade médica / grau de participação. Origem: ITREEMBOLSO.CD_ATI_MED."
+      - name: data_realizacao
+        description: "Data de realização do procedimento reembolsado. Origem: ITREEMBOLSO.DT_REALIZACAO."
+      - name: quantidade_cobrada
+        description: "Quantidade cobrada/paga no item de reembolso. Origem: ITREEMBOLSO.QT_COBRADO."
+      - name: valor_procedimento
+        description: "Valor do procedimento reembolsado. Origem: ITREEMBOLSO.VL_PROCEDIMENTO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: ITREEMBOLSO.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: ITREEMBOLSO.SISTEMA_ORIGEM."

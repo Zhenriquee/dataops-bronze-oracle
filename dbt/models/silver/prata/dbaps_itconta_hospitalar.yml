@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dbaps_itconta_hospitalar
+    config:
+      tags: ['dominio_contas_medicas_despesa']
+    description: "Tabela Prata de itens de contas hospitalares (DBAPS.ITCONTA_HOSPITALAR)."
+    columns:
+      - name: codigo_conta_hospitalar
+        description: "Código da conta hospitalar pai. Origem: stg_mvprd__itconta_hospitalar.codigo_conta_hospitalar."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lancamento
+        description: "Código sequencial do lançamento na conta hospitalar. Origem: stg_mvprd__itconta_hospitalar.codigo_lancamento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_procedimento
+        description: "Código do procedimento/diária lançado. Origem: stg_mvprd__itconta_hospitalar.codigo_procedimento."
+      - name: data_lancamento
+        description: "Data do lançamento. Origem: stg_mvprd__itconta_hospitalar.data_lancamento."
+      - name: codigo_prestador
+        description: "Código do prestador executor. Origem: stg_mvprd__itconta_hospitalar.codigo_prestador."
+      - name: codigo_motivo_glosa
+        description: "Código do motivo de glosa. Origem: stg_mvprd__itconta_hospitalar.codigo_motivo_glosa."
+      - name: quantidade_cobrada
+        description: "Quantidade cobrada. Origem: stg_mvprd__itconta_hospitalar.quantidade_cobrada."
+      - name: quantidade_paga
+        description: "Quantidade paga. Origem: stg_mvprd__itconta_hospitalar.quantidade_paga."
+      - name: valor_pago
+        description: "Valor pago no item. Origem: stg_mvprd__itconta_hospitalar.valor_pago."
+      - name: codigo_situacao_item
+        description: "Situação de auditoria do item. Origem: stg_mvprd__itconta_hospitalar.codigo_situacao_item."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__itconta_hospitalar.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__itconta_hospitalar.sistema_origem."

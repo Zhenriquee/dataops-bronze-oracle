@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: dbaps_reembolso
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_pii']
+    description: "Tabela Prata de reembolsos (DBAPS.REEMBOLSO)."
+    columns:
+      - name: codigo_reembolso
+        description: "Código único do reembolso. Origem: stg_mvprd__reembolso.codigo_reembolso."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: data_inclusao
+        description: "Data de inclusão do reembolso. Origem: stg_mvprd__reembolso.data_inclusao."
+      - name: data_competencia_inclusao
+        description: "Primeiro dia do mês de inclusão do reembolso. Origem: stg_mvprd__reembolso.data_competencia_inclusao."
+      - name: data_atendimento
+        description: "Data do atendimento reembolsado. Origem: stg_mvprd__reembolso.data_atendimento."
+      - name: codigo_beneficiario
+        description: "Código de matrícula do beneficiário. Origem: stg_mvprd__reembolso.codigo_beneficiario."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário. Origem: stg_mvprd__reembolso.numero_carteira_beneficiario."
+      - name: codigo_prestador
+        description: "Código do prestador no reembolso. Origem: stg_mvprd__reembolso.codigo_prestador."
+      - name: codigo_conselho_solicitante
+        description: "Registro no conselho do profissional. Origem: stg_mvprd__reembolso.codigo_conselho_solicitante."
+      - name: nome_prestador_reembolso
+        description: "Nome do prestador informado no reembolso. Origem: stg_mvprd__reembolso.nome_prestador_reembolso."
+      - name: carater_atendimento
+        description: "Caráter do atendimento decodificado. Origem: stg_mvprd__reembolso.carater_atendimento."
+      - name: tipo_internacao
+        description: "Tipo de internação. Origem: stg_mvprd__reembolso.tipo_internacao."
+      - name: numero_guia
+        description: "Número da guia vinculada. Origem: stg_mvprd__reembolso.numero_guia."
+      - name: codigo_unimed_origem
+        description: "Código da Unimed de origem. Origem: stg_mvprd__reembolso.codigo_unimed_origem."
+      - name: codigo_unimed_executora
+        description: "Código da Unimed executora. Origem: stg_mvprd__reembolso.codigo_unimed_executora."
+      - name: codigo_conta_pagar
+        description: "Código da conta a pagar no financeiro. Origem: stg_mvprd__reembolso.codigo_conta_pagar."
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador. Origem: stg_mvprd__reembolso.codigo_tipo_prestador."
+      - name: codigo_especialidade
+        description: "Código da especialidade médica. Origem: stg_mvprd__reembolso.codigo_especialidade."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__reembolso.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__reembolso.sistema_origem."

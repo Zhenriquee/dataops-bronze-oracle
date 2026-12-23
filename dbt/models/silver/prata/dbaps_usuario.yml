@@ -15,6 +15,8 @@ models:
           - not_null:
               config:
                 severity: error
+      - name: codigo_matricula_alternativa
+        description: "Código da carteira / matrícula alternativa do beneficiário. Origem: stg_mvprd__usuario.codigo_matricula_alternativa."
       - name: codigo_contrato
         description: "Código do contrato ao qual o beneficiário está vinculado. Origem: mvprd.DBAPS.USUARIO.CD_CONTRATO."
       - name: codigo_contrato_empresarial_anterior

@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_mvprd__prestador
+    config:
+      tags: ['dominio_rede_prestadores', 'lgpd_pii']
+    description: "Staging da tabela DBAPS.PRESTADOR (cadastro de prestadores médicos e estabelecimentos)."
+    columns:
+      - name: codigo_prestador
+        description: "Código único do prestador. Origem: PRESTADOR.CD_PRESTADOR."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_prestador_pai
+        description: "Código do prestador pai/vinculado. Origem: PRESTADOR.CD_PRESTADOR_TEM."
+      - name: nome_prestador
+        description: "Nome ou razão social do prestador. Origem: PRESTADOR.NM_PRESTADOR."
+      - name: nome_guerra_prestador
+        description: "Nome de guerra/fantasia do prestador. Origem: PRESTADOR.NM_GUERRA."
+      - name: numero_cpf_cnpj
+        description: "CPF ou CNPJ do prestador contendo apenas dígitos (PII). Origem: PRESTADOR.NR_CPF_CGC."
+        meta:
+          lgpd: true
+      - name: codigo_conselho_prestador
+        description: "Número de registro no conselho profissional (ex.: CRM). Origem: PRESTADOR.DS_COD_CONSELHO."
+      - name: sigla_conselho
+        description: "Sigla do conselho profissional. Origem: PRESTADOR.DS_CONSELHO."
+      - name: codigo_situacao_prestador
+        description: "Código bruto da situação do prestador (A-Ativo, I-Inativo, S-Suspenso, B-Benemérito, F-Afastamento). Origem: PRESTADOR.TP_SITUACAO."
+      - name: status_situacao_prestador
+        description: "Descrição decodificada da situação do prestador. Derivado de: PRESTADOR.TP_SITUACAO."
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador (FK para DBAPS.TIP_PRESTADOR). Origem: PRESTADOR.CD_TIP_PRESTADOR."
+      - name: codigo_tipo_pessoa_prestador
+        description: "Código bruto do tipo de pessoa ('F'/'J'). Origem: PRESTADOR.TP_PRESTADOR."
+      - name: tipo_pessoa_prestador
+        description: "Descrição do tipo de pessoa ('Pessoa Física'/'Pessoa Jurídica'). Derivado de: PRESTADOR.TP_PRESTADOR."
+      - name: codigo_grupo_prestador
+        description: "Código do grupo do prestador (FK para DBAPS.GRUPO_PRESTADOR). Origem: PRESTADOR.CD_GRUPO_PRESTADOR."
+      - name: codigo_unimed
+        description: "Código da Unimed vinculada ao prestador. Origem: PRESTADOR.CD_UNIMED."
+      - name: codigo_conselho_profissional
+        description: "Código do conselho profissional (FK para DBAPS.CONSELHO_PROFISSIONAL). Origem: PRESTADOR.CD_CONSELHO_PROFISSIONAL."
+      - name: codigo_cidade_origem
+        description: "Código da cidade do prestador na origem. Origem: PRESTADOR.CD_CIDADE."
+      - name: nome_cidade
+        description: "Nome da cidade do prestador. Origem: PRESTADOR.DS_CIDADE."
+      - name: sigla_uf
+        description: "UF do endereço do prestador. Origem: PRESTADOR.NM_UF."
+      - name: numero_cep
+        description: "CEP do prestador contendo apenas dígitos. Origem: PRESTADOR.NR_CEP."
+      - name: data_cadastro
+        description: "Data de cadastro do prestador. Origem: PRESTADOR.DT_CADASTRO."
+      - name: data_inativacao
+        description: "Data de inativação do prestador. Origem: PRESTADOR.DT_INATIVACAO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: PRESTADOR.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: PRESTADOR.SISTEMA_ORIGEM."

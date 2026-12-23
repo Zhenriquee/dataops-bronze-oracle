@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_mvprd__guia
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_pii']
+    description: "Staging da tabela DBAPS.GUIA (guias de autorização de atendimentos e procedimentos)."
+    columns:
+      - name: numero_guia
+        description: "Número único da guia de autorização. Origem: GUIA.NR_GUIA."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: tipo_guia
+        description: "Tipo da guia (ex.: Consulta, SADT, Internação). Origem: GUIA.TP_GUIA."
+      - name: codigo_beneficiario
+        description: "Código de matrícula do beneficiário. Origem: GUIA.CD_MATRICULA."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário na guia. Origem: GUIA.NR_CARTEIRA_BENEFICIARIO."
+      - name: codigo_prestador
+        description: "Código do contratado solicitante na guia. Origem: GUIA.CD_PRESTADOR."
+      - name: codigo_prestador_executor
+        description: "Código do prestador executor autorizado. Origem: GUIA.CD_PRESTADOR_EXECUTOR."
+      - name: codigo_prestador_solicitante
+        description: "Código do profissional solicitante. Origem: GUIA.CD_PRESTADOR_SOLICITANTE."
+      - name: codigo_prestador_solicitado
+        description: "Código do prestador solicitado na guia. Origem: GUIA.CD_PRESTADOR_SOLICITADO."
+      - name: numero_registro_conselho_solicitante
+        description: "Número de registro no conselho do profissional solicitante. Origem: GUIA.NR_REG_CONSELHO_PROF_SOLIC."
+      - name: nome_profissional_solicitante
+        description: "Nome do profissional solicitante da guia (PII). Origem: GUIA.NM_PROFISSIONAL_SOLICITANTE."
+        meta:
+          lgpd: true
+      - name: data_emissao
+        description: "Data de emissão da guia. Origem: GUIA.DT_EMISSAO."
+      - name: data_vencimento
+        description: "Data de vencimento/validade da guia. Origem: GUIA.DT_VENCIMENTO."
+      - name: codigo_especialidade
+        description: "Código da especialidade médica da guia. Origem: GUIA.CD_ESPECIALIDADE."
+      - name: codigo_tipo_atendimento
+        description: "Código do tipo de atendimento da guia. Origem: GUIA.CD_TIPO_ATENDIMENTO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: GUIA.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: GUIA.SISTEMA_ORIGEM."

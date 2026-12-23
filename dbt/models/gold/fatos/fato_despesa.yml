@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: fato_despesa
+    config:
+      tags: ['mart_despesa', 'lgpd_sensivel']
+    description: "Fato de despesa assistencial (Produção Médica + Reembolso) por competência (a partir de 202201), integrada às dimensões conformadas da camada Ouro."
+    columns:
+      - name: data_competencia
+        description: "Primeiro dia do mês de competência da despesa. Origem: int_despesa_base.data_competencia."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_competencia
+        description: "Chave substituta da competência (YYYYMM). Origem: dim_competencia.sk_competencia."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_beneficiario
+        description: "Chave substituta do beneficiário. Origem: dim_beneficiario.sk_beneficiario."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_plano
+        description: "Chave substituta do plano executado. Origem: dim_plano.sk_plano."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_prestador_executante
+        description: "Chave substituta do prestador executante. Origem: dim_prestador.sk_prestador."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: sk_prestador_capa
+        description: "Chave substituta do prestador principal/capa. Origem: dim_prestador.sk_prestador."
+      - name: sk_prestador_solicitante
+        description: "Chave substituta do prestador solicitante. Origem: dim_prestador.sk_prestador."
+      - name: sk_procedimento
+        description: "Chave substituta do procedimento. Origem: dim_procedimento.sk_procedimento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: origem_despesa
+        description: "Origem da despesa ('PRODUCAO MEDICA' ou 'REEMBOLSO'). Origem: int_despesa_base.origem_despesa."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: tipo_cenario_intercambio
+        description: "Cenário de intercâmbio (LOCAL_174_174, INTERCAMBIO_174_FORA, INTERCAMBIO_FORA_174, TERCEIROS_FORA_FORA, REEMBOLSO). Origem: int_despesa_base.tipo_cenario_intercambio."
+      - name: codigo_atendimento
+        description: "Código da conta médica ou reembolso. Origem: int_despesa_base.codigo_atendimento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_lancamento
+        description: "Sequencial determinístico do lançamento na conta. Origem: int_despesa_base.codigo_lancamento."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: nome_profissional_solicitante
+        description: "Nome do profissional solicitante (PII autorizado na Gold). Origem: int_despesa_base.nome_profissional_solicitante."
+        meta:
+          lgpd: true
+      - name: codigo_cid
+        description: "Código CID-10 do atendimento (dado sensível LGPD autorizado na Gold). Origem: int_despesa_base.codigo_cid."
+        meta:
+          lgpd_sensivel: true
+      - name: quantidade_paga
+        description: "Quantidade paga do procedimento/item. Origem: int_despesa_base.quantidade_paga."
+      - name: valor_pago
+        description: "Valor pago consolidado da despesa. Origem: int_despesa_base.valor_pago."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: carregado_em
+        description: "Timestamp da carga. Origem: int_despesa_base.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: int_despesa_base.sistema_origem."

@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_mvprd__grupo_procedimento
+    config:
+      tags: ['dominio_procedimentos_saude']
+    description: "Staging da tabela DBAPS.GRUPO_PROCEDIMENTO (grupos de procedimentos médicos)."
+    columns:
+      - name: codigo_grupo_procedimento
+        description: "Código do grupo de procedimento. Origem: GRUPO_PROCEDIMENTO.CD_GRUPO_PROCEDIMENTO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: descricao_grupo_procedimento
+        description: "Descrição do grupo de procedimento. Origem: GRUPO_PROCEDIMENTO.DS_GRUPO_PROCEDIMENTO."
+      - name: codigo_tipo_grupo_procedimento
+        description: "Sigla do tipo de grupo (SP, SD, MT, MD, OP, OT, ME, TE, DI, SH, TX). Origem: GRUPO_PROCEDIMENTO.TP_GRU_PRO."
+      - name: codigo_grupo_procedimento_pai
+        description: "Código do grupo de procedimento pai. Origem: GRUPO_PROCEDIMENTO.CD_GRUPO_PROCEDIMENTO_PAI."
+      - name: descricao_grupo_procedimento_completa
+        description: "Descrição completa do grupo de procedimento. Origem: GRUPO_PROCEDIMENTO.DS_GRUPO_PROCED_COMPLETA."
+      - name: indicador_obriga_honorario
+        description: "Indica se obriga pagamento de honorário ('Sim'/'Não'). Derivado de: GRUPO_PROCEDIMENTO.SN_HONORARIO."
+      - name: indicador_obriga_uco
+        description: "Indica se obriga pagamento de UCO ('Sim'/'Não'). Derivado de: GRUPO_PROCEDIMENTO.SN_UCO."
+      - name: indicador_obriga_filme
+        description: "Indica se obriga pagamento de filme ('Sim'/'Não'). Derivado de: GRUPO_PROCEDIMENTO.SN_FILME."
+      - name: indicador_permite_via_acesso
+        description: "Indica se permite lançamento de via de acesso ('Sim'/'Não'). Derivado de: GRUPO_PROCEDIMENTO.SN_VIA_ACESSO."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: GRUPO_PROCEDIMENTO.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: GRUPO_PROCEDIMENTO.SISTEMA_ORIGEM."

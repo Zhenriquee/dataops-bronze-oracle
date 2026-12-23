@@ -1,0 +1,32 @@
+dominio: "contas_medicas_despesa"
+ativo: true
+owner: "dataops"
+descricao: "Camada Prata do domínio de contas médicas, guias, reembolsos e beneficiários em trânsito."
+tags: ["silver", "prata", "mvprd", "dominio_contas_medicas_despesa", "lgpd_sensivel"]
+pool: "dbcau_prata_pool"
+dbt_target: "dbcau_prata"
+dbt_threads: 4
+dbt_selector: "path:models/silver,tag:dominio_contas_medicas_despesa"
+sources_bronze:
+  - "source:bronze_mvprd.nti_v_ctas_medicas"
+  - "source:bronze_mvprd.dbaps_reembolso"
+  - "source:bronze_mvprd.dbaps_itreembolso"
+  - "source:bronze_mvprd.dbaps_guia"
+  - "source:bronze_mvprd.dbaps_remessa_prestador"
+  - "source:bronze_mvprd.dbaps_conta_hospitalar"
+  - "source:bronze_mvprd.dbaps_itconta_hospitalar"
+  - "source:bronze_mvprd.dbaps_beneficiario_transito"
+datasets_gatilho:
+  - "bronze://mvprd/nti_v_ctas_medicas"
+  - "bronze://mvprd/dbaps_reembolso"
+  - "bronze://mvprd/dbaps_itreembolso"
+  - "bronze://mvprd/dbaps_guia"
+  - "bronze://mvprd/dbaps_remessa_prestador"
+  - "bronze://mvprd/dbaps_conta_hospitalar"
+  - "bronze://mvprd/dbaps_itconta_hospitalar"
+  - "bronze://mvprd/dbaps_beneficiario_transito"
+datasets_referencia: []
+dependencias_dominio: []
+agendamento_fallback: null
+execution_timeout_minutos: 90
+outlet_silver: "silver://contas_medicas_despesa"

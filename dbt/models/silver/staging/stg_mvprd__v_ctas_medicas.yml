@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: stg_mvprd__v_ctas_medicas
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_sensivel']
+    description: "Staging da view NTI.V_CTAS_MEDICAS (contas médicas consolidadas da operadora)."
+    columns:
+      - name: codigo_periodo
+        description: "Competência no formato YYYYMM. Origem: V_CTAS_MEDICAS.DT_COMPETENCIA."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: data_competencia
+        description: "Primeiro dia do mês da competência. Derivado de: V_CTAS_MEDICAS.DT_COMPETENCIA."
+      - name: codigo_beneficiario
+        description: "Código de matrícula do beneficiário. Origem: V_CTAS_MEDICAS.CD_MATRICULA."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário. Origem: V_CTAS_MEDICAS.NR_CARTEIRA_BENEFICIARIO."
+      - name: codigo_prestador_principal
+        description: "Código do prestador principal/capa da conta. Origem: V_CTAS_MEDICAS.CD_PRESTADOR_PRINCIPAL."
+      - name: codigo_prestador_solicitante
+        description: "Código do prestador solicitante na conta. Origem: V_CTAS_MEDICAS.CD_PRESTADOR_SOLICITANTE."
+      - name: codigo_prestador
+        description: "Código do prestador executante. Origem: V_CTAS_MEDICAS.CD_PRESTADOR."
+      - name: codigo_prestador_pagamento
+        description: "Código do prestador recebedor do pagamento. Origem: V_CTAS_MEDICAS.CD_PRESTADOR_PAGAMENTO."
+      - name: codigo_conta_medica
+        description: "Código da conta médica (remessa ambulatorial ou conta hospitalar). Origem: V_CTAS_MEDICAS.CD_CONTA_MEDICA."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: tipo_conta_hospitalar
+        description: "Tipo da conta hospitalar/internação. Origem: V_CTAS_MEDICAS.TP_CONTA_HOSPITALAR."
+      - name: codigo_lote
+        description: "Código do lote de faturamento da conta. Origem: V_CTAS_MEDICAS.CD_LOTE."
+      - name: tipo_pagamento
+        description: "Tipo de pagamento do item ('FI' indica filme/faturamento especial). Origem: V_CTAS_MEDICAS.TP_PAGAMENTO."
+      - name: codigo_procedimento
+        description: "Código do procedimento realizado. Origem: V_CTAS_MEDICAS.CD_PROCEDIMENTO."
+      - name: codigo_via_acesso
+        description: "Código da via de acesso cirúrgico. Origem: V_CTAS_MEDICAS.CD_VIA_ACESSO."
+      - name: codigo_atividade_medica
+        description: "Código do grau de participação / atividade médica. Origem: V_CTAS_MEDICAS.CD_ATIVIDADE_MEDICA."
+      - name: carater_atendimento
+        description: "Caráter do atendimento decodificado ('Urgência/Emergência', 'Eletiva', 'Não Possui'). Derivado de: V_CTAS_MEDICAS.TP_CARATER_ATENDIMENTO."
+      - name: data_realizacao
+        description: "Data de realização do procedimento/atendimento. Origem: V_CTAS_MEDICAS.DT_REALIZADO."
+      - name: numero_guia
+        description: "Número da guia de autorização associada. Origem: V_CTAS_MEDICAS.NR_GUIA."
+      - name: codigo_unimed_origem
+        description: "Código da Unimed de origem do beneficiário ('174' = Caruaru). Origem: V_CTAS_MEDICAS.CD_UNIMED_ORIGEM."
+      - name: codigo_unimed_executora
+        description: "Código da Unimed executora do atendimento ('174' = Caruaru). Origem: V_CTAS_MEDICAS.CD_UNIMED_EXECUTORA."
+      - name: codigo_plano_execucao
+        description: "Código do plano vigente na execução. Origem: V_CTAS_MEDICAS.CD_PLANO_EXECUCAO."
+      - name: quantidade_paga
+        description: "Quantidade paga do procedimento/item. Origem: V_CTAS_MEDICAS.QT_PAGO."
+      - name: valor_total_pago_original
+        description: "Valor total pago original (cenários locais). Origem: V_CTAS_MEDICAS.VL_TOTAL_PAGO_ORIGINAL."
+      - name: valor_total_adicional_pago_original
+        description: "Valor total adicional pago original (cenários de intercâmbio). Origem: V_CTAS_MEDICAS.VL_TOTAL_ADIC_PAGO_ORIGINAL."
+      - name: codigo_cid
+        description: "Código CID-10 do atendimento (dado clínico sensível LGPD). Origem: V_CTAS_MEDICAS.CD_CID."
+        meta:
+          lgpd_sensivel: true
+      - name: codigo_motivo_glosa_item
+        description: "Código do motivo de glosa do item (nulo quando não glosado). Origem: V_CTAS_MEDICAS.CD_MOTIVO_ITCONTA."
+      - name: codigo_motivo_glosa_equipe
+        description: "Código do motivo de glosa da equipe médica (nulo quando não glosado). Origem: V_CTAS_MEDICAS.CD_MOTIVO_EQUIPE."
+      - name: tipo_fatura
+        description: "Tipo da fatura (P-Pagamento, G-Geral, C-Cobrança/Intercâmbio). Origem: V_CTAS_MEDICAS.TP_FATURA."
+      - name: codigo_refaturar
+        description: "Código bruto indicando conta de refaturamento ('S'/'N'). Origem: V_CTAS_MEDICAS.SN_REFATURAR."
+      - name: indicador_refaturar
+        description: "Indica se a conta é de refaturamento ('Sim'/'Não'). Derivado de: V_CTAS_MEDICAS.SN_REFATURAR."
+      - name: tipo_pagamento_cobranca
+        description: "Tipo de pagamento/cobrança (ex.: CP, PN). Origem: V_CTAS_MEDICAS.TP_PAGCOB."
+      - name: tipo_origem
+        description: "Tipo de origem da conta na view consolidada ('2' = contas oficiais). Origem: V_CTAS_MEDICAS.TP_ORIGEM."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: V_CTAS_MEDICAS.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: V_CTAS_MEDICAS.SISTEMA_ORIGEM."

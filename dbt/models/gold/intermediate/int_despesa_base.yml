@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: int_despesa_base
+    config:
+      tags: ['mart_despesa', 'lgpd_sensivel']
+    description: "View intermediária unificando Produção Médica (4 cenários de intercâmbio) e Reembolso a partir da camada Prata."
+    columns:
+      - name: data_competencia
+        description: "Primeiro dia do mês de competência da despesa. Derivado de: nti_v_ctas_medicas / dbaps_reembolso."
+      - name: origem_despesa
+        description: "Origem da despesa ('PRODUCAO MEDICA' ou 'REEMBOLSO'). Derivado de: regra de consolidação."
+      - name: codigo_atendimento
+        description: "Código da conta médica ou código do reembolso. Origem: nti_v_ctas_medicas.codigo_conta_medica / dbaps_reembolso.codigo_reembolso."
+      - name: codigo_lancamento
+        description: "Sequencial determinístico dentro da competência, origem e atendimento. Derivado de: ROW_NUMBER()."
+      - name: valor_pago
+        description: "Valor pago consolidado da despesa. Origem: nti_v_ctas_medicas / dbaps_itreembolso."

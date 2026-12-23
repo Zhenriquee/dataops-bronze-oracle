@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: dbaps_beneficiario_transito
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_pii']
+    description: "Tabela Prata de beneficiários em trânsito/intercâmbio (DBAPS.BENEFICIARIO_TRANSITO)."
+    columns:
+      - name: codigo_beneficiario_transito
+        description: "Chave primária do beneficiário em intercâmbio. Origem: stg_mvprd__beneficiario_transito.codigo_beneficiario_transito."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_unimed
+        description: "Código da Unimed de origem. Origem: stg_mvprd__beneficiario_transito.codigo_unimed."
+      - name: nome_segurado
+        description: "Nome do beneficiário em intercâmbio (PII). Origem: stg_mvprd__beneficiario_transito.nome_segurado."
+        meta:
+          lgpd: true
+      - name: numero_carteira_beneficiario
+        description: "Número do cartão/carteira do beneficiário em intercâmbio. Origem: stg_mvprd__beneficiario_transito.numero_carteira_beneficiario."
+      - name: numero_cpf
+        description: "CPF do beneficiário (PII). Origem: stg_mvprd__beneficiario_transito.numero_cpf."
+        meta:
+          lgpd: true
+      - name: sigla_uf
+        description: "UF do endereço. Origem: stg_mvprd__beneficiario_transito.sigla_uf."
+      - name: nome_cidade
+        description: "Cidade do endereço. Origem: stg_mvprd__beneficiario_transito.nome_cidade."
+      - name: data_atendimento
+        description: "Data do atendimento. Origem: stg_mvprd__beneficiario_transito.data_atendimento."
+      - name: data_alteracao
+        description: "Data de alteração do cadastro. Origem: stg_mvprd__beneficiario_transito.data_alteracao."
+      - name: codigo_prestador
+        description: "Código do prestador que realizou o atendimento. Origem: stg_mvprd__beneficiario_transito.codigo_prestador."
+      - name: codigo_plano
+        description: "Código do produto/plano. Origem: stg_mvprd__beneficiario_transito.codigo_plano."
+      - name: descricao_plano
+        description: "Descrição do produto/plano. Origem: stg_mvprd__beneficiario_transito.descricao_plano."
+      - name: descricao_sexo
+        description: "Sexo decodificado. Origem: stg_mvprd__beneficiario_transito.descricao_sexo."
+      - name: data_nascimento
+        description: "Data de nascimento (PII). Origem: stg_mvprd__beneficiario_transito.data_nascimento."
+        meta:
+          lgpd: true
+      - name: codigo_abrangencia_geografica
+        description: "Código da abrangência geográfica. Origem: stg_mvprd__beneficiario_transito.codigo_abrangencia_geografica."
+      - name: codigo_tipo_beneficiario
+        description: "Tipo de beneficiário. Origem: stg_mvprd__beneficiario_transito.codigo_tipo_beneficiario."
+      - name: numero_idade
+        description: "Idade registrada do beneficiário. Origem: stg_mvprd__beneficiario_transito.numero_idade."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__beneficiario_transito.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__beneficiario_transito.sistema_origem."

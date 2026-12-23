@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_mvprd__beneficiario_transito
+    config:
+      tags: ['dominio_contas_medicas_despesa', 'lgpd_pii']
+    description: "Staging da tabela DBAPS.BENEFICIARIO_TRANSITO (beneficiários em intercâmbio entre Unimeds)."
+    columns:
+      - name: codigo_beneficiario_transito
+        description: "Chave primária do beneficiário em trânsito/intercâmbio. Origem: BENEFICIARIO_TRANSITO.CD_BENEFICIARIO_TRANSITO."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_unimed
+        description: "Código da Unimed de origem do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.CD_UNIMED."
+      - name: nome_segurado
+        description: "Nome do beneficiário em atendimento (PII). Origem: BENEFICIARIO_TRANSITO.NM_SEGURADO."
+        meta:
+          lgpd: true
+      - name: numero_carteira_beneficiario
+        description: "Número do cartão/carteira do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.CD_MATRICULA."
+      - name: numero_cpf
+        description: "CPF do beneficiário em intercâmbio contendo apenas dígitos (PII). Origem: BENEFICIARIO_TRANSITO.NR_CPF."
+        meta:
+          lgpd: true
+      - name: sigla_uf
+        description: "UF do endereço do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.CD_UF."
+      - name: nome_cidade
+        description: "Cidade do endereço do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.NM_CIDADE."
+      - name: data_atendimento
+        description: "Data do atendimento do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.DT_ATENDIMENTO."
+      - name: data_alteracao
+        description: "Data de alteração do cadastro de intercâmbio. Origem: BENEFICIARIO_TRANSITO.DT_ALTERACAO."
+      - name: codigo_prestador
+        description: "Código do prestador que realizou o atendimento. Origem: BENEFICIARIO_TRANSITO.CD_PRESTADOR."
+      - name: codigo_plano
+        description: "Código do produto/plano do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.CD_PLANO."
+      - name: descricao_plano
+        description: "Descrição do produto/plano em intercâmbio. Origem: BENEFICIARIO_TRANSITO.DS_PLANO."
+      - name: descricao_sexo
+        description: "Sexo decodificado ('Masculino', 'Feminino', 'Indeterminado'). Derivado de: BENEFICIARIO_TRANSITO.TP_SEXO."
+      - name: data_nascimento
+        description: "Data de nascimento do beneficiário em intercâmbio (PII). Origem: BENEFICIARIO_TRANSITO.DT_NASCIMENTO."
+        meta:
+          lgpd: true
+      - name: codigo_abrangencia_geografica
+        description: "Código da área de abrangência geográfica do plano. Origem: BENEFICIARIO_TRANSITO.TP_ABRANGENCIA_GEOGRAFICA."
+      - name: codigo_tipo_beneficiario
+        description: "Tipo de beneficiário (S-Saúde Ocupacional / Medicina Assistencial). Origem: BENEFICIARIO_TRANSITO.TP_BENEFICIARIO."
+      - name: numero_idade
+        description: "Idade registrada do beneficiário em intercâmbio. Origem: BENEFICIARIO_TRANSITO.NR_IDADE."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: BENEFICIARIO_TRANSITO.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: BENEFICIARIO_TRANSITO.SISTEMA_ORIGEM."

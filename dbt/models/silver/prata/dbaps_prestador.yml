@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: dbaps_prestador
+    config:
+      tags: ['dominio_rede_prestadores', 'lgpd_pii']
+    description: "Tabela Prata de prestadores (DBAPS.PRESTADOR enriquecida com TIP_PRESTADOR)."
+    columns:
+      - name: codigo_prestador
+        description: "Código único do prestador. Origem: stg_mvprd__prestador.codigo_prestador."
+        tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_prestador_pai
+        description: "Código do prestador pai. Origem: stg_mvprd__prestador.codigo_prestador_pai."
+      - name: nome_prestador
+        description: "Nome ou razão social do prestador. Origem: stg_mvprd__prestador.nome_prestador."
+      - name: nome_guerra_prestador
+        description: "Nome de guerra/fantasia do prestador. Origem: stg_mvprd__prestador.nome_guerra_prestador."
+      - name: numero_cpf_cnpj
+        description: "CPF ou CNPJ do prestador (PII). Origem: stg_mvprd__prestador.numero_cpf_cnpj."
+        meta:
+          lgpd: true
+      - name: codigo_conselho_prestador
+        description: "Número de registro no conselho profissional. Origem: stg_mvprd__prestador.codigo_conselho_prestador."
+      - name: sigla_conselho
+        description: "Sigla do conselho profissional. Origem: stg_mvprd__prestador.sigla_conselho."
+      - name: codigo_situacao_prestador
+        description: "Código bruto da situação do prestador. Origem: stg_mvprd__prestador.codigo_situacao_prestador."
+      - name: status_situacao_prestador
+        description: "Situação decodificada do prestador. Origem: stg_mvprd__prestador.status_situacao_prestador."
+      - name: codigo_tipo_prestador
+        description: "Código do tipo de prestador. Origem: stg_mvprd__prestador.codigo_tipo_prestador."
+      - name: nome_tipo_prestador
+        description: "Descrição do tipo de prestador. Origem: stg_mvprd__tip_prestador.nome_tipo_prestador."
+      - name: codigo_tipo_pessoa_prestador
+        description: "Código do tipo de pessoa ('F'/'J'). Origem: stg_mvprd__prestador.codigo_tipo_pessoa_prestador."
+      - name: tipo_pessoa_prestador
+        description: "Tipo de pessoa ('Pessoa Física'/'Pessoa Jurídica'). Origem: stg_mvprd__prestador.tipo_pessoa_prestador."
+      - name: codigo_grupo_prestador
+        description: "Código do grupo do prestador. Origem: stg_mvprd__prestador.codigo_grupo_prestador."
+      - name: codigo_unimed
+        description: "Código da Unimed vinculada. Origem: stg_mvprd__prestador.codigo_unimed."
+      - name: codigo_conselho_profissional
+        description: "Código do conselho profissional. Origem: stg_mvprd__prestador.codigo_conselho_profissional."
+      - name: codigo_cidade_origem
+        description: "Código da cidade na origem. Origem: stg_mvprd__prestador.codigo_cidade_origem."
+      - name: nome_cidade
+        description: "Nome da cidade. Origem: stg_mvprd__prestador.nome_cidade."
+      - name: sigla_uf
+        description: "Sigla da UF. Origem: stg_mvprd__prestador.sigla_uf."
+      - name: numero_cep
+        description: "CEP do prestador. Origem: stg_mvprd__prestador.numero_cep."
+      - name: data_cadastro
+        description: "Data de cadastro do prestador. Origem: stg_mvprd__prestador.data_cadastro."
+      - name: data_inativacao
+        description: "Data de inativação do prestador. Origem: stg_mvprd__prestador.data_inativacao."
+      - name: carregado_em
+        description: "Timestamp da carga Bronze. Origem: stg_mvprd__prestador.carregado_em."
+      - name: sistema_origem
+        description: "Sistema de origem. Origem: stg_mvprd__prestador.sistema_origem."

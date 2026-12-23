@@ -5,6 +5,7 @@
 WITH fonte AS (
     SELECT
         CAST(CD_MATRICULA AS NUMBER(12, 0)) AS codigo_beneficiario,
+        {{ anular_sentinela(limpar_texto('CD_MAT_ALTERNATIVA', upper_case=true)) }} AS codigo_matricula_alternativa,
         CAST(CD_CONTRATO AS NUMBER(10, 0)) AS codigo_contrato,
         CAST(CD_CONTRATO_EMPRESARIAL_ANT AS NUMBER(10, 0)) AS codigo_contrato_empresarial_anterior,
         CAST(CD_PLANO AS NUMBER(20, 0)) AS codigo_plano,
@@ -91,6 +92,7 @@ WITH fonte AS (
 
 SELECT
     codigo_beneficiario,
+    codigo_matricula_alternativa,
     codigo_contrato,
     codigo_contrato_empresarial_anterior,
     codigo_plano,
