@@ -16,7 +16,7 @@ itens_contrato_nao_alocados AS (
             SUM(
                 CASE
                     WHEN lcm.codigo_tipo_operacao = 'C' THEN NVL(imc.valor_lancamento, 0)
-                    WHEN lcm.codigo_tipo_operacao = 'D' THEN -NVL(imc.valor_lancamento, 0)
+                    WHEN lcm.codigo_tipo_operacao = 'D' THEN -ABS(NVL(imc.valor_lancamento, 0))
                     ELSE 0
                 END
             ),
@@ -50,7 +50,7 @@ itens_usuario_agregados AS (
             SUM(
                 CASE
                     WHEN lcm.codigo_tipo_operacao = 'C' THEN NVL(imu.valor_lancamento, 0)
-                    WHEN lcm.codigo_tipo_operacao = 'D' THEN -NVL(imu.valor_lancamento, 0)
+                    WHEN lcm.codigo_tipo_operacao = 'D' THEN -ABS(NVL(imu.valor_lancamento, 0))
                     ELSE 0
                 END
             ),
