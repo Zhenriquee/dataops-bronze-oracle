@@ -60,11 +60,20 @@ def build_input_sizes(description: Any, include_sistema: bool = True) -> list[An
     return [*sizes, oracledb.DB_TYPE_VARCHAR] if include_sistema else sizes
 
 
-def _ensure_pk_index(dest_cur: Any, schema: str, table: str, pk_cols: list[str]) -> None:
-    """Garante índice na PK da tabela destino para evitar Full Table Scan no MERGE."""
-    idx_name = f"IX_{table[:22]}_PK"
+def _ensure_pk_index(
+    dest_cur: Any,
+    schema: str,
+    table: str,
+    pk_cols: list[str],
+    *,
+    unique: bool = True,
+    suffix: str = "PK",
+) -> None:
+    """Garante índice na tabela destino para evitar Full Table Scan no MERGE/DELETE."""
+    idx_name = f"IX_{table[:22]}_{suffix}"
     pk_list = ", ".join(c.strip().upper() for c in pk_cols)
-    for unique_kw in ("UNIQUE ", ""):
+    attempts = ("UNIQUE ", "") if unique else ("",)
+    for unique_kw in attempts:
         try:
             dest_cur.execute(f"CREATE {unique_kw}INDEX {schema}.{idx_name} ON {schema}.{table} ({pk_list})")
             return
@@ -406,7 +415,14 @@ class ExtractionStrategy(ABC):
             src_cur.execute(validated_sql, bind_params)
 
             ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
-            _ensure_pk_index(dst_cur, schema_destino, tabela_destino, [col_del])
+            # Remove índice UNIQUE legado caso tenha sido criado por engano na coluna de janela
+            try:
+                dst_cur.execute(f"DROP INDEX {schema_destino}.IX_{tabela_destino[:22]}_PK")
+            except oracledb.DatabaseError as exc:
+                (err_obj,) = exc.args
+                if err_obj.code != 1418:  # ORA-01418: índice não existe
+                    raise
+            _ensure_pk_index(dst_cur, schema_destino, tabela_destino, [col_del], unique=False, suffix="DT")
 
             dst_cur.execute(
                 f"DELETE FROM {schema_destino}.{tabela_destino} "
