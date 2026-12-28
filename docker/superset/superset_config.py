@@ -4,20 +4,24 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 
 logger = logging.getLogger(__name__)
 
-# Inicializa python-oracledb em modo thick (Instant Client 19c) quando habilitado
-if os.getenv("ORACLE_DRIVER_MODE", "thick").strip().lower() == "thick":
-    try:
-        import oracledb
+# Inicializa python-oracledb em modo thick (Instant Client 19c) e registra alias
+# cx_Oracle exigido pelo SQLAlchemy 1.4 do Superset 4.1.1
+try:
+    import oracledb
 
-        if oracledb.is_thin_mode():
-            lib_dir = os.getenv("ORACLE_CLIENT_LIB_DIR", "/opt/oracle/instantclient_19").strip() or None
-            oracledb.init_oracle_client(lib_dir=lib_dir)
-            logger.info("Superset: python-oracledb inicializado em modo thick (%s).", oracledb.clientversion())
-    except Exception as exc:  # pragma: no cover
-        logger.warning("Superset: não foi possível inicializar modo thick do Oracle: %s", exc)
+    oracledb.version = "8.3.0"
+    sys.modules["cx_Oracle"] = oracledb
+
+    if os.getenv("ORACLE_DRIVER_MODE", "thick").strip().lower() == "thick" and oracledb.is_thin_mode():
+        lib_dir = os.getenv("ORACLE_CLIENT_LIB_DIR", "/opt/oracle/instantclient_19").strip() or None
+        oracledb.init_oracle_client(lib_dir=lib_dir)
+        logger.info("Superset: python-oracledb inicializado em modo thick (%s).", oracledb.clientversion())
+except Exception as exc:  # pragma: no cover
+    logger.warning("Superset: não foi possível inicializar driver Oracle: %s", exc)
 
 SECRET_KEY = os.environ["SUPERSET_SECRET_KEY"]
 
