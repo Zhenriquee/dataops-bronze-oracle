@@ -59,6 +59,26 @@ x-airflow-common: &airflow-common
   networks:
     - dataops_bronze_net
 
+x-superset-common: &superset-common
+  build:
+    context: .
+    dockerfile: Dockerfile.superset
+  image: dataops-superset:4.1.1-oracle19
+  logging: *default-logging
+  environment:
+    SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+    SUPERSET_DB_USER: ${SUPERSET_DB_USER:-superset}
+    SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD}
+    SUPERSET_DB_NAME: ${SUPERSET_DB_NAME:-superset}
+    ORACLE_DRIVER_MODE: ${ORACLE_DRIVER_MODE:-thick}
+    ORACLE_CLIENT_LIB_DIR: ${ORACLE_CLIENT_LIB_DIR:-/opt/oracle/instantclient_19}
+    SUPERSET_LOAD_EXAMPLES: "no"
+  volumes:
+    - ./docker/superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+    - superset_home:/app/superset_home
+  networks:
+    - dataops_bronze_net
+
 services:
   postgres:
     image: postgres:16.6-alpine
@@ -170,10 +190,70 @@ services:
       retries: 5
       start_period: 30s
 
+  superset-db:
+    image: postgres:16.6-alpine
+    container_name: bronze_superset_db
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: ${SUPERSET_DB_USER:-superset}
+      POSTGRES_PASSWORD: ${SUPERSET_DB_PASSWORD}
+      POSTGRES_DB: ${SUPERSET_DB_NAME:-superset}
+    volumes:
+      - superset_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SUPERSET_DB_USER:-superset} -d ${SUPERSET_DB_NAME:-superset}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - dataops_bronze_net
+
+  superset-init:
+    <<: *superset-common
+    container_name: bronze_superset_init
+    command:
+      - /bin/sh
+      - -c
+      - |
+        superset db upgrade &&
+        superset fab create-admin \
+          --username "${SUPERSET_ADMIN_USER:-admin}" \
+          --firstname Admin \
+          --lastname DataOps \
+          --email "${SUPERSET_ADMIN_EMAIL:-admin@example.com}" \
+          --password "${SUPERSET_ADMIN_PASSWORD}" || true &&
+        superset init
+    depends_on:
+      superset-db:
+        condition: service_healthy
+    restart: "no"
+
+  superset:
+    <<: *superset-common
+    container_name: bronze_superset
+    restart: unless-stopped
+    ports:
+      - "${SUPERSET_BIND_IP:-127.0.0.1}:${SUPERSET_PORT:-8088}:8088"
+    depends_on:
+      superset-db:
+        condition: service_healthy
+      superset-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8088/health"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
 volumes:
   postgres_data:
   oracle_sim_data:
   airflow_logs:
+  superset_db_data:
+  superset_home:
 
 networks:
   dataops_bronze_net:
