@@ -35,3 +35,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('stg_mvprd__mens_contrato') }}
+WHERE data_competencia_emissao >= TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD')
