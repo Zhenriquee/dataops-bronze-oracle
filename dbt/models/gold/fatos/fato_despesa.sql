@@ -9,7 +9,7 @@
 SELECT
     d.data_competencia,
     NVL(dcomp.sk_competencia, d.codigo_periodo) AS sk_competencia,
-    NVL(db.sk_beneficiario, '-1') AS sk_beneficiario,
+    COALESCE(db_prop.sk_beneficiario, db_trans.sk_beneficiario, '-1') AS sk_beneficiario,
     NVL(dp.sk_plano, '-1') AS sk_plano,
     NVL(dpe.sk_prestador, '-1') AS sk_prestador_executante,
     NVL(dpc.sk_prestador, '-1') AS sk_prestador_capa,
@@ -52,9 +52,12 @@ SELECT
 FROM {{ ref('int_despesa_base') }} d
 LEFT JOIN {{ ref('dim_competencia') }} dcomp
     ON dcomp.data_competencia = d.data_competencia
-LEFT JOIN {{ ref('dim_beneficiario') }} db
-    ON db.codigo_beneficiario = d.codigo_beneficiario
-   AND db.sk_beneficiario <> '-1'
+LEFT JOIN {{ ref('dim_beneficiario') }} db_prop
+    ON db_prop.codigo_beneficiario = d.codigo_beneficiario
+   AND db_prop.origem_beneficiario = 'PROPRIO'
+LEFT JOIN {{ ref('dim_beneficiario') }} db_trans
+    ON db_trans.codigo_beneficiario_transito = d.codigo_beneficiario_transito
+   AND db_trans.origem_beneficiario = 'TRANSITO'
 LEFT JOIN {{ ref('dim_plano') }} dp
     ON dp.codigo_plano = d.codigo_plano_execucao
    AND dp.sk_plano <> '-1'
