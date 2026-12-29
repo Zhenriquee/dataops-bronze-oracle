@@ -11,4 +11,9 @@ SELECT
     valor_procedimento,
     carregado_em,
     sistema_origem
-FROM {{ ref('stg_mvprd__itreembolso') }}
+FROM {{ ref('stg_mvprd__itreembolso') }} ir
+WHERE EXISTS (
+    SELECT 1
+    FROM {{ ref('dbaps_reembolso') }} r
+    WHERE r.codigo_reembolso = ir.codigo_reembolso
+)
