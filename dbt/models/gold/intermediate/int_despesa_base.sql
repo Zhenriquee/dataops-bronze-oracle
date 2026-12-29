@@ -93,6 +93,7 @@ vcm_enriquecida AS (
         u.codigo_matricula_alternativa AS carteira_usuario_local,
         u.data_nascimento AS dt_nasc_usuario_local,
         u.codigo_plano AS plano_usuario_local,
+        bt.codigo_beneficiario_transito,
         bt.numero_carteira_beneficiario AS carteira_transito,
         bt.data_nascimento AS dt_nasc_transito,
         bt.codigo_plano AS plano_transito
@@ -133,6 +134,7 @@ producao_medica_agregada AS (
         'PRODUCAO MEDICA' AS origem_despesa,
         v.tipo_cenario_intercambio,
         v.codigo_beneficiario,
+        v.codigo_beneficiario_transito,
         CASE
             WHEN v.codigo_unimed_origem = '174' THEN
                 COALESCE(v.numero_carteira_beneficiario, v.carteira_usuario_local, v.numero_carteira_beneficiario_log, v.numero_carteira_guia)
@@ -195,6 +197,7 @@ producao_medica_agregada AS (
         v.codigo_periodo,
         v.tipo_cenario_intercambio,
         v.codigo_beneficiario,
+        v.codigo_beneficiario_transito,
         CASE
             WHEN v.codigo_unimed_origem = '174' THEN
                 COALESCE(v.numero_carteira_beneficiario, v.carteira_usuario_local, v.numero_carteira_beneficiario_log, v.numero_carteira_guia)
@@ -248,6 +251,7 @@ reembolso_agregado AS (
         'REEMBOLSO' AS origem_despesa,
         'REEMBOLSO' AS tipo_cenario_intercambio,
         reb.codigo_beneficiario,
+        CAST(NULL AS NUMBER(32, 0)) AS codigo_beneficiario_transito,
         NVL(reb.numero_carteira_beneficiario, us.codigo_matricula_alternativa) AS numero_carteira_beneficiario,
         CAST(NULL AS NUMBER(14, 0)) AS codigo_prestador_capa,
         CAST(NULL AS NUMBER(22, 0)) AS codigo_prestador_solicitado,
