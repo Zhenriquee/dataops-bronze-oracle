@@ -27,3 +27,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('dbaps_procedimento') }}
+WHERE codigo_procedimento <> '-1'
