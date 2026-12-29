@@ -36,3 +36,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('stg_mvprd__v_ctas_medicas') }}
+WHERE data_competencia >= TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD')
