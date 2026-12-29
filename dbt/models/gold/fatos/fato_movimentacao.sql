@@ -13,6 +13,7 @@ WITH competencias AS (
         ultimo_dia_mes
     FROM {{ ref('dim_competencia') }}
     WHERE data_competencia <= TRUNC(SYSDATE, 'MM')
+      AND data_competencia >= TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD')
     {% if is_incremental() %}
       AND data_competencia >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -2)
     {% endif %}
