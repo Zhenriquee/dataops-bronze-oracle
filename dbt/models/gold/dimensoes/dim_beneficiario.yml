@@ -4,10 +4,10 @@ models:
   - name: dim_beneficiario
     config:
       tags: ['dominio_beneficiarios_contratos']
-    description: "Dimensão de beneficiários (SCD Tipo 1, LGPD-safe para BI amplo: sem CPF/RG/CNS/contatos, com sk_beneficiario = hash de codigo_beneficiario e faixas etárias ANS)."
+    description: "Dimensão de beneficiários próprios e em trânsito/intercâmbio (SCD Tipo 1, LGPD-safe para BI amplo: sem CPF/RG/CNS/contatos, com sk_beneficiario determinística e faixas etárias ANS)."
     columns:
       - name: sk_beneficiario
-        description: "Chave substituta determinística (hash MD5 de codigo_beneficiario / CD_MATRICULA, ou -1 para sentinela). Derivado de: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+        description: "Chave substituta determinística (hash MD5 de codigo_beneficiario para próprios, MD5 de TRANSITO + codigo_beneficiario_transito para intercâmbio, ou -1 para sentinela). Derivado de: mvprd.DBAPS.USUARIO.CD_MATRICULA, BENEFICIARIO_TRANSITO.CD_BENEFICIARIO_TRANSITO."
         tests:
           - unique:
               config:
@@ -15,8 +15,24 @@ models:
           - not_null:
               config:
                 severity: error
+      - name: origem_beneficiario
+        description: "Origem do cadastro do beneficiário na dimensão ('PROPRIO', 'TRANSITO' ou 'SENTINELA'). Derivado de: mvprd.DBAPS.USUARIO, DBAPS.BENEFICIARIO_TRANSITO."
+        tests:
+          - accepted_values:
+              values: ['PROPRIO', 'TRANSITO', 'SENTINELA']
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
       - name: codigo_beneficiario
-        description: "Matrícula única do beneficiário no sistema MV. Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+        description: "Matrícula única do beneficiário próprio no sistema MV (nulo para beneficiários em trânsito). Origem: mvprd.DBAPS.USUARIO.CD_MATRICULA."
+      - name: codigo_beneficiario_transito
+        description: "Chave primária do beneficiário em trânsito/intercâmbio (nulo para beneficiários próprios). Origem: mvprd.DBAPS.BENEFICIARIO_TRANSITO.CD_BENEFICIARIO_TRANSITO."
+      - name: numero_carteira_beneficiario
+        description: "Número da carteira do beneficiário (carteira alternativa para próprios ou CD_MATRICULA em trânsito). Derivado de: mvprd.DBAPS.USUARIO.CD_MATRICULA_ALTERNATIVA, BENEFICIARIO_TRANSITO.CD_MATRICULA."
+      - name: codigo_unimed
+        description: "Código da Unimed de origem do beneficiário ('174' para próprios ou código da Unimed em trânsito). Derivado de: mvprd.DBAPS.BENEFICIARIO_TRANSITO.CD_UNIMED."
       - name: codigo_contrato
         description: "Código do contrato atual do beneficiário (SCD Tipo 1). Origem: mvprd.DBAPS.USUARIO.CD_CONTRATO."
       - name: codigo_plano
