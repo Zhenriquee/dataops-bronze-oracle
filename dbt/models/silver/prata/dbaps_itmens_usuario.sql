@@ -12,6 +12,11 @@ SELECT
     indicador_lancamento_geracao,
     indicador_pago,
     data_alteracao,
-    carregado_em,
-    sistema_origem
-FROM {{ ref('stg_mvprd__itmens_usuario') }}
+    imu.carregado_em,
+    imu.sistema_origem
+FROM {{ ref('stg_mvprd__itmens_usuario') }} imu
+WHERE EXISTS (
+    SELECT 1
+    FROM {{ ref('dbaps_mens_usuario') }} mu
+    WHERE mu.codigo_mensalidade_beneficiario = imu.codigo_mensalidade_beneficiario
+)
