@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: quarentena_procedimentos_inconsistentes
+    config:
+      tags: ['camada_prata', 'quarentena', 'dominio_procedimentos_saude']
+    description: "View de quarentena da camada Prata listando procedimentos com espaços residuais ou duplicidade após TRIM em DBAPS.PROCEDIMENTO."
+    columns:
+      - name: codigo_procedimento_original
+        description: "Código original do procedimento exatamente como armazenado na Bronze, preservando espaços residuais. Origem: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_procedimento_normalizado
+        description: "Código do procedimento após aplicação de TRIM. Derivado de: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: codigo_grupo_procedimento
+        description: "Código do grupo de procedimento. Origem: mvprd.DBAPS.PROCEDIMENTO.CD_GRUPO_PROCEDIMENTO."
+      - name: descricao_procedimento
+        description: "Descrição padronizada do procedimento. Origem: mvprd.DBAPS.PROCEDIMENTO.DS_PROCEDIMENTO."
+      - name: data_inativacao
+        description: "Data de inativação do procedimento. Origem: mvprd.DBAPS.PROCEDIMENTO.DT_INATIVACAO."
+      - name: status_ativo
+        description: "Indica se o procedimento está ativo ('Sim'/'Não'). Derivado de: mvprd.DBAPS.PROCEDIMENTO.DT_INATIVACAO."
+      - name: flag_possui_espacos
+        description: "Indica se o código original contém espaços no início ou no fim (1=Sim, 0=Não). Derivado de: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config:
+                severity: error
+      - name: flag_duplicado_pos_trim
+        description: "Indica se o código colapsa com outro registro após TRIM (1=Sim, 0=Não). Derivado de: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
+        tests:
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+              config:
+                severity: error
+      - name: quantidade_ocorrencias_trim
+        description: "Quantidade de registros na origem que compartilham o mesmo código normalizado após TRIM. Derivado de: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
+      - name: descartado_na_prata
+        description: "Indica se o registro foi desconsiderado na camada Prata ('Sim'/'Não'). Derivado de: regra de deduplicação em stg_mvprd__procedimento."
+        tests:
+          - accepted_values:
+              values: ['Sim', 'Não']
+              config:
+                severity: error
+      - name: justificativa_inconsistencia
+        description: "Justificativa detalhada da inconsistência identificada para o procedimento. Derivado de: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
+        tests:
+          - not_null:
+              config:
+                severity: error
+      - name: carregado_em
+        description: "Data e hora em que o registro foi carregado na camada Bronze. Origem: mvprd.DBAPS.PROCEDIMENTO.CARREGADO_EM."
+      - name: sistema_origem
+        description: "Identificador do sistema de origem do registro. Origem: mvprd.DBAPS.PROCEDIMENTO.SISTEMA_ORIGEM."
