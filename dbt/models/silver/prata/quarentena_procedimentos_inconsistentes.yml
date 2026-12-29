@@ -4,7 +4,7 @@ models:
   - name: quarentena_procedimentos_inconsistentes
     config:
       tags: ['camada_prata', 'quarentena', 'dominio_procedimentos_saude']
-    description: "View de quarentena da camada Prata listando procedimentos com espaços residuais ou duplicidade após TRIM em DBAPS.PROCEDIMENTO."
+    description: "Tabela de quarentena da camada Prata listando procedimentos com espaços residuais ou duplicidade após TRIM em DBAPS.PROCEDIMENTO."
     columns:
       - name: codigo_procedimento_original
         description: "Código original do procedimento exatamente como armazenado na Bronze, preservando espaços residuais. Origem: mvprd.DBAPS.PROCEDIMENTO.CD_PROCEDIMENTO."
