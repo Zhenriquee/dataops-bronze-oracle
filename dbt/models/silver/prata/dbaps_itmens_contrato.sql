@@ -16,6 +16,11 @@ SELECT
     indicador_forca_contabilizacao,
     tipo_receita,
     data_alteracao,
-    carregado_em,
-    sistema_origem
-FROM {{ ref('stg_mvprd__itmens_contrato') }}
+    imc.carregado_em,
+    imc.sistema_origem
+FROM {{ ref('stg_mvprd__itmens_contrato') }} imc
+WHERE EXISTS (
+    SELECT 1
+    FROM {{ ref('dbaps_mens_contrato') }} mc
+    WHERE mc.codigo_mensalidade_contrato = imc.codigo_mensalidade_contrato
+)
