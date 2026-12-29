@@ -70,6 +70,7 @@ LEFT JOIN {{ ref('dim_prestador') }} dps
 LEFT JOIN {{ ref('dim_procedimento') }} dproc
     ON dproc.codigo_procedimento = d.codigo_procedimento
    AND dproc.sk_procedimento <> '-1'
+WHERE d.data_competencia >= TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD')
 {% if is_incremental() %}
-WHERE d.data_competencia >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -12)
+  AND d.data_competencia >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -12)
 {% endif %}
