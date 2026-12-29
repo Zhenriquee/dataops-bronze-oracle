@@ -21,6 +21,11 @@ SELECT
     codigo_faixa_etaria,
     codigo_conta_receber,
     indicador_valor_mensalidade_cheia,
-    carregado_em,
-    sistema_origem
-FROM {{ ref('stg_mvprd__mens_usuario') }}
+    mu.carregado_em,
+    mu.sistema_origem
+FROM {{ ref('stg_mvprd__mens_usuario') }} mu
+WHERE EXISTS (
+    SELECT 1
+    FROM {{ ref('dbaps_mens_contrato') }} mc
+    WHERE mc.codigo_mensalidade_contrato = mu.codigo_mensalidade_contrato
+)
