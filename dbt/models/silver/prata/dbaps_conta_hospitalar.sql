@@ -13,3 +13,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('stg_mvprd__conta_hospitalar') }}
+WHERE data_apresentacao >= ADD_MONTHS(TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD'), -3)
