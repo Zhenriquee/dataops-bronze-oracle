@@ -40,6 +40,7 @@ LEFT JOIN {{ ref('dim_plano') }} dp
     ON dp.codigo_plano = r.codigo_plano_execucao
    AND dp.sk_plano <> '-1'
 WHERE r.flag_divisor_zero_rateio = 0
+  AND r.data_competencia >= TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD')
 {% if is_incremental() %}
   AND r.data_competencia >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -12)
 {% endif %}
