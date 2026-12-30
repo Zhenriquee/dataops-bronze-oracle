@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_competencia_sk', ['sk_competencia'], unique=true) }}",
+            "{{ oracle_create_index('ux_dim_competencia_dt', ['data_competencia'], unique=true) }}"
+        ]
+    )
+}}
 
 WITH limites AS (
     {% if var("ano_inicio_movimentacao", none) is not none %}
