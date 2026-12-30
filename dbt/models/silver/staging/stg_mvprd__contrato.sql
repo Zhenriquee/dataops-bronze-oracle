@@ -47,24 +47,11 @@ WITH fonte AS (
         {{ normalizar_chave_texto('NM_CIDADE') }} AS nome_cidade_chave,
         {{ limpar_texto('NM_UF', upper_case=true) }} AS sigla_uf,
         {{ anular_sentinela(limpar_texto('NM_CONTRATANTE', upper_case=true)) }} AS nome_contratante,
-        {{ anular_sentinela(limpar_texto('NM_RESPONSAVEL_FINANCEIRO', upper_case=true)) }} AS nome_responsavel_financeiro,
-        {{ anular_sentinela(limpar_texto('DS_ENDERECO_COBRANCA', upper_case=true)) }} AS descricao_endereco_cobranca,
-        {{ anular_sentinela(limpar_texto('DS_BAIRRO', upper_case=true)) }} AS nome_bairro,
-        {{ anular_sentinela(limpar_texto('DS_COMPLEMENTO', upper_case=true)) }} AS descricao_complemento_endereco,
-        CASE
-            WHEN UPPER(TRIM(TO_CHAR(NR_ENDERECO))) IN ('0', 'S/N', 'SN', 'S N') THEN 'S/N'
-            ELSE {{ anular_sentinela(limpar_texto('NR_ENDERECO', upper_case=true)) }}
-        END AS numero_endereco,
         {{ limpar_digitos('NR_CEP') }} AS numero_cep_digitos,
         {{ limpar_digitos('NR_CPF_CGC') }} AS numero_cpf_cnpj_digitos,
-        {{ limpar_digitos('NR_TELEFONE') }} AS numero_telefone,
-        {{ limpar_digitos('NR_CELULAR') }} AS numero_celular,
-        LOWER(TRIM(TO_CHAR(DS_EMAIL))) AS descricao_email,
-        LOWER(TRIM(TO_CHAR(DS_EMAIL_NFE))) AS descricao_email_nfe,
-        LOWER(TRIM(TO_CHAR(DS_EMAIL_BOLETO_DIGITAL))) AS descricao_email_boleto_digital,
         CASE
             WHEN REGEXP_LIKE(
-                COALESCE(NM_RESPONSAVEL_FINANCEIRO, '') || ' ' || COALESCE(DS_ENDERECO_COBRANCA, '') || ' ' || COALESCE(DS_BAIRRO, ''),
+                COALESCE(NM_CONTRATANTE, ''),
                 UNISTR('\00C3[\0080-\00BF]|\00C2[\0080-\00BF]|\FFFD')
             ) THEN 1
             ELSE 0
@@ -123,11 +110,6 @@ SELECT
     nome_cidade_chave,
     sigla_uf,
     nome_contratante,
-    nome_responsavel_financeiro,
-    descricao_endereco_cobranca,
-    nome_bairro,
-    descricao_complemento_endereco,
-    numero_endereco,
     CASE
         WHEN numero_cep_digitos IS NOT NULL THEN LPAD(SUBSTR(numero_cep_digitos, 1, 8), 8, '0')
         ELSE NULL
@@ -149,19 +131,6 @@ SELECT
         WHEN LENGTH(numero_cpf_cnpj_digitos) = 14 THEN {{ validar_cnpj_dv('numero_cpf_cnpj_digitos') }}
         ELSE 0
     END AS flag_cpf_cnpj_valido,
-    numero_telefone,
-    CASE WHEN numero_telefone IS NULL THEN NULL WHEN LENGTH(numero_telefone) IN (10, 11) THEN 1 ELSE 0 END AS flag_telefone_valido,
-    numero_celular,
-    CASE WHEN numero_celular IS NULL THEN NULL WHEN LENGTH(numero_celular) IN (10, 11) THEN 1 ELSE 0 END AS flag_celular_valido,
-    descricao_email,
-    CASE WHEN INSTR(descricao_email, ';') > 0 OR INSTR(descricao_email, ',') > 0 THEN 1 ELSE 0 END AS flag_email_multiplo,
-    CASE
-        WHEN descricao_email IS NULL THEN NULL
-        WHEN REGEXP_LIKE(descricao_email, '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$') THEN 1
-        ELSE 0
-    END AS flag_email_valido,
-    descricao_email_nfe,
-    descricao_email_boleto_digital,
     flag_mojibake,
     CASE WHEN data_venda < DATE '1990-01-01' OR data_venda > SYSDATE THEN 1 ELSE 0 END AS flag_data_venda_anomala,
     CASE WHEN data_vencimento_contrato < data_venda THEN 1 ELSE 0 END AS flag_data_vencimento_invalida,
