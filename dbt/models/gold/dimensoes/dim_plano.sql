@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_plano_sk', ['sk_plano'], unique=true) }}",
+            "{{ oracle_create_index('ux_dim_plano_cd', ['codigo_plano'], unique=true) }}"
+        ]
+    )
+}}
 
 SELECT
     CAST('-1' AS VARCHAR2(32)) AS sk_plano,
