@@ -1,4 +1,14 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_beneficiario_sk', ['sk_beneficiario'], unique=true) }}",
+            "{{ oracle_create_index('ix_dim_benef_proprio', ['origem_beneficiario', 'codigo_beneficiario']) }}",
+            "{{ oracle_create_index('ix_dim_benef_transito', ['origem_beneficiario', 'codigo_beneficiario_transito']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     CAST('-1' AS VARCHAR2(32)) AS sk_beneficiario,
