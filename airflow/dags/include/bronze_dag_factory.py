@@ -10,7 +10,13 @@ from typing import Any
 from airflow.decorators import dag, task
 from airflow.operators.python import get_current_context
 
-from include.core.callbacks import build_dag_doc_md, on_failure_callback, on_retry_callback
+from include.core.callbacks import (
+    build_dag_doc_md,
+    on_dag_failure_callback,
+    on_dag_success_callback,
+    on_failure_callback,
+    on_retry_callback,
+)
 from include.core.config_models import BronzeExtractionConfig, load_yaml_model
 from include.core.datasets import bronze_dataset, bronze_dataset_uri
 from include.core.dbt_runner import run_dbt_command
@@ -106,6 +112,8 @@ class BronzeDagFactory:
             max_active_runs=1,
             dagrun_timeout=timedelta(minutes=spec.execution_timeout_minutes * 2),
             default_args=default_args,
+            on_success_callback=on_dag_success_callback,
+            on_failure_callback=on_dag_failure_callback,
             tags=spec.tags,
         )
         def _generated_bronze_dag():
