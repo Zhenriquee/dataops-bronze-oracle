@@ -36,6 +36,7 @@ class BronzeDagSpec:
     sistema: str = "mvprd"
     tabela_destino: str = ""
     pool: str = "erp_mvprd_ro_pool"
+    tipo_carga: str = "dimensional"
     retries: int = 1
     retry_delay_minutes: int = 2
     execution_timeout_minutes: int = 30
@@ -74,6 +75,7 @@ class BronzeDagFactory:
             sistema=sistema,
             tabela_destino=tabela_dest,
             pool=cfg.pool,
+            tipo_carga=cfg.tipo_carga,
             retries=cfg.retries,
             retry_delay_minutes=cfg.retry_delay_minutes,
             execution_timeout_minutes=cfg.execution_timeout_minutes,
