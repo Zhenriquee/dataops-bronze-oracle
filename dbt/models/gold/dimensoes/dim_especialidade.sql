@@ -43,3 +43,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('dbaps_especialidade') }}
+WHERE codigo_especialidade <> -1
