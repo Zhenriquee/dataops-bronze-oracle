@@ -1,4 +1,13 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_prata_mens_cont_pk', ['codigo_mensalidade_contrato'], unique=true) }}",
+            "{{ oracle_create_index('ix_prata_mens_cont_comp', ['data_competencia_emissao', 'flag_cancelada', 'tipo_receita']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     codigo_mensalidade_contrato,

@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ix_prata_itmens_usu_lcto', ['codigo_mensalidade_beneficiario', 'codigo_lancamento_mensalidade']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     codigo_mensalidade_beneficiario,

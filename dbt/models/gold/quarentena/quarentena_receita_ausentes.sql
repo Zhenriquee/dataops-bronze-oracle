@@ -65,7 +65,7 @@ SELECT
     a.valor_mensalidade,
     CASE
         WHEN a.flag_tem_mens_contrato = 0 THEN 'MENSALIDADE_CONTRATO_NAO_ENCONTRADA'
-        WHEN a.data_competencia_emissao < DATE '2022-01-01' THEN 'EMISSAO_ANTERIOR_2022'
+        WHEN a.data_competencia_emissao < TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD') THEN 'EMISSAO_ANTERIOR_CORTE'
         WHEN a.flag_cancelada = 1 THEN 'MENSALIDADE_CANCELADA'
         WHEN a.flag_sem_cobranca_nem_pagamento = 1 THEN 'SEM_PROCESSAMENTO_E_SEM_PAGAMENTO'
         WHEN NVL(a.tipo_receita, 'NI') <> 'M' THEN 'TIPO_RECEITA_DIFERENTE_M'
@@ -78,8 +78,8 @@ SELECT
     CASE
         WHEN a.flag_tem_mens_contrato = 0 THEN
             'Mensalidade do contrato (CD_MENS_CONTRATO) não encontrada em dbaps_mens_contrato.'
-        WHEN a.data_competencia_emissao < DATE '2022-01-01' THEN
-            'Data de emissão (' || TO_CHAR(a.data_emissao, 'DD/MM/YYYY') || ') anterior ao corte de 01/01/2022.'
+        WHEN a.data_competencia_emissao < TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD') THEN
+            'Data de emissão (' || TO_CHAR(a.data_emissao, 'DD/MM/YYYY') || ') anterior ao corte de 01/01/{{ var("ano_inicio_fatos", "2025") }}.'
         WHEN a.flag_cancelada = 1 THEN
             'Mensalidade cancelada (DT_CANCELAMENTO = ' || TO_CHAR(a.data_cancelamento, 'DD/MM/YYYY') || ').'
         WHEN a.flag_sem_cobranca_nem_pagamento = 1 THEN
@@ -103,4 +103,4 @@ SELECT
 FROM ausentes a
 LEFT JOIN {{ ref('dim_beneficiario') }} db
     ON db.codigo_beneficiario = a.codigo_beneficiario
-   AND db.sk_beneficiario <> '-1'
+   AND db.origem_beneficiario = 'PROPRIO'

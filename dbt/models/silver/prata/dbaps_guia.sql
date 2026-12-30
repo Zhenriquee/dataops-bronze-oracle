@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_prata_guia_pk', ['numero_guia'], unique=true) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     numero_guia,

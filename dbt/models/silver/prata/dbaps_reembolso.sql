@@ -1,4 +1,13 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_prata_reembolso_pk', ['codigo_reembolso'], unique=true) }}",
+            "{{ oracle_create_index('ix_prata_reembolso_comp', ['data_competencia_inclusao']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     codigo_reembolso,

@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_prata_contrato_pk', ['codigo_contrato'], unique=true) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 WITH usuarios_ativos_por_contrato AS (
     SELECT

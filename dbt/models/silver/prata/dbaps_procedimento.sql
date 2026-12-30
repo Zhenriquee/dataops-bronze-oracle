@@ -1,4 +1,13 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_prata_proc_pk', ['codigo_procedimento'], unique=true) }}",
+            "{{ oracle_create_index('ix_prata_proc_tipo', ['tipo_procedimento', 'codigo_procedimento']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     p.codigo_procedimento,

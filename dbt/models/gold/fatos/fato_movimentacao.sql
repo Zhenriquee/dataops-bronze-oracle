@@ -97,7 +97,7 @@ SELECT
 FROM movimentos_expandido m
 LEFT JOIN {{ ref('dim_beneficiario') }} db
     ON db.codigo_beneficiario = m.codigo_beneficiario
-   AND db.sk_beneficiario <> '-1'
+   AND db.origem_beneficiario = 'PROPRIO'
 LEFT JOIN {{ ref('dim_contrato') }} dc
     ON dc.codigo_contrato = m.codigo_contrato
    AND dc.sk_contrato <> '-1'

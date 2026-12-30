@@ -48,7 +48,7 @@ vcm_ausentes AS (
         c.numero_guia,
         c.valor_total_origem,
         CASE
-            WHEN c.data_competencia < DATE '2022-01-01' THEN 'COMPETENCIA_ANTERIOR_202201'
+            WHEN c.data_competencia < TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD') THEN 'COMPETENCIA_ANTERIOR_CORTE'
             WHEN c.flag_item_glosado = 1 THEN 'ITEM_GLOSADO'
             WHEN c.flag_equipe_glosada = 1 THEN 'EQUIPE_GLOSADA'
             WHEN NVL(c.codigo_refaturar, 'N') <> 'N' THEN 'CONTA_REFATURAMENTO'
@@ -58,8 +58,8 @@ vcm_ausentes AS (
             ELSE 'TIPO_FATURA_OU_CENARIO_FORA_REGRA'
         END AS codigo_motivo_quarentena,
         CASE
-            WHEN c.data_competencia < DATE '2022-01-01' THEN
-                'Competência (' || c.codigo_periodo || ') anterior ao corte de 202201.'
+            WHEN c.data_competencia < TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD') THEN
+                'Competência (' || c.codigo_periodo || ') anterior ao corte de {{ var("ano_inicio_fatos", "2025") }}-01-01.'
             WHEN c.flag_item_glosado = 1 THEN
                 'Conta com item glosado (CD_MOTIVO_ITCONTA IS NOT NULL).'
             WHEN c.flag_equipe_glosada = 1 THEN
@@ -97,12 +97,12 @@ reembolso_ausentes AS (
         r.numero_guia,
         CAST(0 AS NUMBER(16, 4)) AS valor_total_origem,
         CASE
-            WHEN r.data_competencia_inclusao < DATE '2022-01-01' THEN 'COMPETENCIA_ANTERIOR_202201'
+            WHEN r.data_competencia_inclusao < TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD') THEN 'COMPETENCIA_ANTERIOR_CORTE'
             ELSE 'REEMBOLSO_SEM_ITENS'
         END AS codigo_motivo_quarentena,
         CASE
-            WHEN r.data_competencia_inclusao < DATE '2022-01-01' THEN
-                'Reembolso com data de inclusão anterior a 01/01/2022.'
+            WHEN r.data_competencia_inclusao < TO_DATE('{{ var("ano_inicio_fatos", "2025") }}-01-01', 'YYYY-MM-DD') THEN
+                'Reembolso com data de inclusão anterior a 01/01/{{ var("ano_inicio_fatos", "2025") }}.'
             ELSE
                 'Reembolso sem itens correspondentes em dbaps_itreembolso.'
         END AS justificativa_ausencia,
@@ -141,4 +141,4 @@ SELECT
 FROM unificada u
 LEFT JOIN {{ ref('dim_beneficiario') }} db
     ON db.codigo_beneficiario = u.codigo_beneficiario
-   AND db.sk_beneficiario <> '-1'
+   AND db.origem_beneficiario = 'PROPRIO'

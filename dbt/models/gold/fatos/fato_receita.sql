@@ -39,7 +39,7 @@ LEFT JOIN {{ ref('dim_competencia') }} dcomp
     ON dcomp.data_competencia = r.data_competencia
 LEFT JOIN {{ ref('dim_beneficiario') }} db
     ON db.codigo_beneficiario = r.codigo_beneficiario
-   AND db.sk_beneficiario <> '-1'
+   AND db.origem_beneficiario = 'PROPRIO'
 LEFT JOIN {{ ref('dim_contrato') }} dc
     ON dc.codigo_contrato = r.codigo_contrato
    AND dc.sk_contrato <> '-1'

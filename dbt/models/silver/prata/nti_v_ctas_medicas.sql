@@ -1,4 +1,14 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ix_prata_vcm_comp_orig_ref', ['data_competencia', 'tipo_origem', 'codigo_refaturar']) }}",
+            "{{ oracle_create_index('ix_prata_vcm_conta_lote', ['codigo_conta_medica', 'codigo_lote']) }}",
+            "{{ oracle_create_index('ix_prata_vcm_guia', ['numero_guia']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     codigo_periodo,
