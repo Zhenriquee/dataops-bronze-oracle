@@ -53,3 +53,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('dbaps_plano') }}
+WHERE codigo_plano <> -1
