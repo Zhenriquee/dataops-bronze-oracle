@@ -64,3 +64,4 @@ SELECT
     carregado_em,
     sistema_origem
 FROM {{ ref('dbaps_contrato') }}
+WHERE codigo_contrato <> -1
