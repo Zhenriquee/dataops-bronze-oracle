@@ -2,7 +2,16 @@
     config(
         materialized='incremental',
         incremental_strategy='delete+insert',
-        unique_key=['data_competencia', 'origem_despesa', 'codigo_atendimento', 'codigo_lancamento']
+        unique_key=['data_competencia', 'origem_despesa', 'codigo_atendimento', 'codigo_lancamento'],
+        post_hook=[
+            "{{ oracle_create_index('ux_fato_despesa_pk', ['data_competencia', 'origem_despesa', 'codigo_atendimento', 'codigo_lancamento'], unique=true) }}",
+            "{{ oracle_create_index('ix_fato_despesa_benef', ['data_competencia', 'sk_beneficiario']) }}",
+            "{{ oracle_create_index('ix_fato_despesa_plano', ['data_competencia', 'sk_plano']) }}",
+            "{{ oracle_create_index('ix_fato_despesa_prest', ['data_competencia', 'sk_prestador_executante']) }}",
+            "{{ oracle_create_index('ix_fato_despesa_proc', ['data_competencia', 'sk_procedimento']) }}",
+            "{{ oracle_create_index('ix_fato_despesa_interc', ['data_competencia', 'tipo_cenario_intercambio']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
     )
 }}
 
