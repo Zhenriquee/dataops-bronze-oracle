@@ -87,6 +87,7 @@ class BronzeDagFactory:
             "retries": spec.retries,
             "retry_delay": timedelta(minutes=spec.retry_delay_minutes),
             "execution_timeout": timedelta(minutes=spec.execution_timeout_minutes),
+            "priority_weight": 10 if spec.tipo_carga == "dimensional" else 1,
             "on_failure_callback": on_failure_callback,
             "on_retry_callback": on_retry_callback,
         }
