@@ -123,8 +123,9 @@ class FatoStrategy(ExtractionStrategy):
         total_affected = 0
         total_batches = 0
 
-        for sub_start, sub_end in sub_windows:
+        for idx, (sub_start, sub_end) in enumerate(sub_windows):
             bind_params = {"dt_inicio": sub_start, "dt_fim": sub_end}
+            ensure_tbl = idx == 0
             if estrategia_escrita == "delete_insert_janela":
                 rows_chunk, batches_chunk = self.execute_stream_delete_insert(
                     src_conn=src_conn,
@@ -136,6 +137,7 @@ class FatoStrategy(ExtractionStrategy):
                     schema_destino=schema_destino,
                     tabela_destino=tabela_destino,
                     batch_size=batch_size,
+                    ensure_table=ensure_tbl,
                 )
             elif estrategia_escrita == "merge" or (estrategia_escrita == "auto" and pk_cols):
                 rows_chunk, affected_chunk, batches_chunk = self.execute_stream_merge(
@@ -148,6 +150,7 @@ class FatoStrategy(ExtractionStrategy):
                     tabela_destino=tabela_destino,
                     pk_cols=pk_cols,
                     batch_size=batch_size,
+                    ensure_table=ensure_tbl,
                 )
                 total_affected += affected_chunk
             else:
@@ -160,6 +163,7 @@ class FatoStrategy(ExtractionStrategy):
                     schema_destino=schema_destino,
                     tabela_destino=tabela_destino,
                     batch_size=batch_size,
+                    ensure_table=ensure_tbl,
                 )
             total_rows += rows_chunk
             total_batches += batches_chunk
