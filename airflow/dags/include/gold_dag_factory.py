@@ -12,7 +12,13 @@ from airflow.operators.python import get_current_context
 from airflow.timetables.datasets import DatasetOrTimeSchedule
 from airflow.timetables.trigger import CronTriggerTimetable
 
-from include.core.callbacks import build_dag_doc_md, on_failure_callback, on_retry_callback
+from include.core.callbacks import (
+    build_dag_doc_md,
+    on_dag_failure_callback,
+    on_dag_success_callback,
+    on_failure_callback,
+    on_retry_callback,
+)
 from include.core.config_models import GoldMartConfig, load_yaml_model
 from include.core.datasets import gold_dataset
 from include.core.dbt_runner import run_dbt_command, validate_layer_env
@@ -77,6 +83,8 @@ class GoldDagFactory:
             max_active_tasks=spec.dbt_threads,
             dagrun_timeout=timedelta(minutes=spec.execution_timeout_minutos * 2),
             default_args=default_args,
+            on_success_callback=on_dag_success_callback,
+            on_failure_callback=on_dag_failure_callback,
             params={"full_refresh_fatos": False},
             tags=tags,
         )
