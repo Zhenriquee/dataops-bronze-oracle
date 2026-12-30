@@ -1,4 +1,13 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_prestador_sk', ['sk_prestador'], unique=true) }}",
+            "{{ oracle_create_index('ux_dim_prestador_cd', ['codigo_prestador'], unique=true) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
+    )
+}}
 
 SELECT
     CAST('-1' AS VARCHAR2(32)) AS sk_prestador,
