@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_mot_deslig_sk', ['sk_motivo_desligamento'], unique=true) }}",
+            "{{ oracle_create_index('ux_dim_mot_deslig_cd', ['codigo_motivo_desligamento'], unique=true) }}"
+        ]
+    )
+}}
 
 WITH distintos AS (
     SELECT DISTINCT
