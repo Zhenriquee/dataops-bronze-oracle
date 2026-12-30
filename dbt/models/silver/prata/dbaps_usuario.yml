@@ -74,21 +74,6 @@ models:
       - name: nome_beneficiario
         description: "Nome completo do beneficiário padronizado sem sentinelas. Origem: mvprd.DBAPS.USUARIO.NM_SEGURADO."
         tags: ['lgpd_pii']
-      - name: nome_mae
-        description: "Nome da mãe do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_MAE."
-        tags: ['lgpd_pii']
-      - name: nome_pai
-        description: "Nome do pai do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_PAI."
-        tags: ['lgpd_pii']
-      - name: nome_conjuge
-        description: "Nome do cônjuge do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_CONJUGE."
-        tags: ['lgpd_pii']
-      - name: nome_social
-        description: "Nome social do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NM_SOCIAL."
-        tags: ['lgpd_pii']
-      - name: nome_beneficiario_carteira
-        description: "Nome impresso na carteirinha do beneficiário. Origem: mvprd.DBAPS.USUARIO.NM_BENEFICIARIO_CARTEIRA."
-        tags: ['lgpd_pii']
       - name: numero_cpf
         description: "CPF do beneficiário formatado com 11 dígitos e zero à esquerda. Origem: mvprd.DBAPS.USUARIO.NR_CPF."
         tags: ['lgpd_pii']
@@ -101,51 +86,6 @@ models:
         description: "Indica se o CNS possui formato e dígito verificador válidos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_CNS."
       - name: tipo_anomalia_cns
         description: "Classificação da consistência do CNS (valido, tamanho_11_provavel_cpf, formato_invalido, dv_invalido). Derivado de: mvprd.DBAPS.USUARIO.NR_CNS."
-      - name: numero_pis_pasep
-        description: "Número PIS/PASEP formatado com 11 dígitos e zero à esquerda. Origem: mvprd.DBAPS.USUARIO.CD_PIS_PASEP."
-        tags: ['lgpd_pii']
-      - name: numero_declaracao_nascido_vivo
-        description: "Número da Declaração de Nascido Vivo (DN) contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_DN."
-        tags: ['lgpd_pii']
-      - name: flag_dn_valido
-        description: "Indica se a DN possui exatamente 11 dígitos numéricos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_DN."
-      - name: numero_rg
-        description: "Número do Registro Geral (RG) do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.NR_RG."
-        tags: ['lgpd_pii']
-      - name: nome_orgao_expeditor_rg
-        description: "Órgão expedidor do RG em maiúsculas. Origem: mvprd.DBAPS.USUARIO.DS_ORGAO_EXPEDITOR."
-      - name: sigla_uf_rg
-        description: "Sigla da UF emissora do RG validada contra as 27 UFs brasileiras. Origem: mvprd.DBAPS.USUARIO.CD_UF_RG."
-      - name: numero_telefone
-        description: "Telefone fixo residencial do beneficiário contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_TELEFONE."
-        tags: ['lgpd_pii']
-      - name: flag_telefone_valido
-        description: "Indica telefone com 10 ou 11 dígitos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_TELEFONE."
-      - name: numero_celular
-        description: "Telefone celular principal contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_CELULAR."
-        tags: ['lgpd_pii']
-      - name: flag_celular_valido
-        description: "Indica celular principal com 11 dígitos (1). Derivado de: mvprd.DBAPS.USUARIO.NR_CELULAR."
-      - name: numero_celular_secundario
-        description: "Telefone celular secundário contendo apenas dígitos. Origem: mvprd.DBAPS.USUARIO.NR_CELULAR_2."
-        tags: ['lgpd_pii']
-      - name: descricao_email
-        description: "E-mail principal do beneficiário em minúsculas. Origem: mvprd.DBAPS.USUARIO.DS_EMAIL."
-        tags: ['lgpd_pii']
-      - name: flag_email_multiplo
-        description: "Indica múltiplos e-mails informados no mesmo campo (1). Derivado de: mvprd.DBAPS.USUARIO.DS_EMAIL."
-      - name: flag_email_valido
-        description: "Indica e-mail em formato válido (1) ou inválido (0). Derivado de: mvprd.DBAPS.USUARIO.DS_EMAIL."
-      - name: descricao_email_secundario
-        description: "E-mail secundário do beneficiário em minúsculas. Origem: mvprd.DBAPS.USUARIO.DS_EMAIL_2."
-        tags: ['lgpd_pii']
-      - name: descricao_endereco_residencial
-        description: "Logradouro residencial do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.DS_ENDERECO."
-        tags: ['lgpd_pii']
-      - name: nome_bairro_residencial
-        description: "Bairro residencial do beneficiário padronizado. Origem: mvprd.DBAPS.USUARIO.DS_BAIRRO."
-      - name: descricao_complemento_residencial
-        description: "Complemento do endereço residencial padronizado. Origem: mvprd.DBAPS.USUARIO.DS_COMPLEMENTO."
       - name: numero_cep
         description: "CEP residencial formatado com 8 dígitos e zero à esquerda. Origem: mvprd.DBAPS.USUARIO.NR_CEP."
       - name: flag_cep_generico
@@ -175,20 +115,6 @@ models:
         description: "Data de inclusão cadastral do beneficiário (sentinela 1900-01-01 anulada). Origem: mvprd.DBAPS.USUARIO.DT_CADASTRO."
       - name: flag_inclusao_futura
         description: "Indica data de cadastro posterior à data atual (1). Derivado de: mvprd.DBAPS.USUARIO.DT_CADASTRO."
-      - name: data_comissao_inicial
-        description: "Data inicial considerada para comissionamento (sentinela 1900-01-01 anulada). Origem: mvprd.DBAPS.USUARIO.DT_COMISSAO_INICIAL."
-      - name: data_admissao
-        description: "Data de admissão na empresa (anulada se anterior ao nascimento). Origem: mvprd.DBAPS.USUARIO.DT_ADMISSAO."
-      - name: data_expedicao_rg
-        description: "Data de expedição do RG (anulada se anterior ao nascimento). Origem: mvprd.DBAPS.USUARIO.DT_EXPEDICAO_RG."
-      - name: data_casamento
-        description: "Data de casamento do beneficiário (anulada se anterior ao nascimento). Origem: mvprd.DBAPS.USUARIO.DT_CASAMENTO."
-      - name: data_desligamento_programada
-        description: "Data programada para desligamento futuro do beneficiário. Origem: mvprd.DBAPS.USUARIO.DT_DESLIGAMENTO_PROGRAMADA."
-      - name: data_migracao_registro
-        description: "Data de criação/migração técnica do registro na tabela. Origem: mvprd.DBAPS.USUARIO.DT_CRIACAO."
-      - name: data_hora_ultima_sincronizacao
-        description: "Data e hora da última sincronização do registro no MV. Origem: mvprd.DBAPS.USUARIO.TS_ULTIMA_SINCRONIZACAO."
       - name: flag_mojibake
         description: "Indica possível erro de codificação UTF-8/Latin-1 nos campos textuais (1). Derivado de: mvprd.DBAPS.USUARIO.NM_SEGURADO, USUARIO.DS_ENDERECO, USUARIO.DS_BAIRRO."
       - name: flag_registro_tecnico
