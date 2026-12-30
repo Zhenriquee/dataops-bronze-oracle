@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import gc
 import os
 import re
 from abc import ABC, abstractmethod
@@ -256,9 +255,11 @@ class ExtractionStrategy(ABC):
         schema_destino: str,
         tabela_destino: str,
         batch_size: int,
+        ensure_table: bool = True,
     ) -> tuple[int, int]:
         """Executa SELECT READ ONLY em lotes (fetchmany) e insere append-only (executemany)."""
         validated_sql = validate_readonly_sql(select_sql)
+        safe_sistema = re.sub(r"[^A-Za-z0-9_]", "", sistema_origem.upper()) or "ORIGEM"
         total_rows = 0
         batches = 0
 
@@ -266,19 +267,20 @@ class ExtractionStrategy(ABC):
             src_conn.rollback()
             src_cur.execute("SET TRANSACTION READ ONLY")
             src_cur.arraysize = batch_size
+            src_cur.prefetchrows = batch_size + 1
             src_cur.execute(validated_sql, bind_params)
 
-            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
+            if ensure_table:
+                ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
 
             col_names = [d.name.upper() for d in src_cur.description]
-            input_sizes = build_input_sizes(src_cur.description)
+            input_sizes = build_input_sizes(src_cur.description, include_sistema=False)
             placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
-            idx_sys = len(col_names) + 1
 
             insert_sql = (
                 f"INSERT INTO {schema_destino}.{tabela_destino} "
                 f"({', '.join(col_names)}, CARREGADO_EM, SISTEMA_ORIGEM) "
-                f"VALUES ({placeholders}, SYSTIMESTAMP, :{idx_sys})"
+                f"VALUES ({placeholders}, SYSTIMESTAMP, '{safe_sistema}')"
             )
 
             while True:
@@ -286,17 +288,13 @@ class ExtractionStrategy(ABC):
                 if not rows:
                     break
 
-                payload = [(*row, sistema_origem) for row in rows]
                 if input_sizes:
                     dst_cur.setinputsizes(*input_sizes)
-                dst_cur.executemany(insert_sql, payload)
+                dst_cur.executemany(insert_sql, rows)
                 dst_conn.commit()
 
-                total_rows += len(payload)
+                total_rows += len(rows)
                 batches += 1
-
-                del rows, payload
-                gc.collect()
 
         return total_rows, batches
 
@@ -321,8 +319,9 @@ class ExtractionStrategy(ABC):
         tabela_destino: str,
         pk_cols: list[str],
         batch_size: int,
+        ensure_table: bool = True,
     ) -> tuple[int, int, int]:
-        """Executa SELECT READ ONLY em lotes via staging e aplica MERGE INTO idempotente por PK."""
+        """Executa SELECT READ ONLY em lotes via staging NOLOGGING + APPEND_VALUES e aplica MERGE INTO."""
         validated_sql = validate_readonly_sql(select_sql)
         pk_upper = [c.strip().upper() for c in pk_cols]
         stg_table = f"STG_{tabela_destino[:26]}"
@@ -334,12 +333,14 @@ class ExtractionStrategy(ABC):
             src_conn.rollback()
             src_cur.execute("SET TRANSACTION READ ONLY")
             src_cur.arraysize = batch_size
+            src_cur.prefetchrows = batch_size + 1
             if bind_params:
                 src_cur.execute(validated_sql, bind_params)
             else:
                 src_cur.execute(validated_sql)
 
-            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description, pk_cols=pk_upper)
+            if ensure_table:
+                ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description, pk_cols=pk_upper)
 
             col_names = [d.name.upper() for d in src_cur.description]
             stg_cols_ddl = ", ".join(f"{d.name.upper()} {oracle_ddl_type(d)}" for d in src_cur.description)
@@ -351,7 +352,7 @@ class ExtractionStrategy(ABC):
             }
             placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
             insert_stg_sql = (
-                f"INSERT INTO {schema_destino}.{stg_table} ({', '.join(col_names)}) "
+                f"INSERT /*+ APPEND_VALUES */ INTO {schema_destino}.{stg_table} ({', '.join(col_names)}) "
                 f"VALUES ({placeholders})"
             )
             merge_sql = build_oracle_merge_sql(
@@ -364,7 +365,7 @@ class ExtractionStrategy(ABC):
             )
 
             self._drop_table_if_exists(dst_cur, schema_destino, stg_table)
-            dst_cur.execute(f"CREATE TABLE {schema_destino}.{stg_table} ({stg_cols_ddl})")
+            dst_cur.execute(f"CREATE TABLE {schema_destino}.{stg_table} ({stg_cols_ddl}) NOLOGGING")
             try:
                 while True:
                     rows = src_cur.fetchmany(batch_size)
@@ -377,9 +378,6 @@ class ExtractionStrategy(ABC):
                     dst_cur.executemany(insert_stg_sql, rows)
                     dst_conn.commit()
                     batches += 1
-
-                    del rows
-                    gc.collect()
 
                 if rows_read > 0:
                     dst_cur.execute(merge_sql, {"sistema_origem": sistema_origem})
@@ -401,10 +399,12 @@ class ExtractionStrategy(ABC):
         schema_destino: str,
         tabela_destino: str,
         batch_size: int,
+        ensure_table: bool = True,
     ) -> tuple[int, int]:
         """Remove a janela no destino DBCAU e insere os dados lidos em READ ONLY da origem."""
         validated_sql = validate_readonly_sql(select_sql)
         col_del = delete_col.strip().upper()
+        safe_sistema = re.sub(r"[^A-Za-z0-9_]", "", sistema_origem.upper()) or "ORIGEM"
         total_rows = 0
         batches = 0
 
@@ -412,17 +412,12 @@ class ExtractionStrategy(ABC):
             src_conn.rollback()
             src_cur.execute("SET TRANSACTION READ ONLY")
             src_cur.arraysize = batch_size
+            src_cur.prefetchrows = batch_size + 1
             src_cur.execute(validated_sql, bind_params)
 
-            ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
-            # Remove índice UNIQUE legado caso tenha sido criado por engano na coluna de janela
-            try:
-                dst_cur.execute(f"DROP INDEX {schema_destino}.IX_{tabela_destino[:22]}_PK")
-            except oracledb.DatabaseError as exc:
-                (err_obj,) = exc.args
-                if err_obj.code != 1418:  # ORA-01418: índice não existe
-                    raise
-            _ensure_pk_index(dst_cur, schema_destino, tabela_destino, [col_del], unique=False, suffix="DT")
+            if ensure_table:
+                ensure_bronze_table(dst_cur, schema_destino, tabela_destino, src_cur.description)
+                _ensure_pk_index(dst_cur, schema_destino, tabela_destino, [col_del], unique=False, suffix="DT")
 
             dst_cur.execute(
                 f"DELETE FROM {schema_destino}.{tabela_destino} "
@@ -431,13 +426,12 @@ class ExtractionStrategy(ABC):
             )
 
             col_names = [d.name.upper() for d in src_cur.description]
-            input_sizes = build_input_sizes(src_cur.description)
+            input_sizes = build_input_sizes(src_cur.description, include_sistema=False)
             placeholders = ", ".join(f":{i + 1}" for i in range(len(col_names)))
-            idx_sys = len(col_names) + 1
             insert_sql = (
                 f"INSERT INTO {schema_destino}.{tabela_destino} "
                 f"({', '.join(col_names)}, CARREGADO_EM, SISTEMA_ORIGEM) "
-                f"VALUES ({placeholders}, SYSTIMESTAMP, :{idx_sys})"
+                f"VALUES ({placeholders}, SYSTIMESTAMP, '{safe_sistema}')"
             )
 
             while True:
@@ -445,15 +439,11 @@ class ExtractionStrategy(ABC):
                 if not rows:
                     break
 
-                payload = [(*row, sistema_origem) for row in rows]
                 if input_sizes:
                     dst_cur.setinputsizes(*input_sizes)
-                dst_cur.executemany(insert_sql, payload)
-                total_rows += len(payload)
+                dst_cur.executemany(insert_sql, rows)
+                total_rows += len(rows)
                 batches += 1
-
-                del rows, payload
-                gc.collect()
 
             dst_conn.commit()
 
