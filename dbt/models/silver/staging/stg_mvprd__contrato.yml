@@ -107,18 +107,6 @@ models:
         description: "Sigla da UF do endereço de cobrança do contrato. Origem: mvprd.DBAPS.CONTRATO.NM_UF."
       - name: nome_contratante
         description: "Nome ou razão social do contratante padronizado. Origem: mvprd.DBAPS.CONTRATO.NM_CONTRATANTE."
-      - name: nome_responsavel_financeiro
-        description: "Nome do responsável financeiro do contrato padronizado e sem sentinelas. Origem: mvprd.DBAPS.CONTRATO.NM_RESPONSAVEL_FINANCEIRO."
-        tags: ['lgpd_pii']
-      - name: descricao_endereco_cobranca
-        description: "Logradouro de cobrança do contrato padronizado. Origem: mvprd.DBAPS.CONTRATO.DS_ENDERECO_COBRANCA."
-        tags: ['lgpd_pii']
-      - name: nome_bairro
-        description: "Nome do bairro de cobrança padronizado. Origem: mvprd.DBAPS.CONTRATO.DS_BAIRRO."
-      - name: descricao_complemento_endereco
-        description: "Complemento do endereço de cobrança padronizado. Origem: mvprd.DBAPS.CONTRATO.DS_COMPLEMENTO."
-      - name: numero_endereco
-        description: "Número do endereço de cobrança (0 e variações convertidos para S/N). Origem: mvprd.DBAPS.CONTRATO.NR_ENDERECO."
       - name: numero_cep
         description: "CEP de cobrança formatado com 8 dígitos e zero à esquerda. Origem: mvprd.DBAPS.CONTRATO.NR_CEP."
       - name: flag_cep_generico
@@ -137,27 +125,6 @@ models:
               config:
                 severity: warn
                 where: "numero_cpf_cnpj is not null"
-      - name: numero_telefone
-        description: "Telefone fixo de contato do contrato contendo apenas dígitos (remove NBSP). Origem: mvprd.DBAPS.CONTRATO.NR_TELEFONE."
-        tags: ['lgpd_pii']
-      - name: flag_telefone_valido
-        description: "Indica telefone com 10 ou 11 dígitos (1). Derivado de: mvprd.DBAPS.CONTRATO.NR_TELEFONE."
-      - name: numero_celular
-        description: "Telefone celular de contato do contrato contendo apenas dígitos. Origem: mvprd.DBAPS.CONTRATO.NR_CELULAR."
-        tags: ['lgpd_pii']
-      - name: flag_celular_valido
-        description: "Indica celular com 10 ou 11 dígitos (1). Derivado de: mvprd.DBAPS.CONTRATO.NR_CELULAR."
-      - name: descricao_email
-        description: "E-mail principal de contato do contrato em minúsculas. Origem: mvprd.DBAPS.CONTRATO.DS_EMAIL."
-        tags: ['lgpd_pii']
-      - name: flag_email_multiplo
-        description: "Indica presença de múltiplos e-mails separados por vírgula ou ponto e vírgula (1). Derivado de: mvprd.DBAPS.CONTRATO.DS_EMAIL."
-      - name: flag_email_valido
-        description: "Indica e-mail em formato válido (1) ou inválido (0). Derivado de: mvprd.DBAPS.CONTRATO.DS_EMAIL."
-      - name: descricao_email_nfe
-        description: "E-mail destinado ao envio de Nota Fiscal Eletrônica em minúsculas. Origem: mvprd.DBAPS.CONTRATO.DS_EMAIL_NFE."
-      - name: descricao_email_boleto_digital
-        description: "E-mail destinado ao envio de boleto digital em minúsculas. Origem: mvprd.DBAPS.CONTRATO.DS_EMAIL_BOLETO_DIGITAL."
       - name: flag_mojibake
         description: "Indica possível erro de codificação UTF-8/Latin-1 nos campos textuais do contrato (1). Derivado de: mvprd.DBAPS.CONTRATO.NM_RESPONSAVEL_FINANCEIRO, CONTRATO.DS_ENDERECO_COBRANCA, CONTRATO.DS_BAIRRO."
       - name: flag_data_venda_anomala
