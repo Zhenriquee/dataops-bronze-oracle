@@ -2,7 +2,14 @@
     config(
         materialized='incremental',
         incremental_strategy='delete+insert',
-        unique_key=['data_competencia', 'codigo_mensalidade_beneficiario']
+        unique_key=['data_competencia', 'codigo_mensalidade_beneficiario'],
+        post_hook=[
+            "{{ oracle_create_index('ux_fato_receita_pk', ['data_competencia', 'codigo_mensalidade_beneficiario'], unique=true) }}",
+            "{{ oracle_create_index('ix_fato_receita_benef', ['data_competencia', 'sk_beneficiario']) }}",
+            "{{ oracle_create_index('ix_fato_receita_contrato', ['data_competencia', 'sk_contrato']) }}",
+            "{{ oracle_create_index('ix_fato_receita_plano', ['data_competencia', 'sk_plano']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
     )
 }}
 
