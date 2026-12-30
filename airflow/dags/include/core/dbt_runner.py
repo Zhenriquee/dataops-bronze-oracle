@@ -23,6 +23,33 @@ _LAYER_REQUIRED_ENV = {
 _SUMMARY_RE = re.compile(r"Done\.\s+(PASS=\d+.*)")
 
 
+class DbtExecutionError(RuntimeError):
+    """Erro estruturado de execução dbt preservando resumo e linhas de diagnóstico."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        layer: str,
+        entity: str,
+        subcommand: list[str],
+        exit_code: int,
+        summary: str = "",
+        duration_s: float = 0.0,
+        error_lines: list[str] | None = None,
+        tail_lines: list[str] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.layer = layer
+        self.entity = entity
+        self.subcommand = list(subcommand)
+        self.exit_code = exit_code
+        self.summary = summary
+        self.duration_s = duration_s
+        self.error_lines = list(error_lines or [])
+        self.tail_lines = list(tail_lines or [])
+
+
 def validate_layer_env(layer: str) -> None:
     """Valida variáveis de ambiente obrigatórias da camada antes de acionar o dbt."""
     layer_key = layer.strip().lower()
@@ -98,16 +125,20 @@ def run_dbt_command(
             if m:
                 summary_line = m.group(1)
 
+        error_lines: list[str] = []
+        tail_lines: list[str] = []
         if combined:
+            all_lines = combined.splitlines()
+            tail_lines = all_lines[-30:]
             if exit_code != 0:
                 error_lines = [
                     ln
-                    for ln in combined.splitlines()
-                    if ("ERROR" in ln or "Failure in test" in ln or "Database Error" in ln)
-                ]
-                for line in error_lines[:30]:
+                    for ln in all_lines
+                    if ("ORA-" in ln or "ERROR" in ln or "Failure in test" in ln or "Database Error" in ln)
+                ][:30]
+                for line in error_lines:
                     logger.error("[dbt-erro] %s", line)
-            for line in combined.splitlines()[-40:]:
+            for line in all_lines[-40:]:
                 logger.info("[dbt] %s", line)
 
         duration = round(time.monotonic() - started, 2)
@@ -122,8 +153,16 @@ def run_dbt_command(
             summary_line or "ok",
         )
         if exit_code != 0:
-            raise RuntimeError(
-                f"dbt falhou (camada={layer}, entidade={entity}, cmd={' '.join(subcommand)}, exit_code={exit_code})"
+            raise DbtExecutionError(
+                f"dbt falhou (camada={layer}, entidade={entity}, cmd={' '.join(subcommand)}, exit_code={exit_code})",
+                layer=layer,
+                entity=entity,
+                subcommand=subcommand,
+                exit_code=exit_code,
+                summary=summary_line,
+                duration_s=duration,
+                error_lines=error_lines,
+                tail_lines=tail_lines,
             )
 
         return {
