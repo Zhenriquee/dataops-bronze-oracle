@@ -2,7 +2,12 @@
     config(
         materialized='incremental',
         incremental_strategy='delete+insert',
-        unique_key=['data_competencia', 'sk_beneficiario']
+        unique_key=['data_competencia', 'sk_beneficiario'],
+        post_hook=[
+            "{{ oracle_create_index('ux_fato_movimentacao_pk', ['data_competencia', 'sk_beneficiario'], unique=true) }}",
+            "{{ oracle_create_index('ix_fato_mov_plano', ['data_competencia', 'sk_plano']) }}",
+            "{{ oracle_gather_stats() }}"
+        ]
     )
 }}
 
