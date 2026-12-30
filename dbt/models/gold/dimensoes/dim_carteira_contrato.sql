@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_cart_contrato_sk', ['sk_carteira_contrato'], unique=true) }}",
+            "{{ oracle_create_index('ux_dim_cart_contrato_cd', ['codigo_carteira_contrato'], unique=true) }}"
+        ]
+    )
+}}
 
 SELECT
     CAST('-1' AS VARCHAR2(32)) AS sk_carteira_contrato,
