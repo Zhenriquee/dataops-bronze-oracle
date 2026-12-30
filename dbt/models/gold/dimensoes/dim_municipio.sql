@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{
+    config(
+        materialized='table',
+        post_hook=[
+            "{{ oracle_create_index('ux_dim_municipio_sk', ['sk_municipio'], unique=true) }}",
+            "{{ oracle_create_index('ux_dim_municipio_cd', ['codigo_municipio'], unique=true) }}"
+        ]
+    )
+}}
 
 SELECT
     CAST('-1' AS VARCHAR2(32)) AS sk_municipio,
